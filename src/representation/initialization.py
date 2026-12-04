@@ -1,0 +1,48 @@
+"""Random streams and initial population"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+import numpy as np
+
+from .encoding import SPACE_SIZE, indices_to_population
+
+
+@dataclass(frozen=True)
+class Rngs:
+    """Three independent random streams derived from one run seed.
+
+    init       used ONLY to draw the initial population.
+    variation  used by crossover and mutation.
+    selection  used by tournament tie-breaks.
+    """
+
+    init: np.random.Generator
+    variation: np.random.Generator
+    selection: np.random.Generator
+
+
+def make_rngs(seed: int) -> Rngs:
+    if isinstance(seed, (bool, np.bool_)) or not isinstance(seed, (int, np.integer)) or seed < 0:
+        raise ValueError(f"seed must be a non-negative integer, got {seed!r}")
+    init_ss, var_ss, sel_ss = np.random.SeedSequence(int(seed)).spawn(3)
+    return Rngs(
+        init=np.random.default_rng(init_ss),
+        variation=np.random.default_rng(var_ss),
+        selection=np.random.default_rng(sel_ss),
+    )
+
+
+def initial_population(rng: np.random.Generator, n: int = 40) -> np.ndarray:
+    """n distinct encodings sampled uniformly without replacement.
+
+    Takes the INIT stream only. Because the mutation switch never touches
+    this stream, a main run and a mutation-off run with the same seed start
+    from the identical population.
+    """
+    if not isinstance(n, (int, np.integer)) or isinstance(n, (bool, np.bool_)):
+        raise ValueError("n must be an integer")
+    if not 1 <= n <= SPACE_SIZE:
+        raise ValueError(f"n must be between 1 and {SPACE_SIZE}")
+    indices = rng.choice(SPACE_SIZE, size=int(n), replace=False)
+    return indices_to_population(indices)
