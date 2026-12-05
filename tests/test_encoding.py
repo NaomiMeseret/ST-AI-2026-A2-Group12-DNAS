@@ -2,7 +2,7 @@
 import numpy as np
 import pytest
 
-from tests.helpers import require
+from tests.spec_helpers import require
 
 is_valid, to_index, from_index = require("src.representation", "is_valid", "to_index", "from_index")
 

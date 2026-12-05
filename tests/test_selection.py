@@ -11,7 +11,7 @@ Crowding in front 0: rows 0 and 2 are boundaries (+inf); row 1 gets
 """
 import numpy as np
 
-from tests.helpers import require
+from tests.spec_helpers import require
 
 fast_non_dominated_sort, crowding_distance, tournament_select, environmental_selection = require(
     "src.selection",

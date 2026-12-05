@@ -1,7 +1,7 @@
 """Tests for src/operators (owner of the code: Rahel). interfaces.md Section 5."""
 import numpy as np
 
-from tests.helpers import require
+from tests.spec_helpers import require
 
 is_valid, from_index = require("src.representation", "is_valid", "from_index")
 crossover, mutate = require("src.operators", "crossover", "mutate")

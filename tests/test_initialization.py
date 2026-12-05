@@ -1,7 +1,7 @@
 """Tests for random streams and the initial population (owner of the code: Rahel). interfaces.md Section 6."""
 import numpy as np
 
-from tests.helpers import require
+from tests.spec_helpers import require
 
 is_valid = require("src.representation", "is_valid")
 make_rngs, initial_population = require("src.representation", "make_rngs", "initial_population")
