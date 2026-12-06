@@ -1,0 +1,113 @@
+"""Run NSGA-II for every seed of one config (owner: Mahi).
+
+From the repo root:
+    python -m experiments.run_nsga2 --config configs/nsga2_main.json
+    python -m experiments.run_nsga2 --config configs/nsga2_main.json --seeds 0 1 --out results/pilot/main
+"""
+import argparse
+import json
+import subprocess
+import time
+from pathlib import Path
+
+import numpy as np
+from nas_201_api import NASBench201API
+
+from src.benchmark import Evaluator
+from src.representation import make_rngs
+from src.search import run_nsga2
+
+# Config fields listed in docs/interfaces.md Section 7 (seed is added per run).
+CONFIG_KEYS = ("variant", "mu", "lam", "max_generations", "max_unique",
+               "max_proposals", "pc", "pm", "mutation_enabled")
+DEFAULT_BENCHMARK = Path("data/NAS-Bench-201-v1_1-096897.pth")
+
+
+def git(*args):
+    try:
+        return subprocess.check_output(
+            ["git", *args], text=True, stderr=subprocess.DEVNULL).strip()
+    except Exception:
+        return None
+
+
+def _json_default(o):
+    if isinstance(o, np.integer):
+        return int(o)
+    if isinstance(o, np.floating):
+        return float(o)
+    if isinstance(o, np.ndarray):
+        return o.tolist()
+    raise TypeError(f"cannot serialise {type(o).__name__}")
+
+
+class JsonlLogger:
+    """Writes one JSON record per line. The file only gets its final name when
+    the run finishes, so a crashed run is never mistaken for a complete one.
+
+    ASSUMPTION: run_nsga2 calls logger.log(record). Change the method name
+    here if search.py uses a different one."""
+
+    def __init__(self, path):
+        self.path = Path(path)
+        self.tmp = self.path.with_name(self.path.name + ".part")
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        self._f = open(self.tmp, "w", encoding="utf-8")
+
+    def log(self, record):
+        self._f.write(json.dumps(record, default=_json_default) + "\n")
+        self._f.flush()
+
+    __call__ = log
+
+    def close(self, complete):
+        self._f.close()
+        if complete:
+            self.tmp.replace(self.path)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--config", required=True)
+    ap.add_argument("--seeds", type=int, nargs="+", help="override the config's seeds")
+    ap.add_argument("--out", help="override the config's output_dir")
+    ap.add_argument("--benchmark", type=Path, default=DEFAULT_BENCHMARK)
+    ap.add_argument("--overwrite", action="store_true")
+    args = ap.parse_args()
+
+    cfg = json.loads(Path(args.config).read_text())
+    seeds = args.seeds if args.seeds is not None else cfg["seeds"]
+    out_dir = Path(args.out or cfg["output_dir"])
+
+    commit = git("rev-parse", "HEAD")
+    tested = git("rev-parse", "tested^{commit}")  # None if no 'tested' tag yet
+    if git("status", "--porcelain"):
+        print("WARNING: uncommitted changes. Runs for the paper must use a clean, tagged commit.")
+    print(f"commit={commit} tested_commit={tested} variant={cfg['variant']} seeds={len(seeds)}")
+
+    # Load the benchmark once. Each run gets a fresh Evaluator (empty cache),
+    # because run_nsga2 rejects an evaluator that has already been used.
+    api = NASBench201API(str(args.benchmark), verbose=False)
+
+    for seed in seeds:
+        path = out_dir / f"seed_{seed:02d}.jsonl"
+        if path.exists() and not args.overwrite:
+            print(f"seed {seed:02d}: exists, skipping")
+            continue
+        run_cfg = {k: cfg[k] for k in CONFIG_KEYS}
+        run_cfg["seed"] = seed
+
+
+        logger, ok, t0 = JsonlLogger(path), False, time.time()
+        try:
+            out = run_nsga2(run_cfg, Evaluator(api=api), make_rngs(seed), logger)
+            ok = True
+        finally:
+            logger.close(ok)
+        print(f"seed {seed:02d}: unique={out['achieved_unique']} "
+              f"stopped_by={out['stopped_by']} safeguard_hit={out['safeguard_hit']} "
+              f"{time.time() - t0:.0f}s")
+
+
+if __name__ == "__main__":
+    main()
