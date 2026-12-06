@@ -3,8 +3,7 @@ import pytest
 
 from src.representation import is_valid, make_rngs, population_hash, to_index
 from src.search import run_nsga2
-from tests.helpers import ListLogger, make_config
-from tests.fakes import FakeEvaluator
+from tests.helpers import FakeEvaluator, ListLogger, make_config
 
 
 def run(seed=0, variant="main", **kw):
@@ -18,8 +17,9 @@ def test_main_run_uses_exactly_1000_unique_and_stops_by_max_unique():
     assert out["achieved_unique"] == ev.n_unique() == 1000
     assert out["stopped_by"] == "max_unique" and not out["safeguard_hit"]
     assert out["generations_completed"] == 24
-    assert recs[0]["type"] == "header" and recs[-1]["type"] == "final"
-    gens = [r for r in recs if r["type"] == "generation"]
+    assert "initial_population_hash" in recs[0]
+    assert "achieved_unique" in recs[-1]
+    gens = [r for r in recs if "generation" in r]
     assert [g["generation"] for g in gens] == list(range(25))
     assert all(g["n_unique"] <= 1000 for g in gens)
     assert gens[0]["n_unique"] == 40 and gens[0]["n_proposals"] == 40
@@ -36,11 +36,11 @@ def test_population_stays_valid_unique_and_size_mu():
 
 def test_logs_consistent_with_evaluator():
     out, ev, recs = run(2)
-    for g in (r for r in recs if r["type"] == "generation"):
+    for g in (r for r in recs if "generation" in r):
         assert len(g["population"]) == 40 == len(g["population_n_trials"])
         assert all(0 <= f < 40 for f in g["front"])
         assert len(g["front_F"]) == len(g["front"])
-    last = [r for r in recs if r["type"] == "generation"][-1]
+    last = [r for r in recs if "generation" in r][-1]
     assert last["n_unique"] == ev.n_unique()
 
 
@@ -71,7 +71,7 @@ def test_safeguard_partial_generation_is_flagged_and_counted():
     out, ev, recs = run(0, max_proposals=100)
     assert out["stopped_by"] == "safeguard" and out["safeguard_hit"]
     assert out["total_proposals"] <= 100
-    gens = [r for r in recs if r["type"] == "generation"]
+    gens = [r for r in recs if "generation" in r]
     assert gens[-1]["safeguard_hit"] is True
     assert all(g["safeguard_hit"] is False for g in gens[:-1])
     assert ev.n_unique() == out["achieved_unique"] <= 1000
@@ -81,7 +81,7 @@ def test_safeguard_partial_generation_is_flagged_and_counted():
 def test_safeguard_at_zero_offspring_returns_parents():
     # proposals limit equals the initial 40: no offspring can be proposed
     out, ev, recs = run(0, max_proposals=40)
-    gens = [r for r in recs if r["type"] == "generation"]
+    gens = [r for r in recs if "generation" in r]
     assert out["stopped_by"] == "safeguard" and ev.n_unique() == 40
     assert gens[1]["population"] == gens[0]["population"]
 
@@ -99,7 +99,7 @@ def test_max_generations_reason_when_unique_budget_not_reached():
 def test_elitism_front_never_gets_worse():
     _, _, recs = run(8)
     prev = None
-    for g in (r for r in recs if r["type"] == "generation"):
+    for g in (r for r in recs if "generation" in r):
         pts = np.array(g["front_F"])
         if prev is not None:
             for p in prev:   # every earlier front point is dominated-or-equalled by some current point
@@ -109,7 +109,7 @@ def test_elitism_front_never_gets_worse():
 
 def test_search_improves_on_initial_front():
     out, _, recs = run(9)
-    gens = [r for r in recs if r["type"] == "generation"]
+    gens = [r for r in recs if "generation" in r]
     first, last = np.array(gens[0]["front_F"]), np.array(gens[-1]["front_F"])
     assert last[:, 0].min() <= first[:, 0].min() and last[:, 1].min() <= first[:, 1].min()
 
