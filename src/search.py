@@ -1,0 +1,261 @@
+"""NSGA-II search loop for NAS-Bench-201 architectures."""
+from __future__ import annotations
+
+import subprocess
+from collections.abc import Mapping
+
+import numpy as np
+
+from src.representation import (
+    Arch,
+    as_arch,
+    initial_population,
+    is_valid,
+    population_hash,
+    population_to_indices,
+)
+from src.operators import crossover, mutate
+from src.selection.environmental_selection import environmental_selection
+from src.selection.non_dominated_sort import fast_non_dominated_sort
+from src.selection.parent_selection import tournament_select
+from src.selection.ranking import rank_and_crowding
+
+
+_DEFAULTS = {
+    "variant": "main",
+    "mu": 40,
+    "lam": 40,
+    "max_generations": 24,
+    "max_unique": 1000,
+    "max_proposals": 10000,
+    "pc": 0.9,
+    "pm": 1 / 6,
+    "mutation_enabled": True,
+}
+
+
+def _validated_config(config: Mapping) -> dict:
+    if not isinstance(config, Mapping):
+        raise ValueError("config must be a mapping")
+    values = {**_DEFAULTS, **config}
+    if "seed" not in values:
+        raise ValueError("config must include seed")
+    seed = values["seed"]
+    if isinstance(seed, (bool, np.bool_)) or not isinstance(seed, (int, np.integer)) or seed < 0:
+        raise ValueError("seed must be a non-negative integer")
+    if values["variant"] not in ("main", "mutation_off"):
+        raise ValueError("variant must be 'main' or 'mutation_off'")
+    if not isinstance(values["mutation_enabled"], (bool, np.bool_)):
+        raise ValueError("mutation_enabled must be a boolean")
+    if bool(values["mutation_enabled"]) != (values["variant"] == "main"):
+        raise ValueError("mutation_enabled must match the selected variant")
+
+    for name in ("mu", "lam", "max_generations", "max_unique", "max_proposals"):
+        value = values[name]
+        if isinstance(value, (bool, np.bool_)) or not isinstance(value, (int, np.integer)):
+            raise ValueError(f"{name} must be an integer")
+        if value < (0 if name == "max_generations" else 1):
+            raise ValueError(f"{name} is out of range")
+        values[name] = int(value)
+    if values["mu"] < 2:
+        raise ValueError("mu must be at least 2 for binary tournament selection")
+    if values["max_unique"] < values["mu"]:
+        raise ValueError("max_unique must be at least mu")
+    if values["max_proposals"] < values["mu"]:
+        raise ValueError("max_proposals must be at least mu")
+    for name in ("pc", "pm"):
+        value = values[name]
+        if isinstance(value, (bool, np.bool_)) or not isinstance(value, (int, float, np.integer, np.floating)):
+            raise ValueError(f"{name} must be a number in [0, 1]")
+        if not np.isfinite(value) or not 0 <= value <= 1:
+            raise ValueError(f"{name} must be a number in [0, 1]")
+        values[name] = float(value)
+    return values
+
+
+def _revision() -> str:
+    """Return the repository revision used for the run record."""
+    try:
+        return subprocess.run(
+            ["git", "rev-parse", "HEAD"],
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout.strip()
+    except (OSError, subprocess.CalledProcessError) as exc:
+        raise RuntimeError("could not determine the Git revision for the run log") from exc
+
+
+def _generation_record(
+    population: np.ndarray,
+    objectives: np.ndarray,
+    evaluator,
+    generation: int,
+    n_proposals: int,
+    n_invalid: int,
+    n_duplicates: int,
+    safeguard_hit: bool,
+) -> dict:
+    fronts = fast_non_dominated_sort(objectives)
+    front = fronts[0] if fronts else np.empty(0, dtype=np.int64)
+    architectures = [as_arch(row) for row in population]
+    return {
+        "generation": generation,
+        "n_unique": int(evaluator.n_unique()),
+        "n_proposals": n_proposals,
+        "n_invalid": n_invalid,
+        "n_duplicates": n_duplicates,
+        "population": [int(i) for i in population_to_indices(population)],
+        "population_F": objectives.tolist(),
+        "population_n_trials": [int(evaluator.n_trials(x)) for x in architectures],
+        "front": [int(i) for i in front],
+        "front_F": objectives[front].tolist(),
+        "safeguard_hit": safeguard_hit,
+    }
+
+
+def run_nsga2(config: dict, evaluator, rngs, logger) -> dict:
+    """Run NSGA-II and return the final population, objectives, and stop data."""
+    cfg = _validated_config(config)
+    if not all(hasattr(evaluator, name) for name in ("evaluate", "is_cached", "n_unique", "n_trials")):
+        raise TypeError("evaluator does not implement the required interface")
+    if evaluator.n_unique() != 0:
+        raise ValueError("run_nsga2 requires an evaluator with no prior evaluations")
+    if not all(hasattr(rngs, name) for name in ("init", "variation", "selection")):
+        raise TypeError("rngs must provide init, variation, and selection generators")
+    if not hasattr(logger, "log") or not callable(logger.log):
+        raise TypeError("logger must provide log(record_dict)")
+
+    revision = _revision()
+    population = initial_population(rngs.init, cfg["mu"])
+    objectives = np.empty((cfg["mu"], 2), dtype=np.float64)
+    for row, encoding in enumerate(population):
+        arch: Arch = as_arch(encoding)
+        if not is_valid(arch):
+            raise RuntimeError("initial_population returned an invalid architecture")
+        objectives[row] = evaluator.evaluate(arch)
+
+    initial_indices = [int(i) for i in population_to_indices(population)]
+    logger.log({
+        "seed": int(cfg["seed"]),
+        "variant": cfg["variant"],
+        "config": dict(cfg),
+        "commit": revision,
+        "tested_commit": revision,
+        "initial_population": initial_indices,
+        "initial_population_hash": population_hash(population),
+    })
+
+    n_proposals = cfg["mu"]
+    n_invalid = 0
+    n_duplicates = 0
+    generations_completed = 0
+    first = _generation_record(
+        population, objectives, evaluator, 0, n_proposals,
+        n_invalid, n_duplicates, False,
+    )
+    logger.log(first)
+
+    stopped_by = None
+    safeguard_hit = False
+    if evaluator.n_unique() >= cfg["max_unique"]:
+        stopped_by = "max_unique"
+    elif cfg["max_generations"] == 0:
+        stopped_by = "max_generations"
+
+    while stopped_by is None:
+        accepted: list[Arch] = []
+        accepted_set: set[Arch] = set()
+        accepted_objectives: list[tuple[float, float]] = []
+        generation_safeguard = n_proposals >= cfg["max_proposals"]
+        if generation_safeguard:
+            stopped_by = "safeguard"
+            safeguard_hit = True
+        else:
+            rank, crowd = rank_and_crowding(objectives)
+            parent_indices = tournament_select(rank, crowd, cfg["lam"], rngs.selection)
+        pending_children: list[Arch] = []
+        parent_pair = 0
+
+        while len(accepted) < cfg["lam"] and not generation_safeguard:
+            if evaluator.n_unique() >= cfg["max_unique"]:
+                stopped_by = "max_unique"
+                break
+            if n_proposals >= cfg["max_proposals"]:
+                stopped_by = "safeguard"
+                safeguard_hit = generation_safeguard = True
+                break
+
+            if not pending_children:
+                pair_start = (parent_pair * 2) % len(parent_indices)
+                mate_position = (pair_start + 1) % len(parent_indices)
+                p1 = as_arch(population[parent_indices[pair_start]])
+                p2 = as_arch(population[parent_indices[mate_position]])
+                pending_children.extend(crossover(p1, p2, rngs.variation, pc=cfg["pc"]))
+                parent_pair += 1
+
+            child = pending_children.pop(0)
+            child = mutate(child, rngs.variation, pm=cfg["pm"], enabled=bool(cfg["mutation_enabled"]))
+            n_proposals += 1
+
+            if not is_valid(child):
+                n_invalid += 1
+                continue
+            arch = as_arch(child)
+            if arch in accepted_set or evaluator.is_cached(arch):
+                n_duplicates += 1
+                continue
+
+            value = evaluator.evaluate(arch)
+            accepted.append(arch)
+            accepted_set.add(arch)
+            accepted_objectives.append((float(value[0]), float(value[1])))
+
+        if accepted:
+            offspring = np.asarray(accepted, dtype=np.int64)
+            offspring_objectives = np.asarray(accepted_objectives, dtype=np.float64)
+            combined_population = np.vstack((population, offspring))
+            combined_objectives = np.vstack((objectives, offspring_objectives))
+        else:
+            combined_population = population
+            combined_objectives = objectives
+
+        survivors = environmental_selection(combined_objectives, cfg["mu"])
+        population = combined_population[survivors]
+        objectives = combined_objectives[survivors]
+
+        generation = generations_completed + 1
+        if not generation_safeguard:
+            generations_completed += 1
+        logger.log(_generation_record(
+            population, objectives, evaluator, generation, n_proposals,
+            n_invalid, n_duplicates, generation_safeguard,
+        ))
+
+        if generation_safeguard:
+            break
+        if evaluator.n_unique() >= cfg["max_unique"]:
+            stopped_by = "max_unique"
+        elif generations_completed >= cfg["max_generations"]:
+            stopped_by = "max_generations"
+        elif n_proposals >= cfg["max_proposals"]:
+            stopped_by = "safeguard"
+
+    if stopped_by is None:
+        stopped_by = "max_generations"
+    logger.log({
+        "achieved_unique": int(evaluator.n_unique()),
+        "stopped_by": stopped_by,
+        "total_proposals": n_proposals,
+    })
+    return {
+        "population": population,
+        "objectives": objectives,
+        "achieved_unique": int(evaluator.n_unique()),
+        "stopped_by": stopped_by,
+        "total_proposals": n_proposals,
+        "n_invalid": n_invalid,
+        "n_duplicates": n_duplicates,
+        "generations_completed": generations_completed,
+        "safeguard_hit": safeguard_hit,
+    }
