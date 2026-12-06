@@ -12,6 +12,8 @@ def crowding_distance(F: np.ndarray, front: np.ndarray) -> np.ndarray:
     objective's minimum or maximum receives infinite distance.
     """
     F = np.asarray(F)
+    if not np.isfinite(F).all():
+        raise ValueError("F must contain only finite values")
     front = np.asarray(front)
     distances = np.zeros(len(front), dtype=float)
 

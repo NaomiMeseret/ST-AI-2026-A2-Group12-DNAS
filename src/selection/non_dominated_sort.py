@@ -13,6 +13,11 @@ def fast_non_dominated_sort(F: np.ndarray) -> list[np.ndarray]:
     F = np.asarray(F)
     if F.ndim != 2 or F.shape[1] != 2:
         raise ValueError("F must have shape (N, 2)")
+    if not np.isfinite(F).all():
+        bad_rows = np.flatnonzero(~np.isfinite(F).all(axis=1)).tolist()
+        raise ValueError(
+            f"F must contain only finite values; non-finite rows: {bad_rows}"
+        )
 
     n_candidates = len(F)
     if n_candidates == 0:
