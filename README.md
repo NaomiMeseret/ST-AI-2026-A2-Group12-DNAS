@@ -42,4 +42,4 @@ TO DO after the main runs: summary of the hypervolume results and link to the pa
 TO DO (Decision 7).
 
 ## Citation and archive
-TO DO: Zenodo DOI.
+Archived release: https://doi.org/10.5281/zenodo.24890872 (DOI reserved; published at submission).
