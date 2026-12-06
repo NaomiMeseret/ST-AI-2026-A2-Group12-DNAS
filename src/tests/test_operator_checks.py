@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import copy
 import sys
 from dataclasses import dataclass
 
@@ -12,6 +13,7 @@ from src.representation import (
     N_EDGES,
     N_OPS,
     SPACE_SIZE,
+    Arch,
     initial_population,
     is_valid,
     make_rngs,
@@ -24,6 +26,11 @@ class CheckResult:
     name: str
     passed: bool
     details: str
+
+
+def _random_arch(rng: np.random.Generator) -> Arch:
+    vals = [int(v) for v in rng.integers(0, N_OPS, size=N_EDGES)]
+    return (vals[0], vals[1], vals[2], vals[3], vals[4], vals[5])
 
 
 def check_initialization(seeds: list[int], pop_size: int = 40) -> CheckResult:
@@ -39,27 +46,28 @@ def check_initialization(seeds: list[int], pop_size: int = 40) -> CheckResult:
     invalid_or_dup_seeds: list[int] = []
 
     for seed in seeds:
-        rng_full = make_rngs(seed)
+        rng_main = make_rngs(seed)
         rng_mut_off = make_rngs(seed)
 
-        pop_full = initial_population(rng_full.init, n=pop_size)
+        pop_main = initial_population(rng_main.init, n=pop_size)
         pop_mut_off = initial_population(rng_mut_off.init, n=pop_size)
 
-        if pop_full.shape != (pop_size, N_EDGES):
+        if pop_main.shape != (pop_size, N_EDGES) or pop_main.dtype != np.int64:
             invalid_or_dup_seeds.append(seed)
             continue
 
-        rows = [tuple(int(v) for v in row) for row in pop_full]
+        rows = [tuple(int(v) for v in row) for row in pop_main]
         if not all(is_valid(row) for row in rows) or len(set(rows)) != pop_size:
             invalid_or_dup_seeds.append(seed)
 
-        if population_hash(pop_full) != population_hash(pop_mut_off):
+        if population_hash(pop_main) != population_hash(pop_mut_off):
             mismatches.append(seed)
 
     passed = not invalid_or_dup_seeds and not mismatches
     details = (
         f"checked {len(seeds)} seeds (pop_size={pop_size}, space={SPACE_SIZE}); "
-        f"invalid/dup_seeds={invalid_or_dup_seeds}, hash_mismatches={mismatches}"
+        f"invalid/duplicate_seeds={invalid_or_dup_seeds}, "
+        f"hash_mismatches={mismatches}"
     )
     return CheckResult("initialization_and_seed_matching", passed, details)
 
@@ -70,38 +78,76 @@ def check_crossover(
     pc: float = 0.9,
     tol: float = 0.05,
 ) -> CheckResult:
-    """Verify crossover output validity, parent-allele inheritance, and empirical rate."""
+    """Verify crossover Arch validity, parent-allele inheritance, trigger rate, and swaps."""
     rng = make_rngs(seed).variation
+
     invalid_children = 0
     bad_alleles = 0
-    changed_pairs = 0
+    incorrect_outputs = 0
+    triggered_count = 0
 
     for _ in range(n_trials):
-        p1 = tuple(int(v) for v in rng.integers(0, N_OPS, size=N_EDGES))
-        p2 = tuple(int(v) for v in rng.integers(0, N_OPS, size=N_EDGES))
+        p1 = _random_arch(rng)
+        p2 = _random_arch(rng)
+
+        shadow = np.random.default_rng()
+        shadow.bit_generator.state = copy.deepcopy(rng.bit_generator.state)
+
+        expected_trigger = bool(shadow.random() < pc)
+        if expected_trigger:
+            triggered_count += 1
+            swap = shadow.random(N_EDGES) < 0.5
+            expected_c1: Arch = (
+                p2[0] if swap[0] else p1[0],
+                p2[1] if swap[1] else p1[1],
+                p2[2] if swap[2] else p1[2],
+                p2[3] if swap[3] else p1[3],
+                p2[4] if swap[4] else p1[4],
+                p2[5] if swap[5] else p1[5],
+            )
+            expected_c2: Arch = (
+                p1[0] if swap[0] else p2[0],
+                p1[1] if swap[1] else p2[1],
+                p1[2] if swap[2] else p2[2],
+                p1[3] if swap[3] else p2[3],
+                p1[4] if swap[4] else p2[4],
+                p1[5] if swap[5] else p2[5],
+            )
+        else:
+            expected_c1, expected_c2 = p1, p2
+
         c1, c2 = crossover(p1, p2, rng, pc=pc)
 
-        if not (is_valid(c1) and is_valid(c2)):
+        if not (
+            isinstance(c1, tuple)
+            and isinstance(c2, tuple)
+            and is_valid(c1)
+            and is_valid(c2)
+        ):
             invalid_children += 1
+
         for idx in range(N_EDGES):
             allowed = {p1[idx], p2[idx]}
             if c1[idx] not in allowed or c2[idx] not in allowed:
                 bad_alleles += 1
                 break
-        if (c1, c2) != (p1, p2):
-            changed_pairs += 1
 
-    # When p1 == p2, crossover can leave (p1, p2) unchanged even if triggered,
-    # so empirical change rate is a conservative lower bound on triggered crossovers.
-    empirical_rate = changed_pairs / n_trials
+        if (c1, c2) != (expected_c1, expected_c2):
+            incorrect_outputs += 1
+
+    empirical_rate = triggered_count / n_trials
     passed = (
         invalid_children == 0
         and bad_alleles == 0
+        and incorrect_outputs == 0
         and abs(empirical_rate - pc) <= tol
     )
     details = (
-        f"trials={n_trials}, pc={pc:.2f}, empirical_changed_rate={empirical_rate:.4f} "
-        f"(tol=±{tol:.2f}), invalid_children={invalid_children}, bad_alleles={bad_alleles}"
+        f"trials={n_trials}, pc={pc:.2f}, "
+        f"empirical_trigger_rate={empirical_rate:.4f} (tol=±{tol:.2f}), "
+        f"invalid_children={invalid_children}, "
+        f"bad_alleles={bad_alleles}, "
+        f"incorrect_outputs={incorrect_outputs}"
     )
     return CheckResult("crossover_validity_and_rate", passed, details)
 
@@ -112,38 +158,49 @@ def check_mutation(
     pm: float = 1.0 / N_EDGES,
     tol: float = 0.01,
 ) -> CheckResult:
-    """Verify mutation validity, forced change at pm=1, per-gene rate, uniformity, and off-switch."""
+    """Verify mutation Arch validity, empirical rate, uniformity, and off-switch."""
     problems: list[str] = []
 
-    # 1) Per-gene rate at default pm: validity + empirical rate.
+    # 1. Per-coordinate mutation rate and validity at pm = 1/6.
     rng_rate = make_rngs(seed).variation
     invalid = 0
     mutated_edges = 0
+
     for _ in range(n_trials):
-        parent = tuple(int(v) for v in rng_rate.integers(0, N_OPS, size=N_EDGES))
+        parent = _random_arch(rng_rate)
         child = mutate(parent, rng_rate, pm=pm, enabled=True)
-        if not is_valid(child):
+
+        if not (isinstance(child, tuple) and is_valid(child)):
             invalid += 1
             continue
+
         mutated_edges += sum(c != p for c, p in zip(child, parent))
+
     empirical_pm = mutated_edges / (n_trials * N_EDGES)
     if invalid:
         problems.append(f"invalid_mutants={invalid}")
     if abs(empirical_pm - pm) > tol:
         problems.append(f"empirical_pm={empirical_pm:.4f} vs pm={pm:.4f} (tol={tol})")
 
-    # 2) pm=1.0: every gene must be reset to a different code, uniformly over remaining ops.
+    # 2. pm=1.0: every coordinate changes uniformly to one of the other 4 codes.
     rng_unif = make_rngs(seed + 1).variation
     same_value_resets = 0
     counts = np.zeros((N_OPS, N_OPS), dtype=int)
+
     for _ in range(n_trials):
-        parent = tuple(int(v) for v in rng_unif.integers(0, N_OPS, size=N_EDGES))
+        parent = _random_arch(rng_unif)
         child = mutate(parent, rng_unif, pm=1.0, enabled=True)
+
+        if not (isinstance(child, tuple) and is_valid(child)):
+            problems.append("invalid architecture at pm=1.0")
+            break
+
         for p, c in zip(parent, child):
             if c == p:
                 same_value_resets += 1
             else:
                 counts[p, c] += 1
+
     if same_value_resets:
         problems.append(f"same_value_resets={same_value_resets}")
 
@@ -156,37 +213,45 @@ def check_mutation(
         for new in range(N_OPS):
             if new == old:
                 continue
-            max_dev = max(max_dev, abs(counts[old, new] / row_total - expected))
+            observed = counts[old, new] / row_total
+            max_dev = max(max_dev, abs(observed - expected))
+
     if max_dev > 0.02:
         problems.append(f"non_uniform_replacement max_dev={max_dev:.4f}")
 
-    # 3) pm=0.0: nothing may change.
+    # 3. pm=0.0: nothing changes.
     rng_zero = make_rngs(seed + 2).variation
-    parent = tuple(int(v) for v in rng_zero.integers(0, N_OPS, size=N_EDGES))
+    parent = _random_arch(rng_zero)
     if mutate(parent, rng_zero, pm=0.0, enabled=True) != parent:
         problems.append("pm=0 changed the genome")
 
-    # 4) enabled=False: unchanged output, identical RNG state, and zero RNG consumption.
+    # 4. enabled=False: unchanged Arch and zero RNG state advancement or draws.
     rng_a = make_rngs(seed + 1000).variation
     rng_b = make_rngs(seed + 1000).variation
-    sample_arch = (0, 1, 2, 3, 4, 0)
-    state_before = rng_a.bit_generator.state
+
+    sample_arch: Arch = (0, 1, 2, 3, 4, 0)
+    state_before = copy.deepcopy(rng_a.bit_generator.state)
     off_out = mutate(sample_arch, rng_a, pm=1.0, enabled=False)
-    state_after = rng_a.bit_generator.state
-    off_unchanged = off_out == sample_arch and is_valid(off_out)
+    state_after = copy.deepcopy(rng_a.bit_generator.state)
+
+    off_unchanged = off_out == sample_arch and isinstance(off_out, tuple) and is_valid(off_out)
     zero_rng_draws = (
         state_before == state_after
         and bool(np.array_equal(rng_a.random(5), rng_b.random(5)))
     )
+
     if not off_unchanged:
         problems.append("mutation_off changed the genome")
     if not zero_rng_draws:
         problems.append("mutation_off consumed RNG draws")
 
     details = (
-        f"trials={n_trials}, pm={pm:.4f}, empirical_pm={empirical_pm:.4f} (tol=±{tol:.2f}), "
-        f"invalid={invalid}, same_value_resets={same_value_resets}, "
-        f"max_uniformity_dev={max_dev:.4f}, mutation_off_unchanged={off_unchanged}, "
+        f"trials={n_trials}, pm={pm:.4f}, "
+        f"empirical_pm={empirical_pm:.4f} (tol=±{tol:.2f}), "
+        f"invalid={invalid}, "
+        f"same_value_resets={same_value_resets}, "
+        f"max_uniformity_dev={max_dev:.4f}, "
+        f"mutation_off_unchanged={off_unchanged}, "
         f"zero_rng_draws={zero_rng_draws}"
         + (f"; PROBLEMS: {problems}" if problems else "")
     )
@@ -203,13 +268,15 @@ def run_all_checks(seeds: list[int], pop_size: int = 40) -> list[CheckResult]:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Run NSGA-II operator and initialization checks.")
+    parser = argparse.ArgumentParser(
+        description="Run NSGA-II operator and initialization checks."
+    )
     parser.add_argument(
         "--seeds",
         type=int,
         nargs="+",
         default=list(range(30)),
-        help="Random seeds to check for initialization consistency (default: 0..29).",
+        help="Random seeds for initialization checks (default: 0..29).",
     )
     parser.add_argument(
         "--pop-size",
