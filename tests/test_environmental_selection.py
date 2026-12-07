@@ -6,10 +6,124 @@ import numpy as np
 
 from src.selection import environmental_selection
 from src.selection.crowding_distance import crowding_distance
+from src.selection.environmental_selection import _normalized_hamming
 from src.selection.non_dominated_sort import fast_non_dominated_sort
 
 
 class EnvironmentalSelectionTests(unittest.TestCase):
+    def test_disabled_mode_matches_the_existing_result_exactly(self) -> None:
+        objectives = np.array([[0.0, 5.0], [1.0, 3.0], [2.0, 2.0], [4.0, 0.0]])
+        architectures = np.arange(24, dtype=np.int64).reshape(4, 6) % 5
+
+        expected = environmental_selection(objectives, 2)
+        actual = environmental_selection(
+            objectives, 2, X=architectures, genotype_aware=False
+        )
+
+        self.assertEqual(expected.tolist(), [0, 3])
+        np.testing.assert_array_equal(actual, expected)
+
+    def test_higher_crowding_distance_precedes_genotype_distance(self) -> None:
+        objectives = np.array([[float(i), float(4 - i)] for i in range(4)])
+        architectures = np.array([
+            [4, 4, 4, 4, 4, 4],
+            [0, 0, 0, 0, 0, 0],
+            [1, 1, 1, 1, 1, 1],
+            [2, 2, 2, 2, 2, 2],
+        ])
+        front = np.arange(4, dtype=np.int64)
+
+        with patch("src.selection.environmental_selection.fast_non_dominated_sort", return_value=[front]), \
+             patch("src.selection.environmental_selection.crowding_distance", return_value=np.array([2., 1., 1., 1.])):
+            result = environmental_selection(objectives, 1, X=architectures, genotype_aware=True)
+
+        self.assertEqual(result.tolist(), [0])
+
+    def test_normalized_hamming_distance_uses_six_operation_positions(self) -> None:
+        self.assertEqual(
+            _normalized_hamming(np.array([0, 0, 0, 0, 0, 0]), np.array([1, 0, 1, 0, 0, 0])),
+            1 / 3,
+        )
+
+    def test_max_min_distance_is_recalculated_after_each_choice(self) -> None:
+        objectives = np.array([[0., 0.], [1., 1.], [2., 2.], [3., 3.], [4., 4.]])
+        architectures = np.array([
+            [0, 0, 0, 0, 0, 0],
+            [1, 1, 1, 1, 1, 1],
+            [1, 1, 1, 1, 1, 0],
+            [0, 0, 0, 0, 1, 1],
+            [0, 0, 0, 0, 0, 1],
+        ])
+        fronts = [np.array([0]), np.array([1, 2, 3, 4])]
+        diagnostics = {}
+
+        with patch("src.selection.environmental_selection.fast_non_dominated_sort", return_value=fronts), \
+             patch("src.selection.environmental_selection.crowding_distance", return_value=np.ones(4)):
+            result = environmental_selection(
+                objectives, 3, X=architectures, genotype_aware=True,
+                diagnostics=diagnostics,
+            )
+
+        # Row 1 is farthest from the already selected row 0. After selecting
+        # it, row 3 has the largest minimum distance to rows 0 and 1.
+        self.assertEqual(result.tolist(), [0, 1, 3])
+        self.assertEqual(diagnostics["genotype_selection_changes"], 1)
+
+    def test_first_choice_uses_mean_distance_within_the_crowding_tie(self) -> None:
+        objectives = np.array([[0., 4.], [1., 3.], [2., 2.]])
+        architectures = np.array([
+            [0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0, 1],
+            [4, 4, 4, 4, 4, 4],
+        ])
+        front = np.arange(3, dtype=np.int64)
+
+        with patch("src.selection.environmental_selection.fast_non_dominated_sort", return_value=[front]), \
+             patch("src.selection.environmental_selection.crowding_distance", return_value=np.ones(3)):
+            result = environmental_selection(objectives, 1, X=architectures, genotype_aware=True)
+
+        self.assertEqual(result.tolist(), [2])
+
+    def test_equal_novelty_uses_lowest_original_row_index(self) -> None:
+        objectives = np.array([[0., 3.], [1., 2.], [2., 1.]])
+        architectures = np.zeros((3, 6), dtype=np.int64)
+        front = np.arange(3, dtype=np.int64)
+
+        with patch("src.selection.environmental_selection.fast_non_dominated_sort", return_value=[front]), \
+             patch("src.selection.environmental_selection.crowding_distance", return_value=np.ones(3)):
+            result = environmental_selection(objectives, 1, X=architectures, genotype_aware=True)
+
+        self.assertEqual(result.tolist(), [0])
+
+    def test_invalid_architecture_matrices_are_rejected(self) -> None:
+        objectives = np.array([[0., 1.], [1., 0.]])
+        invalid_matrices = (
+            np.zeros((1, 6), dtype=np.int64),
+            np.zeros((2, 5), dtype=np.int64),
+            np.zeros((2, 6), dtype=float),
+            np.zeros((2, 6), dtype=bool),
+            np.array([[0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 5]]),
+        )
+        for architectures in invalid_matrices:
+            with self.subTest(shape=architectures.shape), self.assertRaises(ValueError):
+                environmental_selection(objectives, 1, X=architectures, genotype_aware=True)
+        with self.assertRaisesRegex(ValueError, "X is required"):
+            environmental_selection(objectives, 1, genotype_aware=True)
+
+    def test_genotype_mode_does_not_mutate_inputs_or_call_randomness(self) -> None:
+        objectives = np.array([[0., 3.], [1., 2.], [2., 1.]])
+        architectures = np.array([[0, 0, 0, 0, 0, 0], [1, 1, 1, 1, 1, 1], [2, 2, 2, 2, 2, 2]])
+        original_objectives = objectives.copy()
+        original_architectures = architectures.copy()
+
+        with patch("numpy.random.default_rng", side_effect=AssertionError("RNG call")), \
+             patch("numpy.random.choice", side_effect=AssertionError("RNG call")), \
+             patch("numpy.random.random", side_effect=AssertionError("RNG call")):
+            environmental_selection(objectives, 1, X=architectures, genotype_aware=True)
+
+        np.testing.assert_array_equal(objectives, original_objectives)
+        np.testing.assert_array_equal(architectures, original_architectures)
+
     def test_accepts_complete_fronts_in_front_and_candidate_order(self) -> None:
         objectives = np.array([
             [0.0, 3.0],  # front 0

@@ -9,5 +9,6 @@
   "pc": 0.9,
   "pm": 0.16666666666666666,
   "mutation_enabled": false,
+  "genotype_aware_selection": false,
   "output_dir": "results/raw/mutation_off"
 }
