@@ -14,7 +14,7 @@ from scipy import stats
 
 REF_POINT: tuple[float, float] = (1.1, 1.1)
 EXPECTED_SPACE_SIZE: int = 15625
-VARIANTS: tuple[str, ...] = ("main", "mutation_off")
+DEFAULT_VARIANTS: tuple[str, ...] = ("main", "mutation_off")
 
 
 @dataclass
@@ -183,7 +183,7 @@ def hypervolume_2d_min(
 
 
 def resolve_run_log_path(raw_dir: Path, variant: str, seed: int) -> Path | None:
-    """Locate a seed log under results/raw/<variant>/seed_<NN>.jsonl (or flat fallback)."""
+    """Locate a seed log under <raw_dir>/<variant>/seed_<NN>.jsonl (or flat fallback)."""
     candidates = [
         raw_dir / variant / f"seed_{seed:02d}.jsonl",
         raw_dir / variant / f"seed_{seed}.jsonl",
@@ -375,18 +375,54 @@ def compare_two_groups(
     )
 
 
+def _build_paired_comparison(
+    name_a: str,
+    name_b: str,
+    final_hv_by_variant: dict[str, dict[int, float]],
+    parsed_by_variant: dict[str, dict[int, dict[str, Any]]],
+) -> tuple[dict[str, Any], dict[str, int], list[dict[str, Any]]]:
+    """Build comparison test, win/loss/tie counts, and paired seed rows for two variants."""
+    vals_a = final_hv_by_variant.get(name_a, {})
+    vals_b = final_hv_by_variant.get(name_b, {})
+    test_res = compare_two_groups(
+        values_a=vals_a,
+        values_b=vals_b,
+        runs_a=parsed_by_variant.get(name_a),
+        runs_b=parsed_by_variant.get(name_b),
+        force_unpaired=False,
+    )
+    common_seeds = sorted(set(vals_a).intersection(vals_b))
+    paired_rows = [
+        {
+            "seed": s,
+            name_a: vals_a[s],
+            name_b: vals_b[s],
+            "diff": vals_a[s] - vals_b[s],
+        }
+        for s in common_seeds
+    ]
+    wlt = {
+        f"{name_a}_wins": sum(1 for r in paired_rows if r["diff"] > 0.0),
+        f"{name_b}_wins": sum(1 for r in paired_rows if r["diff"] < 0.0),
+        "ties": sum(1 for r in paired_rows if r["diff"] == 0.0),
+    }
+    return asdict(test_res), wlt, paired_rows
+
+
 def analyze(
     raw_dir: Path,
     out_dir: Path,
     bench_pth: Path | None = None,
     precomputed_csv: Path | None = None,
     baseline_csv: Path | None = None,
+    variants: tuple[str, ...] | list[str] = DEFAULT_VARIANTS,
     seeds: list[int] | None = None,
     n_bootstrap: int = 10000,
 ) -> dict[str, Any]:
     """Run hypervolume, trajectory, summary, and hypothesis test analysis."""
     if seeds is None:
         seeds = list(range(30))
+    active_variants = tuple(variants)
 
     if precomputed_csv is not None:
         df_bench = pd.read_csv(precomputed_csv)
@@ -409,12 +445,12 @@ def analyze(
     if hv_exact <= 0.0:
         raise RuntimeError("Computed HV_exact <= 0; check reference point and normalized bounds.")
 
-    parsed_by_variant: dict[str, dict[int, dict[str, Any]]] = {v: {} for v in VARIANTS}
+    parsed_by_variant: dict[str, dict[int, dict[str, Any]]] = {v: {} for v in active_variants}
     trajectory_rows: list[dict[str, Any]] = []
-    final_hv_by_variant: dict[str, dict[int, float]] = {v: {} for v in VARIANTS}
+    final_hv_by_variant: dict[str, dict[int, float]] = {v: {} for v in active_variants}
     final_summary_rows: list[dict[str, Any]] = []
 
-    for variant in VARIANTS:
+    for variant in active_variants:
         for seed in seeds:
             jsonl_path = resolve_run_log_path(raw_dir, variant, seed)
             if jsonl_path is None:
@@ -485,9 +521,7 @@ def analyze(
             )
     pd.DataFrame(gen_stats_rows).to_csv(out_dir / "generation_hv_summary.csv", index=False)
 
-    variant_seeds = {
-        v: 200 + idx for idx, v in enumerate(VARIANTS)
-    }
+    variant_seeds = {v: 200 + idx for idx, v in enumerate(active_variants)}
     variant_summaries = {
         v: asdict(
             compute_summary_stats(
@@ -496,61 +530,11 @@ def analyze(
                 seed=variant_seeds[v],
             )
         )
-        for v in VARIANTS
+        for v in active_variants
     }
 
-    main_vs_mut_off = compare_two_groups(
-        values_a=final_hv_by_variant["main"],
-        values_b=final_hv_by_variant["mutation_off"],
-        runs_a=parsed_by_variant["main"],
-        runs_b=parsed_by_variant["mutation_off"],
-        force_unpaired=False,
-    )
-
-    common_seeds = sorted(
-        set(final_hv_by_variant["main"]).intersection(final_hv_by_variant["mutation_off"])
-    )
-    paired_records = [
-        {
-            "seed": s,
-            "main": final_hv_by_variant["main"][s],
-            "mutation_off": final_hv_by_variant["mutation_off"][s],
-            "diff": final_hv_by_variant["main"][s] - final_hv_by_variant["mutation_off"][s],
-        }
-        for s in common_seeds
-    ]
-    win_loss_tie = {
-        "main_wins": sum(1 for r in paired_records if r["diff"] > 0.0),
-        "mutation_off_wins": sum(1 for r in paired_records if r["diff"] < 0.0),
-        "ties": sum(1 for r in paired_records if r["diff"] == 0.0),
-    }
-
-    baseline_comparisons: dict[str, Any] = {}
-    if baseline_csv is not None and baseline_csv.exists():
-        df_base = pd.read_csv(baseline_csv)
-        if "hv_fraction" in df_base.columns:
-            base_vals = {
-                idx: float(val) for idx, val in enumerate(df_base["hv_fraction"].dropna())
-            }
-        elif {"val_error", "flops"}.issubset(df_base.columns):
-            b_err = np.asarray([_to_error_fraction(v) for v in df_base["val_error"]], dtype=np.float64)
-            b_fl = df_base["flops"].to_numpy(dtype=np.float64)
-            n_be, n_bfl = normalize_objectives(b_err, b_fl, err_min, err_max, flops_min, flops_max)
-            b_hv = hypervolume_2d_min(np.column_stack([n_be, n_bfl]), ref_point=REF_POINT)
-            base_vals = {0: b_hv / hv_exact}
-        else:
-            base_vals = {}
-
-        if base_vals and final_hv_by_variant["main"]:
-            baseline_comparisons["main_vs_baseline"] = asdict(
-                compare_two_groups(
-                    values_a=final_hv_by_variant["main"],
-                    values_b=base_vals,
-                    force_unpaired=True,
-                )
-            )
-
-    report = {
+    report: dict[str, Any] = {
+        "variants": list(active_variants),
         "reference_point": list(REF_POINT),
         "normalization_bounds": {
             "val_error_min": err_min,
@@ -566,12 +550,52 @@ def analyze(
             "statistic": "median",
             "variant_rng_seeds": variant_seeds,
         },
-        "win_loss_tie": win_loss_tie,
         "final_hv_fraction_summary": variant_summaries,
-        "main_vs_mutation_off_test": asdict(main_vs_mut_off),
-        "paired_seed_results": paired_records,
-        "baseline_comparisons": baseline_comparisons,
     }
+
+    if {"main", "mutation_off"}.issubset(set(active_variants)):
+        ab_test, ab_wlt, ab_rows = _build_paired_comparison(
+            "main", "mutation_off", final_hv_by_variant, parsed_by_variant
+        )
+        report["win_loss_tie"] = ab_wlt
+        report["main_vs_mutation_off_test"] = ab_test
+        report["paired_seed_results"] = ab_rows
+
+    if {"V1", "V0"}.issubset(set(active_variants)):
+        p2_test, p2_wlt, p2_rows = _build_paired_comparison(
+            "V1", "V0", final_hv_by_variant, parsed_by_variant
+        )
+        report["p2_win_loss_tie"] = p2_wlt
+        report["v1_vs_v0_test"] = p2_test
+        report["paired_seed_results_v1_vs_v0"] = p2_rows
+
+    baseline_comparisons: dict[str, Any] = {}
+    primary_ref = "main" if "main" in active_variants else active_variants[0]
+    if baseline_csv is not None and baseline_csv.exists():
+        df_base = pd.read_csv(baseline_csv)
+        if "hv_fraction" in df_base.columns:
+            base_vals = {
+                idx: float(val) for idx, val in enumerate(df_base["hv_fraction"].dropna())
+            }
+        elif {"val_error", "flops"}.issubset(df_base.columns):
+            b_err = np.asarray([_to_error_fraction(v) for v in df_base["val_error"]], dtype=np.float64)
+            b_fl = df_base["flops"].to_numpy(dtype=np.float64)
+            n_be, n_bfl = normalize_objectives(b_err, b_fl, err_min, err_max, flops_min, flops_max)
+            b_hv = hypervolume_2d_min(np.column_stack([n_be, n_bfl]), ref_point=REF_POINT)
+            base_vals = {0: b_hv / hv_exact}
+        else:
+            base_vals = {}
+
+        if base_vals and final_hv_by_variant.get(primary_ref):
+            baseline_comparisons[f"{primary_ref}_vs_baseline"] = asdict(
+                compare_two_groups(
+                    values_a=final_hv_by_variant[primary_ref],
+                    values_b=base_vals,
+                    force_unpaired=True,
+                )
+            )
+
+    report["baseline_comparisons"] = baseline_comparisons
 
     (out_dir / "analysis_summary.json").write_text(
         json.dumps(report, indent=2), encoding="utf-8"
@@ -602,6 +626,12 @@ def main() -> None:
         default=None,
         help="Optional CSV with baseline hv_fraction or val_error,flops for Mann-Whitney U.",
     )
+    parser.add_argument(
+        "--variants",
+        nargs="+",
+        default=list(DEFAULT_VARIANTS),
+        help="Variant subdirectories under --raw-dir to analyze (default: main mutation_off).",
+    )
     parser.add_argument("--bootstrap-samples", type=int, default=10000)
     args = parser.parse_args()
 
@@ -611,6 +641,7 @@ def main() -> None:
         bench_pth=args.bench_pth,
         precomputed_csv=args.precomputed_csv,
         baseline_csv=args.baseline_csv,
+        variants=args.variants,
         n_bootstrap=args.bootstrap_samples,
     )
     print(json.dumps(report, indent=2))
