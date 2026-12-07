@@ -90,8 +90,7 @@ python -m pip install -r requirements.txt
 ```
 
 The exhaustive lookup CSV used by analysis is included at
-`data/exhaustive_lookup.csv`. The original NAS-Bench-201 v1.1 `.pth` 
-
+`data/exhaustive_lookup.csv`. 
 ## Run tests
 
 From the repository root:
