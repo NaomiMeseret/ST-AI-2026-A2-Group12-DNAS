@@ -31,6 +31,7 @@ _DEFAULTS = {
     "pc": 0.9,
     "pm": 1 / 6,
     "mutation_enabled": True,
+    "genotype_aware_selection": False,
 }
 
 
@@ -47,6 +48,8 @@ def _validated_config(config: Mapping) -> dict:
         raise ValueError("variant must be 'main' or 'mutation_off'")
     if not isinstance(values["mutation_enabled"], (bool, np.bool_)):
         raise ValueError("mutation_enabled must be a boolean")
+    if not isinstance(values["genotype_aware_selection"], (bool, np.bool_)):
+        raise ValueError("genotype_aware_selection must be a boolean")
     if bool(values["mutation_enabled"]) != (values["variant"] == "main"):
         raise ValueError("mutation_enabled must match the selected variant")
 
@@ -95,6 +98,8 @@ def _generation_record(
     n_invalid: int,
     n_duplicates: int,
     safeguard_hit: bool,
+    genotype_aware_selection: bool,
+    genotype_selection_changes: int,
 ) -> dict:
     fronts = fast_non_dominated_sort(objectives)
     front = fronts[0] if fronts else np.empty(0, dtype=np.int64)
@@ -111,6 +116,8 @@ def _generation_record(
         "front": [int(i) for i in front],
         "front_F": objectives[front].tolist(),
         "safeguard_hit": safeguard_hit,
+        "genotype_aware_selection": genotype_aware_selection,
+        "genotype_selection_changes": genotype_selection_changes,
     }
 
 
@@ -140,6 +147,7 @@ def run_nsga2(config: dict, evaluator, rngs, logger) -> dict:
         "seed": int(cfg["seed"]),
         "variant": cfg["variant"],
         "config": dict(cfg),
+        "genotype_aware_selection": bool(cfg["genotype_aware_selection"]),
         "commit": revision,
         "tested_commit": revision,
         "initial_population": initial_indices,
@@ -152,12 +160,13 @@ def run_nsga2(config: dict, evaluator, rngs, logger) -> dict:
     generations_completed = 0
     first = _generation_record(
         population, objectives, evaluator, 0, n_proposals,
-        n_invalid, n_duplicates, False,
+        n_invalid, n_duplicates, False, bool(cfg["genotype_aware_selection"]), 0,
     )
     logger.log(first)
 
     stopped_by = None
     safeguard_hit = False
+    genotype_selection_changes_total = 0
     if evaluator.n_unique() >= cfg["max_unique"]:
         stopped_by = "max_unique"
     elif cfg["max_generations"] == 0:
@@ -220,7 +229,16 @@ def run_nsga2(config: dict, evaluator, rngs, logger) -> dict:
             combined_population = population
             combined_objectives = objectives
 
-        survivors = environmental_selection(combined_objectives, cfg["mu"])
+        selection_diagnostics: dict[str, int] = {}
+        survivors = environmental_selection(
+            combined_objectives,
+            cfg["mu"],
+            X=combined_population,
+            genotype_aware=bool(cfg["genotype_aware_selection"]),
+            diagnostics=selection_diagnostics,
+        )
+        generation_genotype_changes = selection_diagnostics["genotype_selection_changes"]
+        genotype_selection_changes_total += generation_genotype_changes
         population = combined_population[survivors]
         objectives = combined_objectives[survivors]
 
@@ -230,6 +248,7 @@ def run_nsga2(config: dict, evaluator, rngs, logger) -> dict:
         logger.log(_generation_record(
             population, objectives, evaluator, generation, n_proposals,
             n_invalid, n_duplicates, generation_safeguard,
+            bool(cfg["genotype_aware_selection"]), generation_genotype_changes,
         ))
 
         if generation_safeguard:
@@ -247,6 +266,7 @@ def run_nsga2(config: dict, evaluator, rngs, logger) -> dict:
         "achieved_unique": int(evaluator.n_unique()),
         "stopped_by": stopped_by,
         "total_proposals": n_proposals,
+        "genotype_selection_changes": genotype_selection_changes_total,
     })
     return {
         "population": population,
@@ -256,6 +276,7 @@ def run_nsga2(config: dict, evaluator, rngs, logger) -> dict:
         "total_proposals": n_proposals,
         "n_invalid": n_invalid,
         "n_duplicates": n_duplicates,
+        "genotype_selection_changes": genotype_selection_changes_total,
         "generations_completed": generations_completed,
         "safeguard_hit": safeguard_hit,
     }
