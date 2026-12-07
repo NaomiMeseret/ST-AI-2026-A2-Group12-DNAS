@@ -19,7 +19,8 @@ from src.search import run_nsga2
 
 # Config fields listed in docs/interfaces.md Section 7 (seed is added per run).
 CONFIG_KEYS = ("variant", "mu", "lam", "max_generations", "max_unique",
-               "max_proposals", "pc", "pm", "mutation_enabled")
+               "max_proposals", "pc", "pm", "mutation_enabled",
+               "genotype_aware_selection")
 DEFAULT_BENCHMARK = Path("data/NAS-Bench-201-v1_1-096897.pth")
 
 
@@ -94,7 +95,10 @@ def main():
         if path.exists() and not args.overwrite:
             print(f"seed {seed:02d}: exists, skipping")
             continue
-        run_cfg = {k: cfg[k] for k in CONFIG_KEYS}
+        run_cfg = {
+            k: cfg.get(k, False) if k == "genotype_aware_selection" else cfg[k]
+            for k in CONFIG_KEYS
+        }
         run_cfg["seed"] = seed
 
 

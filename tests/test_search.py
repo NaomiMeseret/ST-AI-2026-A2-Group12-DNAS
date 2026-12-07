@@ -56,6 +56,7 @@ def config(**overrides):
         "pc": 0.9,
         "pm": 1 / 6,
         "mutation_enabled": True,
+        "genotype_aware_selection": False,
     }
     values.update(overrides)
     return values
@@ -76,14 +77,17 @@ class SearchLoopTests(unittest.TestCase):
 
         self.assertEqual(set(header), {
             "seed", "variant", "config", "commit", "tested_commit",
-            "initial_population", "initial_population_hash",
+            "genotype_aware_selection", "initial_population", "initial_population_hash",
         })
         self.assertEqual(len(header["initial_population"]), 4)
         self.assertEqual(initial["generation"], 0)
         self.assertEqual(len(initial["population"]), 4)
         self.assertEqual(len(initial["population_n_trials"]), 4)
         self.assertEqual([g["generation"] for g in generations], [0, 1, 2])
-        self.assertEqual(set(final), {"achieved_unique", "stopped_by", "total_proposals"})
+        self.assertEqual(set(final), {
+            "achieved_unique", "stopped_by", "total_proposals",
+            "genotype_selection_changes",
+        })
         self.assertEqual(result["achieved_unique"], evaluator.n_unique())
         self.assertLessEqual(result["achieved_unique"], 12)
 
@@ -108,6 +112,58 @@ class SearchLoopTests(unittest.TestCase):
         self.assertGreater(crowding.call_count, 0)
         self.assertEqual(tournament.call_args.args[2], 4)
         self.assertEqual(environmental.call_args.args[1], 4)
+        self.assertEqual(environmental.call_args.kwargs["genotype_aware"], False)
+        self.assertEqual(environmental.call_args.kwargs["X"].shape[1], 6)
+
+    def test_genotype_setting_and_selection_diagnostics_are_logged(self):
+        result, evaluator, logger = self.run_search(config(
+            max_generations=1,
+            genotype_aware_selection=True,
+        ))
+        header = logger.records[0]
+        generations = [record for record in logger.records if "generation" in record]
+        final = logger.records[-1]
+
+        self.assertTrue(header["genotype_aware_selection"])
+        self.assertTrue(header["config"]["genotype_aware_selection"])
+        self.assertEqual([record["genotype_aware_selection"] for record in generations], [True, True])
+        self.assertEqual(generations[0]["genotype_selection_changes"], 0)
+        self.assertIsInstance(generations[1]["genotype_selection_changes"], int)
+        self.assertEqual(final["genotype_selection_changes"], result["genotype_selection_changes"])
+        self.assertLessEqual(result["genotype_selection_changes"], evaluator.n_unique())
+
+    def test_nonzero_genotype_selection_changes_are_logged(self):
+        def select_and_report_changes(F, mu, **kwargs):
+            kwargs["diagnostics"]["genotype_selection_changes"] = 2
+            return np.arange(mu, dtype=np.int64)
+
+        with patch("src.search.environmental_selection", side_effect=select_and_report_changes):
+            result, _, logger = self.run_search(config(
+                max_generations=1,
+                genotype_aware_selection=True,
+            ))
+
+        generations = [record for record in logger.records if "generation" in record]
+        self.assertEqual(generations[1]["genotype_selection_changes"], 2)
+        self.assertEqual(logger.records[-1]["genotype_selection_changes"], 2)
+        self.assertEqual(result["genotype_selection_changes"], 2)
+
+    def test_environmental_selection_receives_aligned_architectures_and_objectives(self):
+        # Every architecture/objective pair passed to selection must agree with
+        # the evaluator cache, including newly evaluated offspring.
+        with patch("src.search.environmental_selection", wraps=__import__(
+            "src.selection.environmental_selection", fromlist=["environmental_selection"]
+        ).environmental_selection) as environmental:
+            _, evaluator, _ = self.run_search(config(
+                max_generations=1,
+                genotype_aware_selection=True,
+            ))
+
+        architectures = environmental.call_args.kwargs["X"]
+        objectives = environmental.call_args.args[0]
+        self.assertEqual(architectures.shape, (len(objectives), 6))
+        for architecture, objective in zip(architectures, objectives):
+            self.assertEqual(evaluator.results[tuple(architecture)], tuple(objective))
 
     def test_invalid_proposal_is_rejected_and_counted(self):
         from src.operators.mutation import mutate as real_mutate
