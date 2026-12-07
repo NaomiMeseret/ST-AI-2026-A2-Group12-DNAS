@@ -27,7 +27,7 @@
 
 ---
 
-This repository implements a discrete NSGA-II search over the NAS-Bench-201
+This project implements a discrete NSGA-II search over the NAS-Bench-201
 cell space for CIFAR-10. Architectures are evaluated by looking up benchmark
 records; the search does not train networks.
 
