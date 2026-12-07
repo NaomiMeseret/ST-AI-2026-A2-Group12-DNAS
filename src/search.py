@@ -9,6 +9,7 @@ import numpy as np
 from src.representation import (
     Arch,
     as_arch,
+    indices_to_population,
     initial_population,
     is_valid,
     population_hash,
@@ -89,6 +90,41 @@ def _revision() -> str:
         raise RuntimeError("could not determine the Git revision for the run log") from exc
 
 
+def _population_diversity(population_indices: np.ndarray) -> dict[str, float | list[float]]:
+    """Calculate genotype diversity from the existing base-5 architecture indices."""
+    codes = indices_to_population(population_indices)
+    codes = np.unique(codes, axis=0)
+    n_architectures = len(codes)
+
+    if n_architectures < 2:
+        mean_pairwise = 0.0
+        mean_nearest = 0.0
+    else:
+        distances = np.count_nonzero(
+            codes[:, None, :] != codes[None, :, :], axis=2
+        ) / 6.0
+        pair_rows, pair_columns = np.triu_indices(n_architectures, k=1)
+        mean_pairwise = float(np.mean(distances[pair_rows, pair_columns]))
+        np.fill_diagonal(distances, np.inf)
+        mean_nearest = float(np.min(distances, axis=1).mean())
+
+    entropies = []
+    for position in range(6):
+        if n_architectures == 0:
+            entropies.append(0.0)
+            continue
+        probabilities = np.bincount(codes[:, position], minlength=5) / n_architectures
+        probabilities = probabilities[probabilities > 0]
+        entropy = -np.sum(probabilities * np.log(probabilities)) / np.log(5.0)
+        entropies.append(float(entropy))
+
+    return {
+        "mean_pairwise_hamming": mean_pairwise,
+        "mean_nearest_neighbor_hamming": mean_nearest,
+        "operation_entropy": entropies,
+    }
+
+
 def _generation_record(
     population: np.ndarray,
     objectives: np.ndarray,
@@ -104,13 +140,15 @@ def _generation_record(
     fronts = fast_non_dominated_sort(objectives)
     front = fronts[0] if fronts else np.empty(0, dtype=np.int64)
     architectures = [as_arch(row) for row in population]
+    population_indices = population_to_indices(population)
+    diversity = _population_diversity(population_indices)
     return {
         "generation": generation,
         "n_unique": int(evaluator.n_unique()),
         "n_proposals": n_proposals,
         "n_invalid": n_invalid,
         "n_duplicates": n_duplicates,
-        "population": [int(i) for i in population_to_indices(population)],
+        "population": [int(i) for i in population_indices],
         "population_F": objectives.tolist(),
         "population_n_trials": [int(evaluator.n_trials(x)) for x in architectures],
         "front": [int(i) for i in front],
@@ -118,6 +156,7 @@ def _generation_record(
         "safeguard_hit": safeguard_hit,
         "genotype_aware_selection": genotype_aware_selection,
         "genotype_selection_changes": genotype_selection_changes,
+        **diversity,
     }
 
 

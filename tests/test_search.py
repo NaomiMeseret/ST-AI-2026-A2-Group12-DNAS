@@ -91,6 +91,37 @@ class SearchLoopTests(unittest.TestCase):
         self.assertEqual(result["achieved_unique"], evaluator.n_unique())
         self.assertLessEqual(result["achieved_unique"], 12)
 
+    def test_diversity_metrics_are_logged_for_every_generation(self):
+        _, _, logger = self.run_search(config(max_generations=2))
+        generations = [record for record in logger.records if "generation" in record]
+
+        self.assertEqual([record["generation"] for record in generations], [0, 1, 2])
+        for record in generations:
+            self.assertIn("mean_pairwise_hamming", record)
+            self.assertIn("mean_nearest_neighbor_hamming", record)
+            self.assertEqual(len(record["operation_entropy"]), 6)
+            self.assertTrue(all(0.0 <= value <= 1.0 for value in record["operation_entropy"]))
+
+    def test_same_population_has_identical_metrics_in_v0_and_v1(self):
+        _, _, v0_logger = self.run_search(config(
+            max_generations=0,
+            genotype_aware_selection=False,
+        ), seed=23)
+        _, _, v1_logger = self.run_search(config(
+            max_generations=0,
+            genotype_aware_selection=True,
+        ), seed=23)
+        v0_initial = v0_logger.records[1]
+        v1_initial = v1_logger.records[1]
+
+        self.assertEqual(v0_initial["population"], v1_initial["population"])
+        for field in (
+            "mean_pairwise_hamming",
+            "mean_nearest_neighbor_hamming",
+            "operation_entropy",
+        ):
+            self.assertEqual(v0_initial[field], v1_initial[field])
+
     def test_search_calls_all_selection_components(self):
         with (
             patch("src.selection.ranking.fast_non_dominated_sort", wraps=__import__(
