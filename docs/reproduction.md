@@ -21,7 +21,20 @@ Download link and where to place it: TO DO.
 TO DO (Mahi): command for one NSGA-II run and one mutation-off run.
 
 ## 6. Reproduce the tables and figures
-TO DO (Feven): commands that turn results/raw/ into results/tables/ and results/figures/.
+## 6. Statistical Analysis and Figure Reproduction
+
+Keep all files under `results/raw/` and `data/exhaustive_lookup.csv` strictly read-only.
+
+### 6.1 Compute Hypervolume Fractions, Summary Statistics, and Hypothesis Tests
+
+Run from the repository root using the 15,625-entry NAS-Bench-201 lookup table (`val_error,flops`) and 10,000 bootstrap resamples:
+
+```bash
+python src/analysis/analyze_results.py \
+  --raw-dir results/raw \
+  --out-dir results/processed \
+  --precomputed-csv data/exhaustive_lookup.csv \
+  --bootstrap-samples 10000
 
 ## 7. Versions used for the paper
 Tested commit: TO DO. Commit used for the main runs: TO DO.
