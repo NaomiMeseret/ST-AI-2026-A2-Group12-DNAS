@@ -86,8 +86,10 @@ class SearchLoopTests(unittest.TestCase):
         self.assertEqual([g["generation"] for g in generations], [0, 1, 2])
         self.assertEqual(set(final), {
             "achieved_unique", "stopped_by", "total_proposals",
-            "genotype_selection_changes",
+            "genotype_selection_changes", "n_calls", "history",
+            "n_invalid", "n_infeasible", "n_repaired", "n_repair_failed", "n_duplicates",
         })
+        self.assertEqual(len(final["history"]["index"]), evaluator.n_unique())
         self.assertEqual(result["achieved_unique"], evaluator.n_unique())
         self.assertLessEqual(result["achieved_unique"], 12)
 

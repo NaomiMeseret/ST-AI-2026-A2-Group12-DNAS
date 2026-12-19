@@ -1,7 +1,18 @@
-"""NSGA-II search loop for NAS-Bench-201 architectures."""
+"""NSGA-II search loop for NAS-Bench-201 architectures.
+
+Switches (all in the config, all default to the main method):
+    repair_enabled   connectivity repair of infeasible offspring (default False
+                     here; the NSGA-II-Repair configs set it True).
+    mutation_enabled variant "mutation_off" turns mutation off.
+    pc               variant "crossover_off" sets pc = 0, so the two parents are
+                     passed on unchanged (the pc draw is still made, so random
+                     streams stay aligned with the main run).
+    cache_enabled    variant "cache_off": duplicates are re-evaluated; the budget
+                     is then 1,000 benchmark CALLS, not unique architectures.
+Every proposal goes through src.proposal.process_proposal.
+"""
 from __future__ import annotations
 
-import subprocess
 from collections.abc import Mapping
 
 import numpy as np
@@ -16,6 +27,8 @@ from src.representation import (
     population_to_indices,
 )
 from src.operators import crossover, mutate
+from src.proposal import ProposalCounters, Status, budget_used, n_calls, process_proposal
+from src.runlog import EvaluationHistory, revision
 from src.selection.environmental_selection import environmental_selection
 from src.selection.non_dominated_sort import fast_non_dominated_sort
 from src.selection.parent_selection import tournament_select
@@ -33,7 +46,11 @@ _DEFAULTS = {
     "pm": 1 / 6,
     "mutation_enabled": True,
     "genotype_aware_selection": False,
+    "repair_enabled": False,
+    "cache_enabled": True,
 }
+
+VARIANTS = ("main", "mutation_off", "crossover_off", "cache_off", "no_repair", "diversity")
 
 
 def _validated_config(config: Mapping) -> dict:
@@ -45,14 +62,21 @@ def _validated_config(config: Mapping) -> dict:
     seed = values["seed"]
     if isinstance(seed, (bool, np.bool_)) or not isinstance(seed, (int, np.integer)) or seed < 0:
         raise ValueError("seed must be a non-negative integer")
-    if values["variant"] not in ("main", "mutation_off"):
-        raise ValueError("variant must be 'main' or 'mutation_off'")
-    if not isinstance(values["mutation_enabled"], (bool, np.bool_)):
-        raise ValueError("mutation_enabled must be a boolean")
-    if not isinstance(values["genotype_aware_selection"], (bool, np.bool_)):
-        raise ValueError("genotype_aware_selection must be a boolean")
-    if bool(values["mutation_enabled"]) != (values["variant"] == "main"):
+    if values["variant"] not in VARIANTS:
+        raise ValueError(f"variant must be one of {VARIANTS}")
+    for flag in ("mutation_enabled", "genotype_aware_selection", "repair_enabled", "cache_enabled"):
+        if not isinstance(values[flag], (bool, np.bool_)):
+            raise ValueError(f"{flag} must be a boolean")
+        values[flag] = bool(values[flag])
+    variant = values["variant"]
+    if values["mutation_enabled"] != (variant != "mutation_off"):
         raise ValueError("mutation_enabled must match the selected variant")
+    if values["cache_enabled"] != (variant != "cache_off"):
+        raise ValueError("cache_enabled must match the selected variant")
+    if variant == "no_repair" and values["repair_enabled"]:
+        raise ValueError("variant 'no_repair' requires repair_enabled = False")
+    if variant == "diversity" and not values["genotype_aware_selection"]:
+        raise ValueError("variant 'diversity' requires genotype_aware_selection = True")
 
     for name in ("mu", "lam", "max_generations", "max_unique", "max_proposals"):
         value = values[name]
@@ -74,20 +98,12 @@ def _validated_config(config: Mapping) -> dict:
         if not np.isfinite(value) or not 0 <= value <= 1:
             raise ValueError(f"{name} must be a number in [0, 1]")
         values[name] = float(value)
+    if variant == "crossover_off" and values["pc"] != 0.0:
+        raise ValueError("variant 'crossover_off' requires pc = 0")
     return values
 
 
-def _revision() -> str:
-    """Return the repository revision used for the run record."""
-    try:
-        return subprocess.run(
-            ["git", "rev-parse", "HEAD"],
-            check=True,
-            capture_output=True,
-            text=True,
-        ).stdout.strip()
-    except (OSError, subprocess.CalledProcessError) as exc:
-        raise RuntimeError("could not determine the Git revision for the run log") from exc
+_revision = revision  # kept for older callers and tests
 
 
 def _population_diversity(population_indices: np.ndarray) -> dict[str, float | list[float]]:
@@ -131,8 +147,7 @@ def _generation_record(
     evaluator,
     generation: int,
     n_proposals: int,
-    n_invalid: int,
-    n_duplicates: int,
+    counters: ProposalCounters,
     safeguard_hit: bool,
     genotype_aware_selection: bool,
     genotype_selection_changes: int,
@@ -145,9 +160,9 @@ def _generation_record(
     return {
         "generation": generation,
         "n_unique": int(evaluator.n_unique()),
+        "n_calls": n_calls(evaluator),
         "n_proposals": n_proposals,
-        "n_invalid": n_invalid,
-        "n_duplicates": n_duplicates,
+        **counters.as_dict(),
         "population": [int(i) for i in population_indices],
         "population_F": objectives.tolist(),
         "population_n_trials": [int(evaluator.n_trials(x)) for x in architectures],
@@ -172,7 +187,16 @@ def run_nsga2(config: dict, evaluator, rngs, logger) -> dict:
     if not hasattr(logger, "log") or not callable(logger.log):
         raise TypeError("logger must provide log(record_dict)")
 
+    if cfg["repair_enabled"] and getattr(rngs, "repair", None) is None:
+        raise TypeError("repair_enabled requires rngs.repair (use make_rngs)")
+    cache_enabled = bool(cfg["cache_enabled"])
+    max_stop = "max_unique" if cache_enabled else "max_calls"
+
     revision = _revision()
+    counters = ProposalCounters()
+    history = EvaluationHistory()
+    # The initial population is shared by every run of a seed and is NOT repaired,
+    # so repair-on and repair-off runs start from the same 40 architectures.
     population = initial_population(rngs.init, cfg["mu"])
     objectives = np.empty((cfg["mu"], 2), dtype=np.float64)
     for row, encoding in enumerate(population):
@@ -180,6 +204,7 @@ def run_nsga2(config: dict, evaluator, rngs, logger) -> dict:
         if not is_valid(arch):
             raise RuntimeError("initial_population returned an invalid architecture")
         objectives[row] = evaluator.evaluate(arch)
+        history.add(arch, objectives[row])
 
     initial_indices = [int(i) for i in population_to_indices(population)]
     logger.log({
@@ -194,26 +219,23 @@ def run_nsga2(config: dict, evaluator, rngs, logger) -> dict:
     })
 
     n_proposals = cfg["mu"]
-    n_invalid = 0
-    n_duplicates = 0
     generations_completed = 0
     first = _generation_record(
         population, objectives, evaluator, 0, n_proposals,
-        n_invalid, n_duplicates, False, bool(cfg["genotype_aware_selection"]), 0,
+        counters, False, bool(cfg["genotype_aware_selection"]), 0,
     )
     logger.log(first)
 
     stopped_by = None
     safeguard_hit = False
     genotype_selection_changes_total = 0
-    if evaluator.n_unique() >= cfg["max_unique"]:
-        stopped_by = "max_unique"
+    if budget_used(evaluator, cache_enabled) >= cfg["max_unique"]:
+        stopped_by = max_stop
     elif cfg["max_generations"] == 0:
         stopped_by = "max_generations"
 
     while stopped_by is None:
         accepted: list[Arch] = []
-        accepted_set: set[Arch] = set()
         accepted_objectives: list[tuple[float, float]] = []
         generation_safeguard = n_proposals >= cfg["max_proposals"]
         if generation_safeguard:
@@ -226,8 +248,8 @@ def run_nsga2(config: dict, evaluator, rngs, logger) -> dict:
         parent_pair = 0
 
         while len(accepted) < cfg["lam"] and not generation_safeguard:
-            if evaluator.n_unique() >= cfg["max_unique"]:
-                stopped_by = "max_unique"
+            if budget_used(evaluator, cache_enabled) >= cfg["max_unique"]:
+                stopped_by = max_stop
                 break
             if n_proposals >= cfg["max_proposals"]:
                 stopped_by = "safeguard"
@@ -246,18 +268,17 @@ def run_nsga2(config: dict, evaluator, rngs, logger) -> dict:
             child = mutate(child, rngs.variation, pm=cfg["pm"], enabled=bool(cfg["mutation_enabled"]))
             n_proposals += 1
 
-            if not is_valid(child):
-                n_invalid += 1
+            outcome = process_proposal(
+                child, evaluator, counters,
+                repair_enabled=bool(cfg["repair_enabled"]),
+                cache_enabled=cache_enabled,
+                repair_rng=rngs.repair,
+            )
+            if outcome.status is not Status.EVALUATED:
                 continue
-            arch = as_arch(child)
-            if arch in accepted_set or evaluator.is_cached(arch):
-                n_duplicates += 1
-                continue
-
-            value = evaluator.evaluate(arch)
-            accepted.append(arch)
-            accepted_set.add(arch)
-            accepted_objectives.append((float(value[0]), float(value[1])))
+            history.add(outcome.arch, outcome.objectives)
+            accepted.append(outcome.arch)
+            accepted_objectives.append(outcome.objectives)
 
         if accepted:
             offspring = np.asarray(accepted, dtype=np.int64)
@@ -286,14 +307,14 @@ def run_nsga2(config: dict, evaluator, rngs, logger) -> dict:
             generations_completed += 1
         logger.log(_generation_record(
             population, objectives, evaluator, generation, n_proposals,
-            n_invalid, n_duplicates, generation_safeguard,
+            counters, generation_safeguard,
             bool(cfg["genotype_aware_selection"]), generation_genotype_changes,
         ))
 
         if generation_safeguard:
             break
-        if evaluator.n_unique() >= cfg["max_unique"]:
-            stopped_by = "max_unique"
+        if budget_used(evaluator, cache_enabled) >= cfg["max_unique"]:
+            stopped_by = max_stop
         elif generations_completed >= cfg["max_generations"]:
             stopped_by = "max_generations"
         elif n_proposals >= cfg["max_proposals"]:
@@ -305,7 +326,10 @@ def run_nsga2(config: dict, evaluator, rngs, logger) -> dict:
         "achieved_unique": int(evaluator.n_unique()),
         "stopped_by": stopped_by,
         "total_proposals": n_proposals,
+        "n_calls": n_calls(evaluator),
+        **counters.as_dict(),
         "genotype_selection_changes": genotype_selection_changes_total,
+        "history": history.as_dict(),
     })
     return {
         "population": population,
@@ -313,8 +337,9 @@ def run_nsga2(config: dict, evaluator, rngs, logger) -> dict:
         "achieved_unique": int(evaluator.n_unique()),
         "stopped_by": stopped_by,
         "total_proposals": n_proposals,
-        "n_invalid": n_invalid,
-        "n_duplicates": n_duplicates,
+        "n_calls": n_calls(evaluator),
+        **counters.as_dict(),
+        "history": history.as_dict(),
         "genotype_selection_changes": genotype_selection_changes_total,
         "generations_completed": generations_completed,
         "safeguard_hit": safeguard_hit,
