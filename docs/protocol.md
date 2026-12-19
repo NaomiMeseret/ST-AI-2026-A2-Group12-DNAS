@@ -77,11 +77,13 @@ Run set: 9 methods × 3 datasets + NSGA-II-Diversity on CIFAR-10 = **28 configur
 | Item | Rule |
 |---|---|
 | Scored output | The non-dominated set of **all** architectures a run evaluated (not the final population), so every method is scored the same way |
-| Scaling | Both objectives min–max scaled over all 15,625 encodings of the dataset |
+| Scaling | For each dataset separately, both objectives are min–max scaled using the minimum and maximum over all 15,625 valid encodings. Save `f1_min`, `f1_max`, `f2_min`, and `f2_max` in that dataset's exact-front artifact |
 | Hypervolume | Reference point (1.1, 1.1) in scaled space, reported as a fraction of the exact front's hypervolume |
 | IGD | Mean distance from each exact-front point to the nearest point of the run's set, in scaled space |
-| Exact fronts | Computed once per dataset by `analysis/exact_front.py` and saved in `results/processed/exact/` before any analysis |
-| FLOPs tiers | Four FLOPs caps per dataset, fixed from the exact front and saved before any run is analysed. In each tier, the front member with the lowest validation error under the cap is taken and its test accuracy reported. We use FLOPs, not latency. Seeds with no member in a tier are counted and reported |
+| Exact-front domain | Compute each dataset's exact front over all 15,625 valid encodings, including encodings that are infeasible under the connectivity rule in Section 3. Record feasibility for each front architecture and report the number of infeasible architectures on the front |
+| Exact-front artifacts | Compute once per dataset with `analysis/exact_front.py` and save as `results/processed/exact/cifar10.json`, `results/processed/exact/cifar100.json`, and `results/processed/exact/ImageNet16-120.json` before any analysis. Each file records the dataset identifier, 15,625 evaluated encodings, the four normalization bounds, every exact-front architecture's index and six-operation encoding, `f1`, `f2`, feasibility, the infeasible-front count, the four FLOPs caps, and the exact-front reference candidate selected under each cap. Retain all architectures sharing a non-dominated objective vector. The CIFAR-10 exact front is expected to contain 27 architectures as a verification check; do not hardcode or force this count. Investigate and report any discrepancy |
+| FLOPs tiers | Use four FLOPs caps per dataset, fixed from the exact front and saved before any run is analysed. **Project decision:** form the sorted set of distinct `f2` values on that dataset's exact front, `D`. For `k = 1, 2, 3, 4`, set `cap_k = D[ceil(k * len(D) / 4) - 1]` (one-based nearest-rank quartiles: 25th, 50th, 75th, and 100th percentiles). The Phase 2 plan requires four fixed caps but does not specify this calculation method; nearest-rank quartiles are the project's chosen operational rule. If fewer than four distinct front FLOPs values exist, stop and resolve the cap construction rather than inventing values. We use FLOPs, not latency |
+| Tier candidate selection | For each run and cap, select from that run's non-dominated set of all evaluated architectures the candidate under the cap with the lowest validation error; break ties by lower FLOPs, then lower architecture index. The exact-front artifact's cap-selected candidate is a reference only; it does not replace this per-run selection. Never use test accuracy to select or break ties. Report test accuracy only after selection. Seeds with no candidate in a tier are counted and reported |
 
 ## 9. Statistics
 
@@ -115,3 +117,4 @@ Run set: 9 methods × 3 datasets + NSGA-II-Diversity on CIFAR-10 = **28 configur
 |---|---|---|
 | 2026-12-19 | Protocol created | |
 | 2026-12-19 | Log layout and counters aligned with the merged code (history in the final record; `n_infeasible` added), before any run | |
+| 2026-12-19 | T5 exact-front domain, normalization bounds, artifact contents, deterministic tier tie-breaking, and nearest-rank quartile FLOPs-cap rule recorded. The cap calculation is a project decision; the plan requires four fixed caps but does not specify the calculation method | Project decision |
