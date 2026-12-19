@@ -1,0 +1,128 @@
+"""Run any method for every seed of one or more configs (owner: Mahi).
+
+    python -m experiments.run_method --config configs/revision/cifar10/zc_rank.json
+    python -m experiments.run_method --config configs/revision/cifar10/*.json --seeds 0 --out results/pilot
+Output: <output_dir>/seed_NN.jsonl (a crashed run never gets the final name).
+"""
+import argparse
+import inspect
+import json
+import time
+from pathlib import Path
+
+from nas_201_api import NASBench201API
+
+from experiments.run_nsga2 import (CONFIG_KEYS, DEFAULT_BENCHMARK, DEFAULTS_IF_MISSING,
+                                   JsonlLogger, git)
+from src.benchmark import Evaluator
+from src.representation import make_rngs
+
+BENCH_NAME = {"cifar10": "cifar10-valid", "cifar100": "cifar100",
+              "ImageNet16-120": "ImageNet16-120"}
+NON_RUN_KEYS = ("seeds", "output_dir", "dataset")
+BASELINES = ("random_search", "rea", "moead", "zc_rank")
+
+
+def make_evaluator(api, dataset, cache_enabled):
+    params = inspect.signature(Evaluator.__init__).parameters
+    kwargs = {}
+    if "dataset" in params:
+        kwargs["dataset"] = BENCH_NAME[dataset]
+    elif dataset != "cifar10":
+        raise SystemExit(f"Evaluator has no 'dataset' argument yet (T4); cannot run {dataset}")
+    if "cache_enabled" in params:
+        kwargs["cache_enabled"] = cache_enabled
+    elif not cache_enabled:
+        raise SystemExit("Evaluator has no cache switch yet (T4); cannot run cache-off")
+    return Evaluator(api=api, **kwargs)
+
+
+class DatasetLogger:
+    """Adds the dataset name to the first (header) record."""
+    def __init__(self, inner, dataset):
+        self.inner, self.dataset, self.first = inner, dataset, True
+    def log(self, record):
+        if self.first:
+            record = {**record, "dataset": self.dataset}
+            self.first = False
+        self.inner.log(record)
+    __call__ = log
+
+
+def run_one(cfg, seed, dataset, api, logger, scores):
+    variant = cfg["variant"]
+    cache = cfg.get("cache_enabled", True)
+    evaluator = make_evaluator(api, dataset, cache)
+    rngs = make_rngs(seed)
+    if variant in BASELINES:
+        run_cfg = {k: v for k, v in cfg.items() if k not in NON_RUN_KEYS}
+        run_cfg["seed"] = seed
+        if variant == "random_search":
+            from src.baselines import run_random_search
+            return run_random_search(run_cfg, evaluator, rngs, logger)
+        if variant == "rea":
+            from src.baselines import run_regularized_evolution
+            return run_regularized_evolution(run_cfg, evaluator, rngs, logger)
+        if variant == "zc_rank":
+            from src.baselines import run_zc_rank
+            return run_zc_rank(run_cfg, evaluator, rngs, logger, scores)
+        from src.baselines import run_moead
+        from src.baselines.moead_shared import closing_record, shared_process_fn
+        from src.proposal import ProposalCounters
+        counters = ProposalCounters()
+        fn = shared_process_fn(repair_enabled=run_cfg["repair_enabled"],
+                               cache_enabled=run_cfg["cache_enabled"],
+                               repair_rng=rngs.repair, counters=counters)
+        result = run_moead(run_cfg, evaluator, rngs, logger, process_fn=fn)
+        logger.log(closing_record(result, counters, evaluator))
+        return result
+    from src.search import run_nsga2
+    run_cfg = {k: cfg.get(k, DEFAULTS_IF_MISSING[k]) if k in DEFAULTS_IF_MISSING else cfg[k]
+               for k in CONFIG_KEYS}
+    run_cfg["seed"] = seed
+    return run_nsga2(run_cfg, evaluator, rngs, logger)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--config", nargs="+", required=True)
+    ap.add_argument("--seeds", type=int, nargs="+")
+    ap.add_argument("--out", help="parent folder; output goes to <out>/<dataset>/<config name>")
+    ap.add_argument("--benchmark", type=Path, default=DEFAULT_BENCHMARK)
+    ap.add_argument("--overwrite", action="store_true")
+    args = ap.parse_args()
+
+    commit, tested = git("rev-parse", "HEAD"), git("rev-parse", "tested^{commit}")
+    if git("status", "--porcelain"):
+        print("WARNING: uncommitted changes. Runs for the paper must use a clean, tagged commit.")
+    print(f"commit={commit} tested_commit={tested}")
+    api = NASBench201API(str(args.benchmark), verbose=False)
+
+    for cpath in args.config:
+        cfg = json.loads(Path(cpath).read_text())
+        dataset = cfg.get("dataset", "cifar10")
+        seeds = args.seeds if args.seeds is not None else cfg["seeds"]
+        out_dir = (Path(args.out) / dataset / Path(cpath).stem) if args.out else Path(cfg["output_dir"])
+        scores = None
+        if cfg["variant"] == "zc_rank":
+            from src.benchmark.zc_scores import load_zc_scores
+            scores = load_zc_scores(dataset, cfg.get("proxy", "nwot"))
+        print(f"== {cpath}: dataset={dataset} variant={cfg['variant']} seeds={len(seeds)}")
+        for seed in seeds:
+            path = out_dir / f"seed_{seed:02d}.jsonl"
+            if path.exists() and not args.overwrite:
+                print(f"seed {seed:02d}: exists, skipping")
+                continue
+            logger, ok, t0 = JsonlLogger(path), False, time.time()
+            try:
+                out = run_one(cfg, seed, dataset, api, DatasetLogger(logger, dataset), scores)
+                ok = True
+            finally:
+                logger.close(ok)
+            print(f"seed {seed:02d}: unique={out['achieved_unique']} stopped_by={out['stopped_by']} "
+                  f"safeguard_hit={out.get('safeguard_hit', out['stopped_by'] == 'safeguard')} "
+                  f"{time.time() - t0:.0f}s")
+
+
+if __name__ == "__main__":
+    main()
