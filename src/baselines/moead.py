@@ -1,0 +1,321 @@
+"""MOEA/D baseline for NAS-Bench-201 (Tchebycheff decomposition).
+
+Settings follow docs/protocol.md:
+  - 40 evenly spaced weight vectors for the two objectives,
+  - Tchebycheff aggregation on objectives scaled online,
+  - neighbourhood size 5,
+  - the project's own crossover, mutation and (when available) repair,
+  - the same unique-evaluation budget and 10,000-proposal safeguard as NSGA-II.
+
+The algorithm never reads the exact Pareto front or any benchmark-wide bound.
+The ideal point and the scaling range are updated online from the
+architectures evaluated so far in the run.
+
+Every proposal goes through ``process_proposal``. It currently applies the
+same rules as the NSGA-II loop (validity, then duplicate check). When the
+shared processing function with repair is merged, pass it as
+``process_fn`` so all methods use one implementation.
+"""
+from __future__ import annotations
+
+from collections.abc import Callable, Mapping
+
+import numpy as np
+
+from src.operators import crossover, mutate
+from src.representation import (
+    Arch,
+    as_arch,
+    initial_population,
+    is_valid,
+    population_hash,
+    population_to_indices,
+)
+
+_DEFAULTS = {
+    "variant": "moead",
+    "n_weights": 40,
+    "neighbourhood": 5,
+    "max_generations": 24,
+    "max_unique": 1000,
+    "max_proposals": 10000,
+    "pc": 0.9,
+    "pm": 1 / 6,
+}
+
+# Smallest weight used in the Tchebycheff function, so that the two
+# boundary subproblems still respond to the second objective.
+WEIGHT_FLOOR = 1e-6
+
+
+# --------------------------------------------------------------------------
+# Configuration
+# --------------------------------------------------------------------------
+def validated_config(config: Mapping) -> dict:
+    """Return the configuration with defaults filled in, or raise ValueError."""
+    if not isinstance(config, Mapping):
+        raise ValueError("config must be a mapping")
+    values = {**_DEFAULTS, **config}
+    if "seed" not in values:
+        raise ValueError("config must include seed")
+    seed = values["seed"]
+    if isinstance(seed, (bool, np.bool_)) or not isinstance(seed, (int, np.integer)) or seed < 0:
+        raise ValueError("seed must be a non-negative integer")
+    for name in ("n_weights", "neighbourhood", "max_generations", "max_unique", "max_proposals"):
+        value = values[name]
+        if isinstance(value, (bool, np.bool_)) or not isinstance(value, (int, np.integer)):
+            raise ValueError(f"{name} must be an integer")
+        values[name] = int(value)
+    if values["n_weights"] < 2:
+        raise ValueError("n_weights must be at least 2")
+    if not 2 <= values["neighbourhood"] <= values["n_weights"]:
+        raise ValueError("neighbourhood must be between 2 and n_weights")
+    if values["max_generations"] < 0:
+        raise ValueError("max_generations must be non-negative")
+    if values["max_unique"] < values["n_weights"]:
+        raise ValueError("max_unique must be at least n_weights")
+    if values["max_proposals"] < values["n_weights"]:
+        raise ValueError("max_proposals must be at least n_weights")
+    for name in ("pc", "pm"):
+        value = values[name]
+        if isinstance(value, (bool, np.bool_)) or not isinstance(value, (int, float, np.integer, np.floating)):
+            raise ValueError(f"{name} must be a number in [0, 1]")
+        if not np.isfinite(value) or not 0 <= value <= 1:
+            raise ValueError(f"{name} must be a number in [0, 1]")
+        values[name] = float(value)
+    return values
+
+
+# --------------------------------------------------------------------------
+# Decomposition helpers
+# --------------------------------------------------------------------------
+def weight_vectors(n: int) -> np.ndarray:
+    """n evenly spaced weight vectors (w, 1 - w) for two objectives, w from 0 to 1."""
+    if n < 2:
+        raise ValueError("n must be at least 2")
+    w = np.linspace(0.0, 1.0, n)
+    return np.column_stack((w, 1.0 - w))
+
+
+def neighbourhoods(weights: np.ndarray, size: int) -> np.ndarray:
+    """Indices of the `size` closest weight vectors (Euclidean) for each subproblem.
+
+    Each subproblem is its own first neighbour. Ties are broken by index so
+    the result is deterministic.
+    """
+    diff = weights[:, None, :] - weights[None, :, :]
+    dist = np.sqrt((diff ** 2).sum(axis=2))
+    order = np.lexsort((np.broadcast_to(np.arange(len(weights)), dist.shape), dist), axis=1)
+    return order[:, :size]
+
+
+def scale(f: np.ndarray, ideal: np.ndarray, upper: np.ndarray) -> np.ndarray:
+    """Scale objectives to [0, 1] with the online ideal point and upper bound."""
+    span = np.where(upper - ideal > 0, upper - ideal, 1.0)
+    return (np.asarray(f, dtype=np.float64) - ideal) / span
+
+
+def tchebycheff(f_scaled: np.ndarray, weight: np.ndarray) -> float:
+    """g(f | w, z*) = max_m max(w_m, floor) * |f_m - z*_m|, with z* = 0 after scaling."""
+    w = np.maximum(np.asarray(weight, dtype=np.float64), WEIGHT_FLOOR)
+    return float(np.max(w * np.abs(np.asarray(f_scaled, dtype=np.float64))))
+
+
+# --------------------------------------------------------------------------
+# Proposal processing
+# --------------------------------------------------------------------------
+def process_proposal(child, evaluator) -> tuple[str, Arch | None]:
+    """Apply the shared proposal rules and return (status, architecture).
+
+    status is "invalid", "duplicate" or "accepted". Accepted proposals are
+    not yet evaluated; the caller evaluates them.
+    """
+    if not is_valid(child):
+        return "invalid", None
+    arch = as_arch(child)
+    if evaluator.is_cached(arch):
+        return "duplicate", None
+    return "accepted", arch
+
+
+def _revision() -> str:
+    from src.search import _revision as search_revision
+
+    return search_revision()
+
+
+# --------------------------------------------------------------------------
+# Main loop
+# --------------------------------------------------------------------------
+def run_moead(
+    config: dict,
+    evaluator,
+    rngs,
+    logger,
+    process_fn: Callable | None = None,
+) -> dict:
+    """Run MOEA/D and return the final population, objectives and stop data.
+
+    ``rngs`` must provide ``init`` (initial population, shared with NSGA-II),
+    ``variation`` (crossover and mutation) and ``selection`` (mate choice and
+    subproblem order). ``process_fn(child, evaluator)`` must return
+    (status, arch) like ``process_proposal``; statuses other than
+    "accepted", "invalid" and "duplicate" are counted as rejected.
+    """
+    cfg = validated_config(config)
+    if not all(hasattr(evaluator, name) for name in ("evaluate", "is_cached", "n_unique")):
+        raise TypeError("evaluator does not implement the required interface")
+    if evaluator.n_unique() != 0:
+        raise ValueError("run_moead requires an evaluator with no prior evaluations")
+    if not all(hasattr(rngs, name) for name in ("init", "variation", "selection")):
+        raise TypeError("rngs must provide init, variation, and selection generators")
+    if not hasattr(logger, "log") or not callable(logger.log):
+        raise TypeError("logger must provide log(record_dict)")
+    process = process_fn or process_proposal
+
+    n = cfg["n_weights"]
+    weights = weight_vectors(n)
+    neighbours = neighbourhoods(weights, cfg["neighbourhood"])
+
+    # Same initial population as NSGA-II for the same seed (init stream only).
+    population = initial_population(rngs.init, n)
+    objectives = np.empty((n, 2), dtype=np.float64)
+    for row, encoding in enumerate(population):
+        objectives[row] = evaluator.evaluate(as_arch(encoding))
+
+    history: list[tuple[Arch, float, float]] = [
+        (as_arch(x), float(f[0]), float(f[1])) for x, f in zip(population, objectives)
+    ]
+    ideal = objectives.min(axis=0).copy()
+    upper = objectives.max(axis=0).copy()
+
+    revision = _revision()
+    logger.log({
+        "seed": int(cfg["seed"]),
+        "variant": cfg["variant"],
+        "method": "moead",
+        "config": dict(cfg),
+        "commit": revision,
+        "tested_commit": revision,
+        "initial_population": [int(i) for i in population_to_indices(population)],
+        "initial_population_hash": population_hash(population),
+    })
+
+    n_proposals = n
+    n_invalid = 0
+    n_duplicates = 0
+    n_rejected_other = 0
+    n_replacements = 0
+    generations_completed = 0
+    logger.log(_record(0, population, objectives, evaluator, n_proposals,
+                       n_invalid, n_duplicates, 0, ideal, upper, False))
+
+    stopped_by = None
+    if evaluator.n_unique() >= cfg["max_unique"]:
+        stopped_by = "max_unique"
+    elif cfg["max_generations"] == 0:
+        stopped_by = "max_generations"
+
+    while stopped_by is None:
+        generation_replacements = 0
+        safeguard = False
+        updated = 0  # subproblems that received an evaluated child this generation
+        order = rngs.selection.permutation(n)
+        for i in order:
+            # Keep proposing for subproblem i until one is accepted or a limit is hit.
+            accepted_arch = None
+            while accepted_arch is None:
+                if evaluator.n_unique() >= cfg["max_unique"]:
+                    stopped_by = "max_unique"
+                    break
+                if n_proposals >= cfg["max_proposals"]:
+                    stopped_by = "safeguard"
+                    safeguard = True
+                    break
+                k, l = rngs.selection.choice(neighbours[i], size=2, replace=False)
+                c1, _ = crossover(as_arch(population[k]), as_arch(population[l]),
+                                  rngs.variation, pc=cfg["pc"])
+                child = mutate(c1, rngs.variation, pm=cfg["pm"], enabled=True)
+                n_proposals += 1
+                status, arch = process(child, evaluator)
+                if status == "accepted":
+                    accepted_arch = arch
+                elif status == "invalid":
+                    n_invalid += 1
+                elif status == "duplicate":
+                    n_duplicates += 1
+                else:
+                    n_rejected_other += 1
+            if accepted_arch is None:
+                break
+
+            updated += 1
+            value = np.asarray(evaluator.evaluate(accepted_arch), dtype=np.float64)
+            history.append((accepted_arch, float(value[0]), float(value[1])))
+            ideal = np.minimum(ideal, value)
+            upper = np.maximum(upper, value)
+
+            # Update the neighbouring subproblems.
+            y_scaled = scale(value, ideal, upper)
+            for j in neighbours[i]:
+                current = scale(objectives[j], ideal, upper)
+                if tchebycheff(y_scaled, weights[j]) <= tchebycheff(current, weights[j]):
+                    population[j] = np.asarray(accepted_arch, dtype=population.dtype)
+                    objectives[j] = value
+                    generation_replacements += 1
+
+        n_replacements += generation_replacements
+        # A generation counts as completed when every subproblem received a child.
+        complete = updated == n
+        if complete:
+            generations_completed += 1
+        if updated:
+            logger.log(_record(generations_completed + (0 if complete else 1),
+                               population, objectives, evaluator, n_proposals, n_invalid,
+                               n_duplicates, generation_replacements, ideal, upper, safeguard))
+
+        if stopped_by is None:
+            if evaluator.n_unique() >= cfg["max_unique"]:
+                stopped_by = "max_unique"
+            elif generations_completed >= cfg["max_generations"]:
+                stopped_by = "max_generations"
+            elif n_proposals >= cfg["max_proposals"]:
+                stopped_by = "safeguard"
+
+    final = {
+        "achieved_unique": int(evaluator.n_unique()),
+        "stopped_by": stopped_by,
+        "total_proposals": n_proposals,
+        "n_invalid": n_invalid,
+        "n_duplicates": n_duplicates,
+        "n_rejected_other": n_rejected_other,
+        "n_replacements": n_replacements,
+        "generations_completed": generations_completed,
+    }
+    logger.log(dict(final))
+    return {
+        **final,
+        "population": population,
+        "objectives": objectives,
+        "history": history,
+        "ideal_point": ideal,
+        "weights": weights,
+        "neighbours": neighbours,
+    }
+
+
+def _record(generation, population, objectives, evaluator, n_proposals, n_invalid,
+            n_duplicates, replacements, ideal, upper, safeguard) -> dict:
+    return {
+        "generation": int(generation),
+        "n_unique": int(evaluator.n_unique()),
+        "n_proposals": int(n_proposals),
+        "n_invalid": int(n_invalid),
+        "n_duplicates": int(n_duplicates),
+        "population": [int(i) for i in population_to_indices(population)],
+        "population_F": [[float(a), float(b)] for a, b in objectives],
+        "replacements": int(replacements),
+        "ideal_point": [float(v) for v in ideal],
+        "scaling_upper": [float(v) for v in upper],
+        "safeguard_hit": bool(safeguard),
+    }
