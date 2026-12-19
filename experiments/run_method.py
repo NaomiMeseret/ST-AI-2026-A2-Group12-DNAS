@@ -66,11 +66,16 @@ def run_one(cfg, seed, dataset, api, logger, scores):
         if variant == "zc_rank":
             from src.baselines import run_zc_rank
             return run_zc_rank(run_cfg, evaluator, rngs, logger, scores)
-        try:
-            from src.baselines import run_moead
-        except ImportError:
-            raise SystemExit("MOEA/D is not in this branch yet (merge origin/meklit/moead)")
-        return run_moead(run_cfg, evaluator, rngs, logger)
+        from src.baselines import run_moead
+        from src.baselines.moead_shared import closing_record, shared_process_fn
+        from src.proposal import ProposalCounters
+        counters = ProposalCounters()
+        fn = shared_process_fn(repair_enabled=run_cfg["repair_enabled"],
+                               cache_enabled=run_cfg["cache_enabled"],
+                               repair_rng=rngs.repair, counters=counters)
+        result = run_moead(run_cfg, evaluator, rngs, logger, process_fn=fn)
+        logger.log(closing_record(result, counters, evaluator))
+        return result
     from src.search import run_nsga2
     run_cfg = {k: cfg.get(k, DEFAULTS_IF_MISSING[k]) if k in DEFAULTS_IF_MISSING else cfg[k]
                for k in CONFIG_KEYS}
