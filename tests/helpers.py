@@ -36,6 +36,7 @@ class FakeEvaluator:
 
     def __init__(self):
         self._cache = {}
+        self.cache_enabled = True
 
     def evaluate(self, architecture):
         if not is_valid(architecture):

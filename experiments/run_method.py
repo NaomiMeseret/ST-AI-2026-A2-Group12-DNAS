@@ -16,6 +16,7 @@ from experiments.run_nsga2 import (CONFIG_KEYS, DEFAULT_BENCHMARK, DEFAULTS_IF_M
                                    JsonlLogger, git)
 from src.benchmark import Evaluator
 from src.representation import make_rngs
+from src.runlog import read_evaluation_history, write_evaluation_sidecar
 
 BENCH_NAME = {"cifar10": "cifar10-valid", "cifar100": "cifar100",
               "ImageNet16-120": "ImageNet16-120"}
@@ -96,7 +97,7 @@ def main():
     if git("status", "--porcelain"):
         print("WARNING: uncommitted changes. Runs for the paper must use a clean, tagged commit.")
     print(f"commit={commit} tested_commit={tested}")
-    api = NASBench201API(str(args.benchmark), verbose=False)
+    api = None
 
     for cpath in args.config:
         cfg = json.loads(Path(cpath).read_text())
@@ -110,12 +111,26 @@ def main():
         print(f"== {cpath}: dataset={dataset} variant={cfg['variant']} seeds={len(seeds)}")
         for seed in seeds:
             path = out_dir / f"seed_{seed:02d}.jsonl"
+            sidecar = path.with_name(f"{path.stem}.evals.jsonl")
             if path.exists() and not args.overwrite:
-                print(f"seed {seed:02d}: exists, skipping")
+                if not sidecar.exists():
+                    try:
+                        history = read_evaluation_history(path)
+                        write_evaluation_sidecar(sidecar, history)
+                    except (OSError, TypeError, ValueError) as exc:
+                        print(f"seed {seed:02d}: missing sidecar {sidecar}; "
+                              f"cannot regenerate it: {exc}")
+                    else:
+                        print(f"seed {seed:02d}: regenerated {sidecar} from run history")
+                else:
+                    print(f"seed {seed:02d}: exists, skipping")
                 continue
+            if api is None:
+                api = NASBench201API(str(args.benchmark), verbose=False)
             logger, ok, t0 = JsonlLogger(path), False, time.time()
             try:
                 out = run_one(cfg, seed, dataset, api, DatasetLogger(logger, dataset), scores)
+                write_evaluation_sidecar(sidecar, out["history"])
                 ok = True
             finally:
                 logger.close(ok)

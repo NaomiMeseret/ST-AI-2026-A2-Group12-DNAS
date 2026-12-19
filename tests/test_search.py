@@ -13,6 +13,8 @@ from src.search import run_nsga2
 class SmallEvaluator:
     def __init__(self):
         self.results = {}
+        self.cache_enabled = True
+        self.cache_enabled = True
 
     def evaluate(self, arch):
         arch = tuple(arch)

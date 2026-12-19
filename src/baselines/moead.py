@@ -5,7 +5,8 @@ Settings follow docs/protocol.md:
   - Tchebycheff aggregation on objectives scaled online,
   - neighbourhood size 5,
   - the project's own crossover, mutation and (when available) repair,
-  - the same unique-evaluation budget and 10,000-proposal safeguard as NSGA-II.
+  - the same unique-evaluation budget (or call budget with cache off) and
+    10,000-proposal safeguard as NSGA-II.
 
 The algorithm never reads the exact Pareto front or any benchmark-wide bound.
 The ideal point and the scaling range are updated online from the
@@ -23,6 +24,7 @@ from collections.abc import Callable, Mapping
 import numpy as np
 
 from src.operators import crossover, mutate
+from src.proposal import budget_used, n_calls, validate_cache_mode
 from src.representation import (
     Arch,
     as_arch,
@@ -39,6 +41,7 @@ _DEFAULTS = {
     "max_generations": 24,
     "max_unique": 1000,
     "max_proposals": 10000,
+    "cache_enabled": True,
     "pc": 0.9,
     "pm": 1 / 6,
 }
@@ -76,6 +79,9 @@ def validated_config(config: Mapping) -> dict:
         raise ValueError("max_unique must be at least n_weights")
     if values["max_proposals"] < values["n_weights"]:
         raise ValueError("max_proposals must be at least n_weights")
+    if not isinstance(values["cache_enabled"], (bool, np.bool_)):
+        raise ValueError("cache_enabled must be a boolean")
+    values["cache_enabled"] = bool(values["cache_enabled"])
     for name in ("pc", "pm"):
         value = values[name]
         if isinstance(value, (bool, np.bool_)) or not isinstance(value, (int, float, np.integer, np.floating)):
@@ -124,7 +130,7 @@ def tchebycheff(f_scaled: np.ndarray, weight: np.ndarray) -> float:
 # --------------------------------------------------------------------------
 # Proposal processing
 # --------------------------------------------------------------------------
-def process_proposal(child, evaluator) -> tuple[str, Arch | None]:
+def process_proposal(child, evaluator, *, cache_enabled: bool = True) -> tuple[str, Arch | None]:
     """Apply the shared proposal rules and return (status, architecture).
 
     status is "invalid", "duplicate" or "accepted". Accepted proposals are
@@ -133,7 +139,7 @@ def process_proposal(child, evaluator) -> tuple[str, Arch | None]:
     if not is_valid(child):
         return "invalid", None
     arch = as_arch(child)
-    if evaluator.is_cached(arch):
+    if cache_enabled and evaluator.is_cached(arch):
         return "duplicate", None
     return "accepted", arch
 
@@ -165,13 +171,20 @@ def run_moead(
     cfg = validated_config(config)
     if not all(hasattr(evaluator, name) for name in ("evaluate", "is_cached", "n_unique")):
         raise TypeError("evaluator does not implement the required interface")
+    validate_cache_mode(evaluator, cfg["cache_enabled"])
+    if not cfg["cache_enabled"] and not callable(getattr(evaluator, "n_calls", None)):
+        raise TypeError("cache-off runs need an evaluator with n_calls()")
     if evaluator.n_unique() != 0:
         raise ValueError("run_moead requires an evaluator with no prior evaluations")
     if not all(hasattr(rngs, name) for name in ("init", "variation", "selection")):
         raise TypeError("rngs must provide init, variation, and selection generators")
     if not hasattr(logger, "log") or not callable(logger.log):
         raise TypeError("logger must provide log(record_dict)")
-    process = process_fn or process_proposal
+    process = process_fn or (
+        lambda child, ev: process_proposal(
+            child, ev, cache_enabled=cfg["cache_enabled"]
+        )
+    )
 
     n = cfg["n_weights"]
     weights = weight_vectors(n)
@@ -211,8 +224,8 @@ def run_moead(
                        n_invalid, n_duplicates, 0, ideal, upper, False))
 
     stopped_by = None
-    if evaluator.n_unique() >= cfg["max_unique"]:
-        stopped_by = "max_unique"
+    if budget_used(evaluator, cfg["cache_enabled"]) >= cfg["max_unique"]:
+        stopped_by = "max_unique" if cfg["cache_enabled"] else "max_calls"
     elif cfg["max_generations"] == 0:
         stopped_by = "max_generations"
 
@@ -225,8 +238,8 @@ def run_moead(
             # Keep proposing for subproblem i until one is accepted or a limit is hit.
             accepted_arch = None
             while accepted_arch is None:
-                if evaluator.n_unique() >= cfg["max_unique"]:
-                    stopped_by = "max_unique"
+                if budget_used(evaluator, cfg["cache_enabled"]) >= cfg["max_unique"]:
+                    stopped_by = "max_unique" if cfg["cache_enabled"] else "max_calls"
                     break
                 if n_proposals >= cfg["max_proposals"]:
                     stopped_by = "safeguard"
@@ -275,8 +288,8 @@ def run_moead(
                                n_duplicates, generation_replacements, ideal, upper, safeguard))
 
         if stopped_by is None:
-            if evaluator.n_unique() >= cfg["max_unique"]:
-                stopped_by = "max_unique"
+            if budget_used(evaluator, cfg["cache_enabled"]) >= cfg["max_unique"]:
+                stopped_by = "max_unique" if cfg["cache_enabled"] else "max_calls"
             elif generations_completed >= cfg["max_generations"]:
                 stopped_by = "max_generations"
             elif n_proposals >= cfg["max_proposals"]:
@@ -284,6 +297,7 @@ def run_moead(
 
     final = {
         "achieved_unique": int(evaluator.n_unique()),
+        "n_calls": n_calls(evaluator),
         "stopped_by": stopped_by,
         "total_proposals": n_proposals,
         "n_invalid": n_invalid,
@@ -309,6 +323,7 @@ def _record(generation, population, objectives, evaluator, n_proposals, n_invali
     return {
         "generation": int(generation),
         "n_unique": int(evaluator.n_unique()),
+        "n_calls": n_calls(evaluator),
         "n_proposals": int(n_proposals),
         "n_invalid": int(n_invalid),
         "n_duplicates": int(n_duplicates),

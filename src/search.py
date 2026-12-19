@@ -27,7 +27,9 @@ from src.representation import (
     population_to_indices,
 )
 from src.operators import crossover, mutate
-from src.proposal import ProposalCounters, Status, budget_used, n_calls, process_proposal
+from src.proposal import (
+    ProposalCounters, Status, budget_used, n_calls, process_proposal, validate_cache_mode,
+)
 from src.runlog import EvaluationHistory, revision
 from src.selection.environmental_selection import environmental_selection
 from src.selection.non_dominated_sort import fast_non_dominated_sort
@@ -180,6 +182,9 @@ def run_nsga2(config: dict, evaluator, rngs, logger) -> dict:
     cfg = _validated_config(config)
     if not all(hasattr(evaluator, name) for name in ("evaluate", "is_cached", "n_unique", "n_trials")):
         raise TypeError("evaluator does not implement the required interface")
+    validate_cache_mode(evaluator, cfg["cache_enabled"])
+    if not cfg["cache_enabled"] and not callable(getattr(evaluator, "n_calls", None)):
+        raise TypeError("cache-off runs need an evaluator with n_calls()")
     if evaluator.n_unique() != 0:
         raise ValueError("run_nsga2 requires an evaluator with no prior evaluations")
     if not all(hasattr(rngs, name) for name in ("init", "variation", "selection")):

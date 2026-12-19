@@ -4,6 +4,7 @@ import inspect
 
 import numpy as np
 import pytest
+from unittest.mock import patch
 
 from src.baselines import moead
 from src.baselines.moead import (
@@ -18,6 +19,7 @@ from src.baselines.moead import (
 )
 from src.representation import initial_population, is_valid, make_rngs
 from tests.helpers import FakeEvaluator, ListLogger
+from tests.fakes import CountingEvaluator
 
 
 def run(seed=0, evaluator=None, **overrides):
@@ -90,6 +92,22 @@ def test_smaller_budget_is_respected():
     result, evaluator, _ = run(seed=1, max_unique=500)
     assert evaluator.n_unique() == 500
     assert result["stopped_by"] == "max_unique"
+
+
+def test_cache_off_budget_uses_calls_and_allows_repeated_architectures():
+    evaluator = CountingEvaluator(cache_enabled=False)
+    logger = ListLogger()
+    with patch("src.baselines.moead.mutate", side_effect=lambda arch, *a, **k: arch):
+        result = run_moead(
+            {"seed": 12, "n_weights": 10, "neighbourhood": 5,
+             "max_unique": 20, "max_proposals": 40, "max_generations": 24,
+             "pc": 0.0, "cache_enabled": False},
+            evaluator, make_rngs(12), logger,
+        )
+    assert result["n_calls"] == evaluator.n_calls() == 20
+    assert result["achieved_unique"] == evaluator.n_unique() == 10
+    assert result["stopped_by"] == "max_calls"
+    assert len(result["history"]) == 20
 
 
 def test_history_holds_every_evaluation_once_in_order():
@@ -183,7 +201,7 @@ def test_module_does_not_use_the_exact_front_or_benchmark_bounds():
     # Only numpy, typing helpers and the project's own search components.
     assert all(
         name.split(".")[0] in {"__future__", "collections", "numpy"}
-        or name.startswith(("src.operators", "src.representation", "src.search"))
+        or name.startswith(("src.operators", "src.proposal", "src.representation", "src.search"))
         for name in imported
     ), imported
     # No file access and no exact-front data in the code.
@@ -199,6 +217,8 @@ def test_uses_only_the_documented_evaluator_methods():
     class StrictEvaluator:
         def __init__(self):
             self._inner = FakeEvaluator()
+            self.cache_enabled = True
+            self.cache_enabled = True
 
         def evaluate(self, x):
             return self._inner.evaluate(x)

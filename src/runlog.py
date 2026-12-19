@@ -1,9 +1,11 @@
 """Small helpers shared by the search methods for run logging."""
 from __future__ import annotations
 
+import json
 import subprocess
+from pathlib import Path
 
-from src.representation import population_to_indices, to_index
+from src.representation import from_index, population_to_indices, to_index
 
 
 def revision() -> str:
@@ -39,3 +41,77 @@ class EvaluationHistory:
 
     def as_dict(self) -> dict[str, list]:
         return {"index": self.index, "f1": self.f1, "f2": self.f2}
+
+
+def write_evaluation_sidecar(path: str | Path, history) -> Path:
+    """Write per-evaluation records without changing the run's existing history.
+
+    Search methods return indexed histories; MOEA/D returns ordered
+    ``(architecture, f1, f2)`` tuples. The runner chooses ``path`` so output
+    naming and directories remain outside the evaluator.
+    """
+    if isinstance(history, dict):
+        indices = history["index"]
+        f1_values, f2_values = history["f1"], history["f2"]
+        if not (len(indices) == len(f1_values) == len(f2_values)):
+            raise ValueError("evaluation history fields must have equal lengths")
+        rows = ((int(i), float(f1), float(f2))
+                for i, f1, f2 in zip(indices, f1_values, f2_values))
+        records = ((i, from_index(i), f1, f2) for i, f1, f2 in rows)
+    else:
+        records = ((int(to_index(arch)), arch, float(f1), float(f2))
+                   for arch, f1, f2 in history)
+
+    target = Path(path)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    temporary = target.with_name(target.name + ".part")
+    with temporary.open("w", encoding="utf-8") as stream:
+        for index, arch, f1, f2 in records:
+            record = {"index": index, "encoding": list(arch), "f1": f1, "f2": f2}
+            stream.write(json.dumps(record, separators=(",", ":")) + "\n")
+    temporary.replace(target)
+    return target
+
+
+def read_evaluation_history(run_path: str | Path):
+    """Recover a complete evaluation history from a completed run JSONL log.
+
+    A final ``n_calls`` value is required so a truncated or older partial
+    history is not mistaken for a complete sidecar source.
+    """
+    history = None
+    expected_calls = None
+    source = Path(run_path)
+    with source.open("r", encoding="utf-8") as stream:
+        for line_number, line in enumerate(stream, start=1):
+            if not line.strip():
+                continue
+            try:
+                record = json.loads(line)
+            except json.JSONDecodeError as exc:
+                raise ValueError(f"invalid JSON on line {line_number} of {source}") from exc
+            if isinstance(record, dict) and "history" in record:
+                history = record["history"]
+                expected_calls = record.get("n_calls")
+
+    if history is None or expected_calls is None:
+        raise ValueError("completed run log has no evaluation history and n_calls record")
+    if not isinstance(expected_calls, int) or expected_calls < 0:
+        raise ValueError("completed run log has an invalid n_calls value")
+    if isinstance(history, dict):
+        try:
+            lengths = (len(history["index"]), len(history["f1"]), len(history["f2"]))
+        except (KeyError, TypeError) as exc:
+            raise ValueError("run log contains an incomplete evaluation history") from exc
+        if len(set(lengths)) != 1:
+            raise ValueError("run log evaluation history fields have different lengths")
+        history_length = lengths[0]
+    elif isinstance(history, list):
+        history_length = len(history)
+    else:
+        raise ValueError("run log contains an unsupported evaluation history format")
+    if history_length != expected_calls:
+        raise ValueError(
+            f"run log history has {history_length} entries but n_calls is {expected_calls}"
+        )
+    return history

@@ -34,6 +34,7 @@ class FakeEvaluator:
         self._to_index = to_index
         self._is_valid = is_valid
         self._cache = {}
+        self.cache_enabled = True
         self.order = []   # architectures in the order they were first evaluated
 
     def evaluate(self, x):

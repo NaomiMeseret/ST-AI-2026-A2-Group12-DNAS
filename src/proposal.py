@@ -134,6 +134,18 @@ def budget_used(evaluator, cache_enabled: bool = True) -> int:
     return int(evaluator.n_calls())
 
 
+def validate_cache_mode(evaluator, cache_enabled: bool) -> None:
+    """Reject runs whose configured budget mode differs from the evaluator."""
+    actual = getattr(evaluator, "cache_enabled", None)
+    if not isinstance(actual, (bool, np.bool_)):
+        raise ValueError("evaluator must expose a boolean cache_enabled mode")
+    if bool(actual) != bool(cache_enabled):
+        raise ValueError(
+            f"cache_enabled configuration ({bool(cache_enabled)}) does not match "
+            f"evaluator cache mode ({bool(actual)})"
+        )
+
+
 def n_calls(evaluator) -> int:
     """Benchmark calls so far; falls back to n_unique() for a cache-on evaluator."""
     fn = getattr(evaluator, "n_calls", None)
