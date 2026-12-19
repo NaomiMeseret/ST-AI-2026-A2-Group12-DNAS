@@ -15,6 +15,7 @@ from nas_201_api import NASBench201API
 
 from src.benchmark import Evaluator
 from src.representation import make_rngs
+from src.runlog import read_evaluation_history, write_evaluation_sidecar
 from src.search import run_nsga2
 
 # Config fields listed in docs/interfaces.md Section 7 (seed is added per run).
@@ -89,15 +90,28 @@ def main():
         print("WARNING: uncommitted changes. Runs for the paper must use a clean, tagged commit.")
     print(f"commit={commit} tested_commit={tested} variant={cfg['variant']} seeds={len(seeds)}")
 
-    # Load the benchmark once. Each run gets a fresh Evaluator (empty cache),
-    # because run_nsga2 rejects an evaluator that has already been used.
-    api = NASBench201API(str(args.benchmark), verbose=False)
+    # Load only when at least one seed needs a new search run. Existing logs
+    # can supply a missing sidecar without initializing the benchmark.
+    api = None
 
     for seed in seeds:
         path = out_dir / f"seed_{seed:02d}.jsonl"
+        sidecar = path.with_name(f"{path.stem}.evals.jsonl")
         if path.exists() and not args.overwrite:
-            print(f"seed {seed:02d}: exists, skipping")
+            if not sidecar.exists():
+                try:
+                    history = read_evaluation_history(path)
+                    write_evaluation_sidecar(sidecar, history)
+                except (OSError, TypeError, ValueError) as exc:
+                    print(f"seed {seed:02d}: missing sidecar {sidecar}; "
+                          f"cannot regenerate it: {exc}")
+                else:
+                    print(f"seed {seed:02d}: regenerated {sidecar} from run history")
+            else:
+                print(f"seed {seed:02d}: exists, skipping")
             continue
+        if api is None:
+            api = NASBench201API(str(args.benchmark), verbose=False)
         run_cfg = {
             k: cfg.get(k, DEFAULTS_IF_MISSING[k]) if k in DEFAULTS_IF_MISSING else cfg[k]
             for k in CONFIG_KEYS
@@ -110,6 +124,9 @@ def main():
             # cache_enabled=False needs the evaluator from docs/interfaces.md Section 4
             ev_kwargs = {} if run_cfg["cache_enabled"] else {"cache_enabled": False}
             out = run_nsga2(run_cfg, Evaluator(api=api, **ev_kwargs), make_rngs(seed), logger)
+            write_evaluation_sidecar(
+                sidecar, out["history"]
+            )
             ok = True
         finally:
             logger.close(ok)
