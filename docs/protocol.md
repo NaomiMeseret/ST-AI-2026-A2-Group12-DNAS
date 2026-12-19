@@ -46,7 +46,7 @@ Every proposal from every method goes through the same shared processing functio
 | Second checkpoint | Results are also reported at 500 unique evaluations, read from the first 500 entries of the same run's evaluation history |
 | Cache-off | 1,000 benchmark calls; both calls and unique counts are reported. Cache-off also stops rejecting duplicates, both earlier ones and those in the same generation |
 | Safeguard | Every method stops after 10,000 proposals. Runs that stop early are reported with their counts and compared at the last common count |
-| Counters logged | `n_calls`, `n_unique`, `n_proposals`, `n_invalid`, `n_duplicates`, `n_repaired`, `n_repair_failed` |
+| Counters logged | `n_calls`, `n_unique`, `n_proposals`, `n_invalid`, `n_infeasible`, `n_duplicates`, `n_repaired`, `n_repair_failed` (`n_infeasible` counts valid but disconnected proposals, with repair on and off) |
 
 ## 6. Methods and settings
 
@@ -98,7 +98,7 @@ Run set: 9 methods × 3 datasets + NSGA-II-Diversity on CIFAR-10 = **28 configur
 
 | Item | Rule |
 |---|---|
-| Logs | Each run writes `seed_XX.jsonl` (header and per-generation records) and `seed_XX.evals.jsonl` (index, encoding, f1, f2 for every query, in order). Logs are never edited |
+| Logs | Each run writes one `seed_XX.jsonl`: a header record, one record per generation, and a final record whose `history` field lists every evaluated architecture with f1 and f2 in evaluation order. Logs are never edited |
 | Log location | `results/raw/<dataset>/<method>/` |
 | Old logs | The earlier CIFAR-10 logs move to `results/raw_phase2_v1/`. They are historical and are not used in the new comparisons |
 | Code freeze | Tag `phase2-rev-code`. No change to `src/`, `experiments/` or `configs/` after the tag |
@@ -114,3 +114,4 @@ Run set: 9 methods × 3 datasets + NSGA-II-Diversity on CIFAR-10 = **28 configur
 | Date | Change | Agreed by |
 |---|---|---|
 | 2026-12-19 | Protocol created | |
+| 2026-12-19 | Log layout and counters aligned with the merged code (history in the final record; `n_infeasible` added), before any run | |
