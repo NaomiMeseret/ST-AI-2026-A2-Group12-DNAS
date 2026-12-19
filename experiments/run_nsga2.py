@@ -20,7 +20,10 @@ from src.search import run_nsga2
 # Config fields listed in docs/interfaces.md Section 7 (seed is added per run).
 CONFIG_KEYS = ("variant", "mu", "lam", "max_generations", "max_unique",
                "max_proposals", "pc", "pm", "mutation_enabled",
-               "genotype_aware_selection")
+               "genotype_aware_selection", "repair_enabled", "cache_enabled")
+# Keys older configs do not have: repair stays off and the cache stays on for them.
+DEFAULTS_IF_MISSING = {"genotype_aware_selection": False, "repair_enabled": False,
+                       "cache_enabled": True}
 DEFAULT_BENCHMARK = Path("data/NAS-Bench-201-v1_1-096897.pth")
 
 
@@ -96,7 +99,7 @@ def main():
             print(f"seed {seed:02d}: exists, skipping")
             continue
         run_cfg = {
-            k: cfg.get(k, False) if k == "genotype_aware_selection" else cfg[k]
+            k: cfg.get(k, DEFAULTS_IF_MISSING[k]) if k in DEFAULTS_IF_MISSING else cfg[k]
             for k in CONFIG_KEYS
         }
         run_cfg["seed"] = seed
@@ -104,7 +107,9 @@ def main():
 
         logger, ok, t0 = JsonlLogger(path), False, time.time()
         try:
-            out = run_nsga2(run_cfg, Evaluator(api=api), make_rngs(seed), logger)
+            # cache_enabled=False needs the evaluator from docs/interfaces.md Section 4
+            ev_kwargs = {} if run_cfg["cache_enabled"] else {"cache_enabled": False}
+            out = run_nsga2(run_cfg, Evaluator(api=api, **ev_kwargs), make_rngs(seed), logger)
             ok = True
         finally:
             logger.close(ok)

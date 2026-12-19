@@ -1,0 +1,140 @@
+"""The ONE proposal-processing function shared by every search method.
+
+NSGA-II (all variants), Random Search, REA, MOEA/D and ZC-Rank all send each
+proposed architecture through `process_proposal`, so the budget rules cannot
+drift apart between methods. The order is fixed:
+
+    1. check validity            six codes in 0..4, otherwise INVALID
+    2. repair if infeasible      only when repair is on
+    3. verify feasibility        a failed repair is REPAIR_FAILED: rejected,
+                                 counted, and never sent to the evaluator
+    4. check the cache           only when caching is on; a hit is DUPLICATE
+    5. evaluate and record       EVALUATED
+
+Valid  = six codes in 0..4 (all 15,625 are NAS-Bench-201 records).
+Feasible = valid AND a path of non-zero edges from node 0 to node 3. This is a
+rule of this study, not of NAS-Bench-201.
+"""
+from __future__ import annotations
+
+from dataclasses import asdict, dataclass
+from enum import Enum
+from typing import Callable
+
+import numpy as np
+
+from src.representation import Arch, as_arch, is_connected, is_valid, repair_connectivity
+
+
+class Status(str, Enum):
+    EVALUATED = "evaluated"
+    INVALID = "invalid"
+    REPAIR_FAILED = "repair_failed"
+    DUPLICATE = "duplicate"
+
+
+@dataclass
+class ProposalCounters:
+    """Counts kept by every method. All start at 0.
+
+    n_invalid        step 1 rejections.
+    n_infeasible     valid proposals found disconnected at step 2 (counted with
+                     repair on AND off, so the no-repair run reports how many
+                     disconnected cells it evaluated).
+    n_repaired       proposals that repair actually changed, counted even if the
+                     repaired architecture later turns out to be a duplicate.
+    n_repair_failed  repaired proposals that were still infeasible; rejected.
+    n_duplicates     step 4 rejections (always 0 with the cache off).
+    """
+
+    n_invalid: int = 0
+    n_infeasible: int = 0
+    n_repaired: int = 0
+    n_repair_failed: int = 0
+    n_duplicates: int = 0
+
+    def as_dict(self) -> dict[str, int]:
+        return asdict(self)
+
+
+@dataclass(frozen=True)
+class ProposalResult:
+    status: Status
+    arch: Arch | None = None
+    objectives: tuple[float, float] | None = None
+
+    @property
+    def evaluated(self) -> bool:
+        return self.status is Status.EVALUATED
+
+
+RepairFn = Callable[[Arch, np.random.Generator], Arch]
+
+
+def process_proposal(
+    x,
+    evaluator,
+    counters: ProposalCounters,
+    *,
+    repair_enabled: bool,
+    cache_enabled: bool = True,
+    repair_rng: np.random.Generator | None = None,
+    repair_fn: RepairFn = repair_connectivity,
+) -> ProposalResult:
+    """Run one proposal through steps 1-5 and update `counters`."""
+    if repair_enabled and not isinstance(repair_rng, np.random.Generator):
+        raise ValueError("repair_enabled requires repair_rng (the dedicated repair stream)")
+
+    # 1. validity
+    if not is_valid(x):
+        counters.n_invalid += 1
+        return ProposalResult(Status.INVALID)
+    arch = as_arch(x)
+
+    # 2. repair if infeasible (only when repair is on)
+    if not is_connected(arch):
+        counters.n_infeasible += 1
+        if repair_enabled:
+            repaired = repair_fn(arch, repair_rng)
+            if repaired is not None and is_valid(repaired):
+                repaired = as_arch(repaired)
+                if repaired != arch:
+                    counters.n_repaired += 1
+                arch = repaired
+            else:
+                counters.n_repair_failed += 1
+                return ProposalResult(Status.REPAIR_FAILED)
+
+    # 3. verify feasibility after repair
+    if repair_enabled and not is_connected(arch):
+        counters.n_repair_failed += 1
+        return ProposalResult(Status.REPAIR_FAILED)
+
+    # 4. cache check (only when caching is on)
+    if cache_enabled and evaluator.is_cached(arch):
+        counters.n_duplicates += 1
+        return ProposalResult(Status.DUPLICATE, arch)
+
+    # 5. evaluate and record
+    value = evaluator.evaluate(arch)
+    return ProposalResult(Status.EVALUATED, arch, (float(value[0]), float(value[1])))
+
+
+def budget_used(evaluator, cache_enabled: bool = True) -> int:
+    """Budget spent so far.
+
+    Cache on  : unique architectures evaluated (evaluator.n_unique()).
+    Cache off : benchmark evaluation calls (evaluator.n_calls()); the evaluator
+                must count every evaluate() call when its cache is off.
+    """
+    if cache_enabled:
+        return int(evaluator.n_unique())
+    if not hasattr(evaluator, "n_calls"):
+        raise TypeError("cache-off runs need an evaluator with n_calls()")
+    return int(evaluator.n_calls())
+
+
+def n_calls(evaluator) -> int:
+    """Benchmark calls so far; falls back to n_unique() for a cache-on evaluator."""
+    fn = getattr(evaluator, "n_calls", None)
+    return int(fn()) if callable(fn) else int(evaluator.n_unique())
