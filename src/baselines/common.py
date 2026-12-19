@@ -6,6 +6,7 @@ from collections.abc import Mapping
 import numpy as np
 
 from src.representation import population_hash, population_to_indices
+from src.proposal import validate_cache_mode
 from src.runlog import revision
 
 BASELINE_DEFAULTS = {
@@ -51,6 +52,9 @@ def validated_baseline_config(config: Mapping, variant: str, extra: dict | None 
 def check_interfaces(cfg: dict, evaluator, rngs, logger) -> None:
     if not all(hasattr(evaluator, n) for n in ("evaluate", "is_cached", "n_unique", "n_trials")):
         raise TypeError("evaluator does not implement the required interface")
+    validate_cache_mode(evaluator, cfg["cache_enabled"])
+    if not cfg["cache_enabled"] and not callable(getattr(evaluator, "n_calls", None)):
+        raise TypeError("cache-off runs need an evaluator with n_calls()")
     if evaluator.n_unique() != 0:
         raise ValueError("a run requires an evaluator with no prior evaluations")
     if not all(hasattr(rngs, n) for n in ("init", "variation", "selection")):
