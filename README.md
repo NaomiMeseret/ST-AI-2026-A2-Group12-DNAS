@@ -28,138 +28,102 @@
 ---
 
 This project implements a discrete NSGA-II search over the NAS-Bench-201
-cell space for CIFAR-10. Architectures are evaluated by looking up benchmark
-records; the search does not train networks.
+cell space and compares it, under identical rules, with four baselines on
+CIFAR-10, CIFAR-100 and ImageNet16-120. Architectures are evaluated by looking
+up benchmark records; the search does not train networks. The rules every
+method follows are fixed in [docs/protocol.md](docs/protocol.md).
 
-## Method
+## Methods
 
-Each architecture is a tuple of six operation codes, in NAS-Bench-201 edge
-order. Each code is in `0..4` (none, skip connection, 1x1 convolution, 3x3
-convolution, or 3x3 average pooling), giving 15,625 possible encodings.
+| Name | What it is |
+| --- | --- |
+| NSGA-II-Repair | Main method: NSGA-II with crossover, mutation, cache and repair |
+| NSGA-II-NoRepair, -MutationOff, -CrossoverOff, -CacheOff | Ablations: one switch off, everything else identical |
+| NSGA-II-Diversity | Genotype-aware selection (Hamming-distance tie-breaking), CIFAR-10 only |
+| Random Search (RS) | Uniform random proposals |
+| Regularized Evolution (REA) | Population 40, tournament 10, mutation only, fixed weighted fitness |
+| MOEA/D | 40 weight vectors, Tchebycheff, neighbourhood 5, same operators and repair |
+| ZC-Rank | Scores 5,000 architectures with the NASWOT zero-cost proxy and queries the best first |
 
-The search minimizes two objectives:
+That is 9 methods on 3 datasets plus NSGA-II-Diversity on CIFAR-10: 28
+configurations, 30 seeds each, 840 runs. Earlier CIFAR-10 runs labelled V0 and
+V1 are historical (they have no repair) and are not used in the new comparisons.
 
-- `f1`: fractional validation error, `1 - accuracy / 100`.
-- `f2`: FLOPs from the benchmark record, retained in the benchmark's MFLOPs
-  unit.
+## Search space and objectives
 
-The evaluator uses NAS-Bench-201 v1.1, CIFAR-10 validation data, 12-epoch
-records, and the available trials for each architecture. Results are cached;
-test accuracy is not used by the search.
+Each architecture is a tuple of six operation codes in NAS-Bench-201 edge
+order, each in `0..4` (none, skip connection, 1x1 convolution, 3x3
+convolution, 3x3 average pooling): 15,625 encodings, all valid benchmark
+records. An encoding is *feasible* if its non-zero edges contain a path from
+node 0 to node 3. This rule is ours, not NAS-Bench-201's. Repair changes one
+zero edge to a non-zero operation so that a path exists.
 
-The default experiment uses a population of 40, 40 offspring per generation,
-uniform crossover (`pc=0.9`), and random-reset mutation (`pm=1/6`). It stops at
-1,000 unique evaluations, 24 generations, or 10,000 proposals. Main and
-mutation-off runs use separate seeded random streams and the same initial
-population for matching seeds. Selection uses non-dominated rank, crowding
-distance, and elitist environmental selection.
+The search minimizes two objectives: `f1`, the fractional validation error
+(`1 - accuracy / 100`), and `f2`, FLOPs in the benchmark's MFLOPs unit. It uses
+NAS-Bench-201 v1.1, the 12-epoch records and all trials averaged. Test
+accuracy never guides the search; `analysis/test_accuracy.py` reads it only
+after the runs.
 
-An optional genotype-aware environmental-selection setting breaks crowding
-distance ties using architecture Hamming distance. It is off in the standard
-main and mutation-off configs. The `p2_V0` config turns it off and `p2_V1`
-turns it on for the comparison runs.
+## Common rules
+
+Every proposal of every method goes through one processing function
+(`src/proposal.py`): validity, repair, feasibility, cache, evaluate. Every run
+has a budget of 1,000 unique evaluations (1,000 benchmark calls with the cache
+off), results are also reported at 500, and a run stops after 10,000
+proposals. NSGA-II uses population and offspring 40, at most 24 generations,
+crossover 0.9 and mutation 1/6. See [docs/protocol.md](docs/protocol.md).
 
 ## Repository layout
 
 | Path | Contents |
 | --- | --- |
-| `src/representation/` | Architecture validation, base-5 indices, population encoding, seeded streams, and initialization |
+| `docs/protocol.md` | The experiment rules, fixed before any run |
+| `src/representation/` | Validation, indices, initialization, seeded streams, feasibility and repair |
 | `src/operators/` | Uniform crossover and random-reset mutation |
-| `src/selection/` | Non-dominated sorting, crowding distance, parent selection, and environmental selection |
-| `src/benchmark/` | NAS-Bench-201 architecture conversion and cached evaluator |
-| `src/search.py` | NSGA-II loop, safeguards, genotype-diversity metrics, and per-generation logging |
-| `experiments/run_nsga2.py` | Config-driven experiment runner and JSONL logger |
-| `src/analysis/` | Hypervolume processing, paired comparisons, summaries, and figure generation |
-| `configs/` | Main, mutation-off, and genotype-aware comparison settings |
-| `data/exhaustive_lookup.csv` | Precomputed validation-error and FLOPs lookup for all 15,625 architectures |
-| `results/raw/` | Main and mutation-off JSONL run logs |
-| `results/p2_comparison/` | V0 and V1 genotype-aware comparison run logs |
-| `results/processed/` | Hypervolume trajectories, final fractions, and analysis summaries |
-| `results/figures/` | SVG convergence and final-score figures |
+| `src/selection/` | Non-dominated sorting, crowding distance, parent and environmental selection |
+| `src/proposal.py` | The shared processing function and the counters |
+| `src/search.py` | NSGA-II loop and per-generation logging |
+| `src/baselines/` | Random Search, REA, MOEA/D (and its adapter), ZC-Rank |
+| `src/benchmark/` | Benchmark evaluator (three datasets, cache switch) and zero-cost score loader |
+| `experiments/` | `run_method.py` (any method), `make_configs.py` (the 28 configs), `run_nsga2.py` |
+| `configs/revision/<dataset>/<method>.json` | The 28 configurations |
+| `analysis/` | Exact fronts, run check and result processing |
+| `paper/figures/` | Vector figures, including the NSGA-II sorting loop and its generating script |
+| `src/analysis/` | Phase 1 (CIFAR-10) analysis, kept for the historical runs |
+| `results/raw/<dataset>/<method>/` | One `seed_NN.jsonl` log per run (plus `seed_NN.evals.jsonl`) |
+| `results/processed/` | Exact fronts, run check and result tables |
 | `tests/` | Unit and integration tests |
-| `docs/` | Interface and log-format notes, plus a reproduction guide |
 
-## Setup
+## Setup, data files, running and analysis
 
-Install the Python dependencies from the repository root:
+Step-by-step commands are in [docs/reproduction.md](docs/reproduction.md):
+installation, the two data files that are not in the repository (the
+NAS-Bench-201 benchmark file and the zero-cost score file), the tests, one
+run, the full 840-run experiment, and the analysis. In short:
 
 ```powershell
 python -m venv .venv
 .venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
-```
-
-The exhaustive lookup CSV used by analysis is included at
-`data/exhaustive_lookup.csv`. 
-## Run tests
-
-From the repository root:
-
-```powershell
 python -m pytest -q
+python -m experiments.run_method --config configs/revision/cifar10/nsga2_repair.json --seeds 0 --out results/pilot
 ```
-
-## Run experiments
-
-Run all seeds listed in a config:
-
-```powershell
-python -m experiments.run_nsga2 --config configs/nsga2_main.json
-python -m experiments.run_nsga2 --config configs/nsga2_mutation_off.json
-```
-
-For a small run, select specific seeds and an output directory:
-
-```powershell
-python -m experiments.run_nsga2 --config configs/nsga2_main.json --seeds 0 1 --out results/pilot/main
-```
-
-Use `--benchmark PATH` to select a benchmark file outside the default
-`data/` location. Existing log files are skipped unless `--overwrite` is
-provided. Each run writes JSON Lines records; completed logs are stored under
-the configured output directory. 
-
-## Analyze results
-
-Regenerate the main versus mutation-off summaries using the checked-in
-exhaustive lookup:
-
-```powershell
-python -m src.analysis.analyze_results --precomputed-csv data/exhaustive_lookup.csv
-```
-
-Regenerate the V0 versus V1 comparison summaries:
-
-```powershell
-python -m src.analysis.analyze_results --raw-dir results/p2_comparison --out-dir results/processed/p2_comparison --variants V0 V1 --precomputed-csv data/exhaustive_lookup.csv
-```
-
-Regenerate the main experiment SVG figures from the processed results:
-
-```powershell
-python -m src.analysis.make_figures
-```
-
-## Results included
-
-30 raw runs for each of `main`, `mutation_off`, `V0`,
-and `V1`, along with processed CSV summaries and the Figure 3 and Figure 4
-SVGs. The recorded median final hypervolume fractions are 0.99915 for main
-and 0.99818 for mutation-off; the paired Wilcoxon test reports `p = 0.0010`.
-For the genotype-aware comparison, the medians are 0.99915 for V0 and 0.99882
-for V1; the paired test reports `p = 0.5566`. These are descriptive summaries
-of the checked-in analysis outputs.
 
 ## Logs and reproducibility
 
-Each run log contains its seed, variant, configuration, Git revision, initial
-population and hash, generation populations and objectives, Pareto front,
-evaluation/proposal counters, stop reason, and genotype-diversity metrics.
-Population values are base-5 architecture indices; `front` values are row
-indices into that generation's population.
+Each run log starts with a header (seed, method, dataset, configuration, commit
+hash, initial population and its hash), then one record per generation, and
+ends with a record that holds the counters (`n_calls`, `n_unique`,
+`n_proposals`, `n_invalid`, `n_infeasible`, `n_duplicates`, `n_repaired`,
+`n_repair_failed`), the stop reason and the full evaluation history. See
+[docs/log_format.md](docs/log_format.md). Raw logs are never edited.
+Re-running the search needs the NAS-Bench-201 `.pth` file; ZC-Rank also needs
+the zero-cost score file.
 
-See [docs/log_format.md](docs/log_format.md) for field details and
-[docs/reproduction.md](docs/reproduction.md) for reproduction notes. Raw logs
-are retained separately from processed outputs. Re-running the search requires
-the NAS-Bench `.pth` file; re-running the analysis can use the included
-exhaustive lookup CSV.
+## Credits and license
+
+Zero-cost scores come from NAS-Bench-Suite-Zero (Krishnakumar et al., NeurIPS
+2022 Datasets and Benchmarks Track), file `zc_nasbench201.json` of the NASLib
+`zerocost` branch; the proxy is NASWOT (Mellor et al., ICML 2021). The code is
+released under the MIT License. Code archive: Zenodo, DOI
+10.5281/zenodo.24890872.
