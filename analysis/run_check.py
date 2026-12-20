@@ -23,7 +23,8 @@ def read_log(path):
 
 
 def check_config(folder: Path):
-    files = sorted(folder.glob("seed_*.jsonl"))
+    files = sorted(f for f in folder.glob("seed_*.jsonl") if not f.name.endswith(".evals.jsonl"))
+    sidecars = {f.name for f in folder.glob("seed_*.evals.jsonl")}
     seeds = {int(f.stem.split("_")[1]) for f in files}
     problems, commits, uniq, calls, stops = [], Counter(), [], [], Counter()
     cache_off = "cache_off" in folder.name
@@ -42,6 +43,9 @@ def check_config(folder: Path):
                             f"stopped_by={final.get('stopped_by')})")
         if header.get("seed") != int(f.stem.split("_")[1]):
             problems.append(f"{f.name}: seed in header is {header.get('seed')}")
+    missing_side = [f.name for f in files if f.with_name(f.stem + ".evals.jsonl").name not in sidecars]
+    if missing_side:
+        problems.append(f"missing evaluation sidecars: {missing_side}")
     if seeds != EXPECTED_SEEDS:
         problems.append(f"seeds missing: {sorted(EXPECTED_SEEDS - seeds)}; unexpected: {sorted(seeds - EXPECTED_SEEDS)}")
     if len(commits) > 1:
