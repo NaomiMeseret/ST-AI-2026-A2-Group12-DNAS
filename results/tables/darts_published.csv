@@ -1,0 +1,7 @@
+dataset,split,accuracy_percent,std,search_seconds,source,table,page,runs_summarised,row_label,status
+cifar10,valid,39.77,0.00,11625.77,"Dong and Yang, NAS-Bench-201, ICLR 2020 (arXiv 2001.00326)",5,8,3,DARTS-V1,VERIFIED
+cifar10,test,54.30,0.00,11625.77,"Dong and Yang, NAS-Bench-201, ICLR 2020 (arXiv 2001.00326)",5,8,3,DARTS-V1,VERIFIED
+cifar100,valid,15.03,0.00,11625.77,"Dong and Yang, NAS-Bench-201, ICLR 2020 (arXiv 2001.00326)",5,8,3,DARTS-V1,VERIFIED
+cifar100,test,15.61,0.00,11625.77,"Dong and Yang, NAS-Bench-201, ICLR 2020 (arXiv 2001.00326)",5,8,3,DARTS-V1,VERIFIED
+imagenet16-120,valid,16.43,0.00,11625.77,"Dong and Yang, NAS-Bench-201, ICLR 2020 (arXiv 2001.00326)",5,8,3,DARTS-V1,VERIFIED
+imagenet16-120,test,16.32,0.00,11625.77,"Dong and Yang, NAS-Bench-201, ICLR 2020 (arXiv 2001.00326)",5,8,3,DARTS-V1,VERIFIED
