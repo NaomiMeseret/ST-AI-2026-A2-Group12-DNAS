@@ -79,25 +79,27 @@ To regenerate the 28 configuration files:
 
 ## 6. Run all 840 experiments
 
-Without `--out`, each config writes to its own `output_dir`,
-`results/raw/<dataset>/<method>/`.
+Use the frozen code: a clean checkout of the tag `phase2-rev-code`, with
+`git status --short` printing nothing. Without `--out`, each config writes to
+its own `output_dir`, `results/raw/<dataset>/<method>/`.
 
-    python -m experiments.run_method --config configs/revision/*/*.json
+    git checkout phase2-rev-code
+    mkdir -p results/processed/run_logs
+    python -m experiments.run_method --config configs/revision/*/*.json 2>&1 | tee results/processed/run_logs/full_run.log
+    python -m analysis.run_check
 
-In PowerShell, which does not expand the pattern:
+One process loads the benchmark file once and runs all 28 configs, 30 seeds
+each (seeds 0 to 29). A finished seed is skipped on a re-run, so an interrupted
+run is resumed with the same command; do not use `--overwrite`. A single run
+takes a few seconds, so the whole set takes well under an hour.
+
+In PowerShell, which does not expand the pattern, list the configs instead:
 
     Get-ChildItem configs\revision -Recurse -Filter *.json | ForEach-Object { python -m experiments.run_method --config $_.FullName }
 
-Each config runs seeds 0 to 29. The full set takes a long time; the runs are
-independent, so they can be split over several machines by config.
-
-Check the logs when the run is finished:
-
-    python -m analysis.run_check
-
-It writes `results/processed/run_check.txt`: seed files present, achieved
-unique evaluations (benchmark calls for the cache-off runs), safeguard hits,
-commit hashes and any problems.
+`analysis.run_check` writes `results/processed/run_check.txt`: seed files
+present, achieved unique evaluations (benchmark calls for the cache-off runs),
+safeguard hits, commit hashes and any problems.
 
 ## 7. Exact Pareto fronts
 
