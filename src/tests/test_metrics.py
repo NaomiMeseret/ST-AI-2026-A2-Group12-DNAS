@@ -1,7 +1,7 @@
 import numpy as np, pytest
 from analysis.metrics import *
 
-UNIT = {"err_min": 0, "err_max": 1, "flops_min": 0, "flops_max": 1}  # scaling = identity
+UNIT = {"f1_min": 0, "f1_max": 1, "f2_min": 0, "f2_max": 1}  # scaling = identity
 
 
 def test_hv_hand_worked():
@@ -33,7 +33,7 @@ def test_igd_dedupes_equal_exact_vectors():
 
 
 def test_scaling_uses_given_ranges_not_run_data():
-    r = {"err_min": 0.1, "err_max": 0.9, "flops_min": 10, "flops_max": 210}
+    r = {"f1_min": 0.1, "f1_max": 0.9, "f2_min": 10, "f2_max": 210}
     assert scale([(0.5, 110)], r)[0] == pytest.approx([0.5, 0.5])
 
 
@@ -54,3 +54,18 @@ def test_metrics_at_runs():
     ex = [(.2, .9), (.5, .5), (.9, .1)]
     m = metrics_at(H, 3, ex, UNIT)
     assert m["hv_frac"] == pytest.approx(1.0) and m["igd"] == 0.0
+
+
+REC = [{"index": 1, "encoding": [1, 1, 1, 1, 1, 1], "objectives": [0.2, 0.9], "feasible": True},
+       {"index": 2, "encoding": [0, 0, 0, 0, 0, 0], "objectives": [0.5, 0.5], "feasible": False},
+       {"index": 3, "encoding": [2, 2, 2, 2, 2, 2], "objectives": [0.9, 0.1], "feasible": True}]
+
+
+def test_exact_front_records_give_same_metrics_as_arrays():
+    arr = [r["objectives"] for r in REC]
+    assert hv_fraction(arr[:2], REC, UNIT) == pytest.approx(hv_fraction(arr[:2], arr, UNIT))
+    assert igd(arr[:2], REC, UNIT) == pytest.approx(igd(arr[:2], arr, UNIT))
+
+
+def test_infeasible_on_front_is_reported():
+    assert [r["index"] for r in infeasible_on_front(REC)] == [2]
