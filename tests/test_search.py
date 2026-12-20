@@ -13,6 +13,8 @@ from src.search import run_nsga2
 class SmallEvaluator:
     def __init__(self):
         self.results = {}
+        self.cache_enabled = True
+        self.cache_enabled = True
 
     def evaluate(self, arch):
         arch = tuple(arch)
@@ -86,8 +88,10 @@ class SearchLoopTests(unittest.TestCase):
         self.assertEqual([g["generation"] for g in generations], [0, 1, 2])
         self.assertEqual(set(final), {
             "achieved_unique", "stopped_by", "total_proposals",
-            "genotype_selection_changes",
+            "genotype_selection_changes", "n_calls", "history",
+            "n_invalid", "n_infeasible", "n_repaired", "n_repair_failed", "n_duplicates",
         })
+        self.assertEqual(len(final["history"]["index"]), evaluator.n_unique())
         self.assertEqual(result["achieved_unique"], evaluator.n_unique())
         self.assertLessEqual(result["achieved_unique"], 12)
 
@@ -302,6 +306,10 @@ class SearchLoopTests(unittest.TestCase):
         self.assertEqual(result["stopped_by"], "max_unique")
         self.assertEqual(result["generations_completed"], 24)
         self.assertLessEqual(result["total_proposals"], 10000)
+
+    def test_omitted_repair_setting_uses_the_protocol_default(self):
+        result, _, logger = self.run_search(config())
+        self.assertTrue(logger.records[0]["config"]["repair_enabled"])
 
     def test_mutation_off_variant_must_disable_mutation(self):
         cfg = config(variant="mutation_off", mutation_enabled=True)

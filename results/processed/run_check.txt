@@ -1,0 +1,108 @@
+configs found: 28 (expected 28) | problems: 77
+commits across all logs: {'4365f40585d050aba97e61eb61e2f9c7cae6fa8a': 840} (expected exactly one)
+
+cifar10/moead:  30 files | unique min/max 1000/1000 | calls min/max 1000/1000 | safeguard hits 0 | stopped_by {'max_unique': 30}
+cifar10/nsga2_cache_off:  30 files | unique min/max 496/736 | calls min/max 1000/1000 | safeguard hits 0 | stopped_by {'max_calls': 30}
+cifar10/nsga2_crossover_off:  30 files | unique min/max 1000/1000 | calls min/max 1000/1000 | safeguard hits 0 | stopped_by {'max_unique': 30}
+cifar10/nsga2_diversity:  30 files | unique min/max 1000/1000 | calls min/max 1000/1000 | safeguard hits 0 | stopped_by {'max_unique': 30}
+cifar10/nsga2_mutation_off:  30 files | unique min/max 317/1000 | calls min/max 317/1000 | safeguard hits 26 | stopped_by {'safeguard': 26, 'max_unique': 4}
+    PROBLEM: seed_00.jsonl: budget 1000 not reached (unique=859, stopped_by=safeguard)
+    PROBLEM: seed_01.jsonl: budget 1000 not reached (unique=354, stopped_by=safeguard)
+    PROBLEM: seed_02.jsonl: budget 1000 not reached (unique=667, stopped_by=safeguard)
+    PROBLEM: seed_03.jsonl: budget 1000 not reached (unique=830, stopped_by=safeguard)
+    PROBLEM: seed_04.jsonl: budget 1000 not reached (unique=558, stopped_by=safeguard)
+    PROBLEM: seed_05.jsonl: budget 1000 not reached (unique=516, stopped_by=safeguard)
+    PROBLEM: seed_06.jsonl: budget 1000 not reached (unique=317, stopped_by=safeguard)
+    PROBLEM: seed_07.jsonl: budget 1000 not reached (unique=746, stopped_by=safeguard)
+    PROBLEM: seed_08.jsonl: budget 1000 not reached (unique=671, stopped_by=safeguard)
+    PROBLEM: seed_09.jsonl: budget 1000 not reached (unique=903, stopped_by=safeguard)
+    PROBLEM: seed_10.jsonl: budget 1000 not reached (unique=755, stopped_by=safeguard)
+    PROBLEM: seed_12.jsonl: budget 1000 not reached (unique=752, stopped_by=safeguard)
+    PROBLEM: seed_13.jsonl: budget 1000 not reached (unique=863, stopped_by=safeguard)
+    PROBLEM: seed_14.jsonl: budget 1000 not reached (unique=902, stopped_by=safeguard)
+    PROBLEM: seed_15.jsonl: budget 1000 not reached (unique=511, stopped_by=safeguard)
+    PROBLEM: seed_16.jsonl: budget 1000 not reached (unique=639, stopped_by=safeguard)
+    PROBLEM: seed_17.jsonl: budget 1000 not reached (unique=887, stopped_by=safeguard)
+    PROBLEM: seed_18.jsonl: budget 1000 not reached (unique=655, stopped_by=safeguard)
+    PROBLEM: seed_19.jsonl: budget 1000 not reached (unique=433, stopped_by=safeguard)
+    PROBLEM: seed_21.jsonl: budget 1000 not reached (unique=504, stopped_by=safeguard)
+    PROBLEM: seed_23.jsonl: budget 1000 not reached (unique=470, stopped_by=safeguard)
+    PROBLEM: seed_24.jsonl: budget 1000 not reached (unique=868, stopped_by=safeguard)
+    PROBLEM: seed_25.jsonl: budget 1000 not reached (unique=599, stopped_by=safeguard)
+    PROBLEM: seed_26.jsonl: budget 1000 not reached (unique=505, stopped_by=safeguard)
+    PROBLEM: seed_28.jsonl: budget 1000 not reached (unique=670, stopped_by=safeguard)
+    PROBLEM: seed_29.jsonl: budget 1000 not reached (unique=672, stopped_by=safeguard)
+cifar10/nsga2_no_repair:  30 files | unique min/max 1000/1000 | calls min/max 1000/1000 | safeguard hits 0 | stopped_by {'max_unique': 30}
+cifar10/nsga2_repair:  30 files | unique min/max 1000/1000 | calls min/max 1000/1000 | safeguard hits 0 | stopped_by {'max_unique': 30}
+cifar10/random_search:  30 files | unique min/max 1000/1000 | calls min/max 1000/1000 | safeguard hits 0 | stopped_by {'max_unique': 30}
+cifar10/rea:  30 files | unique min/max 1000/1000 | calls min/max 1000/1000 | safeguard hits 0 | stopped_by {'max_unique': 30}
+cifar10/zc_rank:  30 files | unique min/max 1000/1000 | calls min/max 1000/1000 | safeguard hits 0 | stopped_by {'max_unique': 30}
+cifar100/moead:  30 files | unique min/max 1000/1000 | calls min/max 1000/1000 | safeguard hits 0 | stopped_by {'max_unique': 30}
+cifar100/nsga2_cache_off:  30 files | unique min/max 476/755 | calls min/max 1000/1000 | safeguard hits 0 | stopped_by {'max_calls': 30}
+cifar100/nsga2_crossover_off:  30 files | unique min/max 1000/1000 | calls min/max 1000/1000 | safeguard hits 0 | stopped_by {'max_unique': 30}
+cifar100/nsga2_mutation_off:  30 files | unique min/max 358/1000 | calls min/max 358/1000 | safeguard hits 27 | stopped_by {'safeguard': 27, 'max_unique': 3}
+    PROBLEM: seed_00.jsonl: budget 1000 not reached (unique=713, stopped_by=safeguard)
+    PROBLEM: seed_01.jsonl: budget 1000 not reached (unique=896, stopped_by=safeguard)
+    PROBLEM: seed_02.jsonl: budget 1000 not reached (unique=998, stopped_by=safeguard)
+    PROBLEM: seed_03.jsonl: budget 1000 not reached (unique=546, stopped_by=safeguard)
+    PROBLEM: seed_04.jsonl: budget 1000 not reached (unique=358, stopped_by=safeguard)
+    PROBLEM: seed_05.jsonl: budget 1000 not reached (unique=757, stopped_by=safeguard)
+    PROBLEM: seed_06.jsonl: budget 1000 not reached (unique=677, stopped_by=safeguard)
+    PROBLEM: seed_07.jsonl: budget 1000 not reached (unique=993, stopped_by=safeguard)
+    PROBLEM: seed_08.jsonl: budget 1000 not reached (unique=662, stopped_by=safeguard)
+    PROBLEM: seed_09.jsonl: budget 1000 not reached (unique=964, stopped_by=safeguard)
+    PROBLEM: seed_10.jsonl: budget 1000 not reached (unique=550, stopped_by=safeguard)
+    PROBLEM: seed_11.jsonl: budget 1000 not reached (unique=919, stopped_by=safeguard)
+    PROBLEM: seed_12.jsonl: budget 1000 not reached (unique=476, stopped_by=safeguard)
+    PROBLEM: seed_13.jsonl: budget 1000 not reached (unique=742, stopped_by=safeguard)
+    PROBLEM: seed_14.jsonl: budget 1000 not reached (unique=592, stopped_by=safeguard)
+    PROBLEM: seed_15.jsonl: budget 1000 not reached (unique=941, stopped_by=safeguard)
+    PROBLEM: seed_16.jsonl: budget 1000 not reached (unique=989, stopped_by=safeguard)
+    PROBLEM: seed_19.jsonl: budget 1000 not reached (unique=399, stopped_by=safeguard)
+    PROBLEM: seed_20.jsonl: budget 1000 not reached (unique=596, stopped_by=safeguard)
+    PROBLEM: seed_21.jsonl: budget 1000 not reached (unique=791, stopped_by=safeguard)
+    PROBLEM: seed_22.jsonl: budget 1000 not reached (unique=596, stopped_by=safeguard)
+    PROBLEM: seed_23.jsonl: budget 1000 not reached (unique=799, stopped_by=safeguard)
+    PROBLEM: seed_25.jsonl: budget 1000 not reached (unique=630, stopped_by=safeguard)
+    PROBLEM: seed_26.jsonl: budget 1000 not reached (unique=543, stopped_by=safeguard)
+    PROBLEM: seed_27.jsonl: budget 1000 not reached (unique=784, stopped_by=safeguard)
+    PROBLEM: seed_28.jsonl: budget 1000 not reached (unique=665, stopped_by=safeguard)
+    PROBLEM: seed_29.jsonl: budget 1000 not reached (unique=439, stopped_by=safeguard)
+cifar100/nsga2_no_repair:  30 files | unique min/max 1000/1000 | calls min/max 1000/1000 | safeguard hits 0 | stopped_by {'max_unique': 30}
+cifar100/nsga2_repair:  30 files | unique min/max 1000/1000 | calls min/max 1000/1000 | safeguard hits 0 | stopped_by {'max_unique': 30}
+cifar100/random_search:  30 files | unique min/max 1000/1000 | calls min/max 1000/1000 | safeguard hits 0 | stopped_by {'max_unique': 30}
+cifar100/rea:  30 files | unique min/max 1000/1000 | calls min/max 1000/1000 | safeguard hits 0 | stopped_by {'max_unique': 30}
+cifar100/zc_rank:  30 files | unique min/max 1000/1000 | calls min/max 1000/1000 | safeguard hits 0 | stopped_by {'max_unique': 30}
+ImageNet16-120/moead:  30 files | unique min/max 1000/1000 | calls min/max 1000/1000 | safeguard hits 0 | stopped_by {'max_unique': 30}
+ImageNet16-120/nsga2_cache_off:  30 files | unique min/max 508/750 | calls min/max 1000/1000 | safeguard hits 0 | stopped_by {'max_calls': 30}
+ImageNet16-120/nsga2_crossover_off:  30 files | unique min/max 1000/1000 | calls min/max 1000/1000 | safeguard hits 0 | stopped_by {'max_unique': 30}
+ImageNet16-120/nsga2_mutation_off:  30 files | unique min/max 395/1000 | calls min/max 395/1000 | safeguard hits 24 | stopped_by {'safeguard': 24, 'max_unique': 6}
+    PROBLEM: seed_00.jsonl: budget 1000 not reached (unique=635, stopped_by=safeguard)
+    PROBLEM: seed_01.jsonl: budget 1000 not reached (unique=530, stopped_by=safeguard)
+    PROBLEM: seed_02.jsonl: budget 1000 not reached (unique=631, stopped_by=safeguard)
+    PROBLEM: seed_03.jsonl: budget 1000 not reached (unique=395, stopped_by=safeguard)
+    PROBLEM: seed_04.jsonl: budget 1000 not reached (unique=661, stopped_by=safeguard)
+    PROBLEM: seed_06.jsonl: budget 1000 not reached (unique=757, stopped_by=safeguard)
+    PROBLEM: seed_07.jsonl: budget 1000 not reached (unique=752, stopped_by=safeguard)
+    PROBLEM: seed_08.jsonl: budget 1000 not reached (unique=678, stopped_by=safeguard)
+    PROBLEM: seed_09.jsonl: budget 1000 not reached (unique=822, stopped_by=safeguard)
+    PROBLEM: seed_10.jsonl: budget 1000 not reached (unique=877, stopped_by=safeguard)
+    PROBLEM: seed_11.jsonl: budget 1000 not reached (unique=915, stopped_by=safeguard)
+    PROBLEM: seed_12.jsonl: budget 1000 not reached (unique=833, stopped_by=safeguard)
+    PROBLEM: seed_13.jsonl: budget 1000 not reached (unique=470, stopped_by=safeguard)
+    PROBLEM: seed_14.jsonl: budget 1000 not reached (unique=796, stopped_by=safeguard)
+    PROBLEM: seed_15.jsonl: budget 1000 not reached (unique=872, stopped_by=safeguard)
+    PROBLEM: seed_16.jsonl: budget 1000 not reached (unique=598, stopped_by=safeguard)
+    PROBLEM: seed_19.jsonl: budget 1000 not reached (unique=656, stopped_by=safeguard)
+    PROBLEM: seed_20.jsonl: budget 1000 not reached (unique=759, stopped_by=safeguard)
+    PROBLEM: seed_21.jsonl: budget 1000 not reached (unique=718, stopped_by=safeguard)
+    PROBLEM: seed_22.jsonl: budget 1000 not reached (unique=548, stopped_by=safeguard)
+    PROBLEM: seed_25.jsonl: budget 1000 not reached (unique=989, stopped_by=safeguard)
+    PROBLEM: seed_26.jsonl: budget 1000 not reached (unique=582, stopped_by=safeguard)
+    PROBLEM: seed_27.jsonl: budget 1000 not reached (unique=996, stopped_by=safeguard)
+    PROBLEM: seed_29.jsonl: budget 1000 not reached (unique=775, stopped_by=safeguard)
+ImageNet16-120/nsga2_no_repair:  30 files | unique min/max 1000/1000 | calls min/max 1000/1000 | safeguard hits 0 | stopped_by {'max_unique': 30}
+ImageNet16-120/nsga2_repair:  30 files | unique min/max 1000/1000 | calls min/max 1000/1000 | safeguard hits 0 | stopped_by {'max_unique': 30}
+ImageNet16-120/random_search:  30 files | unique min/max 1000/1000 | calls min/max 1000/1000 | safeguard hits 0 | stopped_by {'max_unique': 30}
+ImageNet16-120/rea:  30 files | unique min/max 1000/1000 | calls min/max 1000/1000 | safeguard hits 0 | stopped_by {'max_unique': 30}
+ImageNet16-120/zc_rank:  30 files | unique min/max 1000/1000 | calls min/max 1000/1000 | safeguard hits 0 | stopped_by {'max_unique': 30}

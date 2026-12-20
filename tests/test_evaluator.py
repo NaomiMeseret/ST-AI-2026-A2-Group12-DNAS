@@ -80,12 +80,35 @@ class EvaluatorTests(unittest.TestCase):
         self.assertEqual(info.compute_cost_calls, ["cifar10-valid"])
         self.assertEqual(info.seed_calls, ["cifar10-valid"])
 
+    def test_each_supported_dataset_is_used_for_metrics_flops_and_trials(self) -> None:
+        arch = (0, 1, 2, 3, 4, 0)
+        for dataset in ("cifar10-valid", "cifar100", "ImageNet16-120"):
+            with self.subTest(dataset=dataset):
+                api = FakeAPI()
+                evaluator = Evaluator(api=api, dataset=dataset)
+                evaluator.evaluate(arch)
+                info = api.infos[arch]
+                self.assertEqual(info.metric_calls, [(dataset, "x-valid", None, False)])
+                self.assertEqual(info.compute_cost_calls, [dataset])
+                self.assertEqual(info.seed_calls, [dataset])
+                self.assertEqual(api.meta_calls, [(0, "12")])
+
+    def test_unsupported_dataset_is_rejected(self) -> None:
+        with self.assertRaises(ValueError):
+            Evaluator(api=self.api, dataset="cifar10")
+
+    def test_dataset_is_fixed_for_evaluator_instance(self) -> None:
+        evaluator = Evaluator(api=self.api, dataset="cifar100")
+        with self.assertRaises(AttributeError):
+            evaluator.dataset = "ImageNet16-120"
+
     def test_invalid_architecture_is_rejected_without_api_call(self) -> None:
         with self.assertRaises(InvalidArchitectureError):
             self.evaluator.evaluate((0, 1, 2, 3, 4, 5))
         self.assertFalse(self.api.query_calls)
         self.assertEqual(self.evaluator.n_unique(), 0)
         self.assertFalse(self.evaluator.is_cached((0, 1, 2, 3, 4, 5)))
+        self.assertEqual(self.evaluator.n_calls(), 0)
 
     def test_numpy_integer_input_is_accepted(self) -> None:
         arch = np.array([0, 1, 2, 3, 4, 0], dtype=np.int64)
@@ -109,6 +132,25 @@ class EvaluatorTests(unittest.TestCase):
         self.evaluator.evaluate(arch)
         self.assertEqual(self.evaluator.n_unique(), 1)
         self.assertEqual(len(self.api.query_calls), 1)
+        self.assertEqual(self.evaluator.n_calls(), 1)
+
+    def test_cache_off_repeats_lookup_but_counts_unique_architectures_once(self) -> None:
+        arch = (0, 1, 2, 3, 4, 0)
+        evaluator = Evaluator(api=self.api, cache_enabled=False)
+        first = evaluator.evaluate(arch)
+        self.assertEqual(evaluator.evaluate(arch), first)
+        self.assertEqual(len(self.api.query_calls), 2)
+        self.assertEqual(evaluator.n_calls(), 2)
+        self.assertEqual(evaluator.n_unique(), 1)
+        self.assertFalse(evaluator.is_cached(arch))
+        self.assertEqual(evaluator.n_trials(arch), 3)
+
+    def test_cache_on_counts_only_uncached_benchmark_lookups(self) -> None:
+        self.evaluator.evaluate((0, 1, 2, 3, 4, 0))
+        self.evaluator.evaluate((0, 1, 2, 3, 4, 0))
+        self.evaluator.evaluate((1, 1, 1, 1, 1, 1))
+        self.assertEqual(self.evaluator.n_calls(), 2)
+        self.assertEqual(self.evaluator.n_unique(), 2)
 
     def test_distinct_architectures_increase_unique_count(self) -> None:
         self.evaluator.evaluate((0, 1, 2, 3, 4, 0))
@@ -143,6 +185,7 @@ class EvaluatorTests(unittest.TestCase):
         self.assertEqual(self.api.query_calls, [arch_to_benchmark_string(arch)] * 2)
         self.assertEqual(self.evaluator.n_unique(), 0)
         self.assertFalse(self.evaluator.is_cached(arch))
+        self.assertEqual(self.evaluator.n_calls(), 2)
 
 
 if __name__ == "__main__":
