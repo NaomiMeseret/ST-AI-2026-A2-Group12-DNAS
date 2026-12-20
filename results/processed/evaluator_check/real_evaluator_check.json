@@ -1,0 +1,70 @@
+{
+  "status": "passed",
+  "verified_at_utc": "2026-12-20T14:25:23.238703+00:00",
+  "benchmark_path": "C:\\Users\\mahle\\ST-AI-2026-A2-Group12-DNAS\\data\\NAS-Bench-201-v1_1-096897.pth",
+  "benchmark_size_bytes": 5003180601,
+  "api_package": "nas-bench-201",
+  "api_version": "2.1",
+  "architecture": {
+    "encoding": [
+      3,
+      2,
+      1,
+      3,
+      4,
+      3
+    ],
+    "project_index": 10848
+  },
+  "settings": {
+    "datasets": [
+      "cifar10-valid",
+      "cifar100",
+      "ImageNet16-120"
+    ],
+    "hp": "12",
+    "validation_metric": "x-valid",
+    "is_random": false,
+    "cache_enabled": true
+  },
+  "dataset_results": [
+    {
+      "dataset": "cifar10-valid",
+      "validation_accuracy_percent": 71.62800001342774,
+      "validation_error": 0.2837199998657226,
+      "flops": 117.88353,
+      "n_trials": 2,
+      "first_evaluation_n_calls": 1,
+      "first_evaluation_n_unique": 1,
+      "repeat_evaluation_matches": true,
+      "repeat_evaluation_n_calls": 1,
+      "repeat_evaluation_n_unique": 1
+    },
+    {
+      "dataset": "cifar100",
+      "validation_accuracy_percent": 43.47999993896485,
+      "validation_error": 0.5652000006103515,
+      "flops": 117.88938,
+      "n_trials": 1,
+      "first_evaluation_n_calls": 1,
+      "first_evaluation_n_unique": 1,
+      "repeat_evaluation_matches": true,
+      "repeat_evaluation_n_calls": 1,
+      "repeat_evaluation_n_unique": 1
+    },
+    {
+      "dataset": "ImageNet16-120",
+      "validation_accuracy_percent": 22.06666668192545,
+      "validation_error": 0.7793333331807455,
+      "flops": 29.47852,
+      "n_trials": 1,
+      "first_evaluation_n_calls": 1,
+      "first_evaluation_n_unique": 1,
+      "repeat_evaluation_matches": true,
+      "repeat_evaluation_n_calls": 1,
+      "repeat_evaluation_n_unique": 1
+    }
+  ],
+  "test_accuracy_used": false,
+  "duration_seconds": 91.26600000000326
+}
