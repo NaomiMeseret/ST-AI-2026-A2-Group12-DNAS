@@ -100,7 +100,7 @@ Run set: 9 methods × 3 datasets + NSGA-II-Diversity on CIFAR-10 = **28 configur
 
 | Item | Rule |
 |---|---|
-| Logs | Each run writes `seed_XX.jsonl`: a header record, one record per generation, and a final record whose `history` field lists every evaluated architecture with f1 and f2 in evaluation order. The runner also writes `seed_XX.evals.jsonl` (index, encoding, f1, f2 for every evaluation, in order), derived from that history. Logs are never edited |
+| Logs | Each run writes `seed_XX.jsonl`: a header record, one record per generation, and a final record whose `history` field lists every evaluated architecture with f1 and f2 in evaluation order. Next to it the runner writes `seed_XX.evals.jsonl`: one record per benchmark call, in call order, with `index`, `encoding`, `f1` and `f2` (with the cache off it has `n_calls` lines). The runner recreates the sidecar from the run history if it is missing. Logs are never edited |
 | Log location | `results/raw/<dataset>/<method>/` |
 | Old logs | The earlier CIFAR-10 logs move to `results/raw_phase2_v1/`. They are historical and are not used in the new comparisons |
 | Code freeze | Tag `phase2-rev-code`. No change to `src/`, `experiments/` or `configs/` after the tag |
@@ -118,4 +118,4 @@ Run set: 9 methods × 3 datasets + NSGA-II-Diversity on CIFAR-10 = **28 configur
 | 2026-12-19 | Protocol created | |
 | 2026-12-19 | Log layout and counters aligned with the merged code (history in the final record; `n_infeasible` added), before any run | |
 | 2026-12-19 | T5 exact-front domain, normalization bounds, artifact contents, deterministic tier tie-breaking, and nearest-rank quartile FLOPs-cap rule recorded. The cap calculation is a project decision; the plan requires four fixed caps but does not specify the calculation method | Project decision |
-| 2026-12-20 | Step 3 of the processing order made explicit for repair off (infeasible proposals are evaluated and counted, as implemented in `src/proposal.py`); log layout updated for the `seed_XX.evals.jsonl` sidecar written by the runner. Before any run | |
+| 2026-12-20 | Step 3 of the processing order made explicit for repair off (infeasible proposals are evaluated and counted, as implemented in `src/proposal.py`); log layout updated for the `seed_XX.evals.jsonl` sidecar written by the runner. Before any run Rahel, Mahi (2026-12-20) |
