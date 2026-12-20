@@ -157,7 +157,7 @@ The proxy loader successfully returned NASWOT and SynFlow scores for all three r
 
 The proxy file uses the dataset name `cifar10`, while the benchmark validation dataset is named `cifar10-valid`. This mapping must be handled explicitly in the experiment configuration.
 
-The proxy loader reads the requested proxy field. It does not automatically switch from NASWOT to SynFlow when a requested score is unavailable. Any fallback behavior must be handled separately.
+The current loader uses complete finite NASWOT scores when available. If NASWOT is missing or incomplete, it uses SynFlow only when SynFlow has complete finite coverage for the dataset; it never mixes proxy fields. The selected proxy is recorded in the run configuration. This describes loader behavior; it does not establish that the proxy JSON file is present in every checkout.
 
 ## 7. Search Objectives and Test Accuracy
 

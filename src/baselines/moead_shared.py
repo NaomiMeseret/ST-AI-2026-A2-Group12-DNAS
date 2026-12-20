@@ -33,6 +33,7 @@ def shared_process_fn(*, repair_enabled, cache_enabled, repair_rng, counters: Pr
         if out.status is Status.EVALUATED:
             return "accepted", out.arch
         return out.status.value, None   # "invalid", "duplicate" or "repair_failed"
+    process.counters = counters
     return process
 
 

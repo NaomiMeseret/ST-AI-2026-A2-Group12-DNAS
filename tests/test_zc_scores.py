@@ -5,6 +5,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
+import src.benchmark.zc_scores as zc_scores
 from src.benchmark.zc_scores import DEFAULT_PATH, key_to_index, load_zc_scores
 from src.representation import SPACE_SIZE, from_index, is_connected
 
@@ -46,3 +47,28 @@ def test_lowest_accuracies_are_exactly_the_disconnected_cells():
     low = set(idx[np.argsort(acc)[:341]].tolist())
     disconnected = {i for i in range(SPACE_SIZE) if not is_connected(tuple(from_index(i)))}
     assert len(disconnected) == 341 and low == disconnected
+
+
+def test_incomplete_nwot_uses_complete_synflow_without_mixing(tmp_path, monkeypatch):
+    path = tmp_path / "proxy.json"
+    path.write_text(
+        '{"cifar10": {"(0,0,0,0,0,0)": {"synflow": {"score": 2.5}}}}',
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(zc_scores, "SPACE_SIZE", 1)
+    monkeypatch.setattr(zc_scores, "key_to_index", lambda _key: 0)
+
+    scores, method = load_zc_scores("cifar10", "nwot", path, return_proxy=True)
+
+    assert method == "synflow"
+    assert scores.tolist() == [2.5]
+
+
+def test_incomplete_nwot_and_synflow_fail_clearly(tmp_path, monkeypatch):
+    path = tmp_path / "proxy.json"
+    path.write_text('{"cifar10": {"(0,0,0,0,0,0)": {}}}', encoding="utf-8")
+    monkeypatch.setattr(zc_scores, "SPACE_SIZE", 1)
+    monkeypatch.setattr(zc_scores, "key_to_index", lambda _key: 0)
+
+    with pytest.raises(ValueError, match="neither nwot nor an allowed fallback"):
+        load_zc_scores("cifar10", "nwot", path)

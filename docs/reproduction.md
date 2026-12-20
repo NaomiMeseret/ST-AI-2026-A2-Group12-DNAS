@@ -39,8 +39,11 @@ Benchmarks Track) and is stored in the `zerocost` branch of NASLib,
 
     data/zc_scores/zc_nasbench201.json
 
-The proxy is NASWOT (`nwot`). The mapping from the file's encoding to ours is
-explained in `docs/zc_mapping.md`. Neither data file is committed.
+The configured proxy is NASWOT (`nwot`); if it lacks complete finite coverage,
+the loader uses SynFlow (`synflow`) only when SynFlow has complete finite
+coverage. It never mixes proxy methods, and the method used is logged. The
+mapping from the file's encoding to ours is explained in `docs/zc_mapping.md`.
+Neither data file is committed.
 
 `data/exhaustive_lookup.csv` (validation error and FLOPs of all 15,625
 CIFAR-10 architectures) is in the repository. It belongs to the Phase 1

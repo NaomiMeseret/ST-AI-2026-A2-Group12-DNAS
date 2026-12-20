@@ -66,14 +66,27 @@ def test_failed_repair_is_rejected_counted_and_never_evaluated():
     assert ev.evaluated == [] and ev.n_calls() == 0
     res, c, ev = run(INFEASIBLE_EXAMPLE, repair_enabled=True, repair_fn=lambda a, r: None)
     assert res.status is Status.REPAIR_FAILED and ev.evaluated == []
+
+
+def test_changed_but_still_disconnected_repair_counts_as_failed_only():
+    result, counters, evaluator = run(
+        INFEASIBLE_EXAMPLE,
+        repair_enabled=True,
+        repair_fn=lambda arch, _rng: (0, 0, 1, 0, 0, 0),
+    )
+    assert result.status is Status.REPAIR_FAILED
+    assert counters.n_infeasible == 1
+    assert counters.n_repaired == 0 and counters.n_repair_failed == 1
+    assert evaluator.evaluated == []
     res, c, ev = run(INFEASIBLE_EXAMPLE, repair_enabled=True, repair_fn=lambda a, r: (9, 9, 9, 9, 9, 9))
     assert res.status is Status.REPAIR_FAILED and ev.evaluated == []
 
 
-def test_repair_off_evaluates_the_infeasible_cell_unchanged():
+def test_repair_off_rejects_infeasible_cell_without_repairing_or_evaluating():
     res, c, ev = run(INFEASIBLE_EXAMPLE, repair_enabled=False)
-    assert res.status is Status.EVALUATED and res.arch == INFEASIBLE_EXAMPLE
-    assert (c.n_infeasible, c.n_repaired) == (1, 0)
+    assert res.status is Status.INFEASIBLE and res.arch is None
+    assert (c.n_infeasible, c.n_repaired, c.n_repair_failed) == (1, 0, 0)
+    assert ev.evaluated == [] and ev.n_calls() == 0
 
 
 def test_order_is_validity_repair_feasibility_cache_evaluate():
@@ -141,7 +154,7 @@ def _history(seed, **cfg):
     return out, lg.records
 
 
-def test_repair_on_evaluates_only_feasible_offspring_and_off_does_not():
+def test_repair_on_and_off_evaluate_only_feasible_offspring():
     on_infeasible = off_infeasible = 0
     for seed in range(3):
         on, _ = _history(seed, repair_enabled=True)
@@ -151,7 +164,7 @@ def test_repair_on_evaluates_only_feasible_offspring_and_off_does_not():
         assert on["n_repair_failed"] == 0 and off["n_repaired"] == 0
         assert on["n_repaired"] > 0
     assert on_infeasible == 0
-    assert off_infeasible > 0
+    assert off_infeasible == 0
 
 
 def test_repair_on_and_off_start_from_the_same_unrepaired_population():

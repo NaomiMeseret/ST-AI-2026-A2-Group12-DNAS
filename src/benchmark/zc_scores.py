@@ -33,18 +33,49 @@ def _value(v):
     return v["score"] if isinstance(v, dict) else v
 
 
-def load_zc_scores(dataset: str, proxy: str = "nwot", path=DEFAULT_PATH) -> np.ndarray:
-    """Return an array of SPACE_SIZE scores indexed like from_index(); higher is better."""
-    if dataset not in DATASETS:
-        raise ValueError(f"dataset must be one of {DATASETS}")
-    with open(path) as f:
-        table = json.load(f)[dataset]
+def _scores_for_proxy(table, proxy: str) -> np.ndarray | None:
     scores = np.full(SPACE_SIZE, np.nan)
     for key, entry in table.items():
         i = key_to_index(ast.literal_eval(key))
         if not np.isnan(scores[i]):
             raise ValueError(f"two file keys map to index {i}")
-        scores[i] = float(_value(entry[proxy]))
-    if np.isnan(scores).any():
-        raise ValueError("some architectures have no score")
-    return scores
+        if not isinstance(entry, dict) or proxy not in entry:
+            continue
+        try:
+            value = float(_value(entry[proxy]))
+        except (TypeError, ValueError, KeyError):
+            continue
+        if np.isfinite(value):
+            scores[i] = value
+    return scores if np.isfinite(scores).all() else None
+
+
+def load_zc_scores(
+    dataset: str,
+    proxy: str = "nwot",
+    path=DEFAULT_PATH,
+    *,
+    return_proxy: bool = False,
+) -> np.ndarray | tuple[np.ndarray, str]:
+    """Load one complete proxy vector; use SynFlow if NASWOT is incomplete.
+
+    A single proxy must cover the whole dataset. Scores are never mixed between
+    proxy methods. When ``return_proxy`` is true, also return the method used.
+    """
+    if dataset not in DATASETS:
+        raise ValueError(f"dataset must be one of {DATASETS}")
+    if proxy not in ("nwot", "synflow"):
+        raise ValueError("proxy must be 'nwot' or 'synflow'")
+    with open(path) as f:
+        table = json.load(f)[dataset]
+    scores = _scores_for_proxy(table, proxy)
+    used = proxy
+    if scores is None and proxy == "nwot":
+        scores = _scores_for_proxy(table, "synflow")
+        used = "synflow"
+    if scores is None:
+        raise ValueError(
+            f"neither {proxy} nor an allowed fallback has complete finite coverage "
+            f"for {dataset}"
+        )
+    return (scores, used) if return_proxy else scores

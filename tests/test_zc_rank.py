@@ -3,7 +3,7 @@ import numpy as np
 import pytest
 
 from src.baselines import run_zc_rank
-from src.representation import SPACE_SIZE, from_index, make_rngs
+from src.representation import SPACE_SIZE, from_index, is_connected, make_rngs
 from tests.fakes import CountingEvaluator
 from tests.helpers import ListLogger
 
@@ -36,9 +36,10 @@ def test_same_seed_same_run_different_seed_different_run():
 def test_architectures_are_queried_best_score_first():
     out, ev, _ = go(seed=3, max_unique=100, repair_enabled=False)
     sampled = make_rngs(3).variation.choice(SPACE_SIZE, size=5000, replace=False)
-    expected = sampled[np.lexsort((sampled, -SCORES[sampled]))][:100]
+    expected = [int(i) for i in sampled[np.lexsort((sampled, -SCORES[sampled]))]
+                if is_connected(from_index(int(i)))][:100]
     from src.representation import to_index
-    assert [to_index(a) for a in ev.evaluated[:100]] == [int(i) for i in expected]
+    assert [to_index(a) for a in ev.evaluated[:100]] == expected
 
 
 def test_scoring_cost_is_outside_the_query_budget():

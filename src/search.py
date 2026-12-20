@@ -1,8 +1,8 @@
 """NSGA-II search loop for NAS-Bench-201 architectures.
 
 Switches (all in the config, all default to the main method):
-    repair_enabled   connectivity repair of infeasible offspring (default False
-                     here; the NSGA-II-Repair configs set it True).
+    repair_enabled   connectivity repair of infeasible offspring (default True;
+                     the NSGA-II-NoRepair config sets it False).
     mutation_enabled variant "mutation_off" turns mutation off.
     pc               variant "crossover_off" sets pc = 0, so the two parents are
                      passed on unchanged (the pc draw is still made, so random
@@ -48,7 +48,7 @@ _DEFAULTS = {
     "pm": 1 / 6,
     "mutation_enabled": True,
     "genotype_aware_selection": False,
-    "repair_enabled": False,
+    "repair_enabled": True,
     "cache_enabled": True,
 }
 

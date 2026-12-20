@@ -307,6 +307,10 @@ class SearchLoopTests(unittest.TestCase):
         self.assertEqual(result["generations_completed"], 24)
         self.assertLessEqual(result["total_proposals"], 10000)
 
+    def test_omitted_repair_setting_uses_the_protocol_default(self):
+        result, _, logger = self.run_search(config())
+        self.assertTrue(logger.records[0]["config"]["repair_enabled"])
+
     def test_mutation_off_variant_must_disable_mutation(self):
         cfg = config(variant="mutation_off", mutation_enabled=True)
         with self.assertRaises(ValueError):

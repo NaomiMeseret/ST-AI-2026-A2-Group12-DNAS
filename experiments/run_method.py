@@ -107,7 +107,10 @@ def main():
         scores = None
         if cfg["variant"] == "zc_rank":
             from src.benchmark.zc_scores import load_zc_scores
-            scores = load_zc_scores(dataset, cfg.get("proxy", "nwot"))
+            scores, proxy_used = load_zc_scores(
+                dataset, cfg.get("proxy", "nwot"), return_proxy=True
+            )
+            cfg = {**cfg, "proxy": proxy_used}
         print(f"== {cpath}: dataset={dataset} variant={cfg['variant']} seeds={len(seeds)}")
         for seed in seeds:
             path = out_dir / f"seed_{seed:02d}.jsonl"

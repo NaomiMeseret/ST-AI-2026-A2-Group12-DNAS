@@ -3,7 +3,7 @@ import numpy as np
 import pytest
 
 from src.baselines import run_random_search, run_regularized_evolution
-from src.baselines.regularized_evolution import tournament_winner
+from src.baselines.regularized_evolution import W_ERROR, W_FLOPS, _scaled, tournament_winner
 from src.representation import from_index, is_connected, make_rngs
 from src.search import run_nsga2
 from tests.fakes import CountingEvaluator
@@ -38,9 +38,8 @@ def test_same_seed_gives_the_same_run_and_different_seed_does_not(runner):
     assert a["history"] != c["history"]
 
 
-@pytest.mark.parametrize("runner", RUNNERS)
-def test_shared_initial_population_with_nsga2(runner):
-    _, _, rec = go(runner, seed=7, max_unique=100)
+def test_rea_shares_initial_population_with_nsga2():
+    _, _, rec = go(run_regularized_evolution, seed=7, max_unique=100)
     lg = ListLogger()
     run_nsga2({"seed": 7, "variant": "main", "mu": 40, "lam": 40, "max_generations": 1,
                "max_unique": 100, "max_proposals": 10000, "pc": 0.9, "pm": 1 / 6,
@@ -50,20 +49,28 @@ def test_shared_initial_population_with_nsga2(runner):
 
 
 @pytest.mark.parametrize("runner", RUNNERS)
-def test_repair_on_evaluates_only_feasible_proposals_after_the_start(runner):
+def test_repair_on_evaluates_only_feasible_proposals(runner):
     out, _, _ = go(runner, seed=1, repair_enabled=True)
-    assert all(is_connected(from_index(i)) for i in out["history"]["index"][40:])
+    start = 40 if runner is run_regularized_evolution else 0
+    assert all(is_connected(from_index(i)) for i in out["history"]["index"][start:])
     assert out["n_repair_failed"] == 0
 
 
 @pytest.mark.parametrize("runner", RUNNERS)
-def test_repair_off_evaluates_disconnected_cells_too(runner):
-    bad = 0
+def test_repair_off_rejects_disconnected_proposals(runner):
     for seed in range(3):
         out, _, _ = go(runner, seed=seed, repair_enabled=False)
-        bad += sum(not is_connected(from_index(i)) for i in out["history"]["index"][40:])
         assert out["n_repaired"] == 0
-    assert bad > 0
+        assert out["n_infeasible"] > 0
+        start = 40 if runner is run_regularized_evolution else 0
+        assert all(is_connected(from_index(i)) for i in out["history"]["index"][start:])
+
+
+def test_random_search_has_no_initial_population():
+    out, _, records = go(run_random_search, seed=7, max_unique=100)
+    assert records[0]["initial_population"] == []
+    assert out["total_proposals"] == 100
+    assert out["n_infeasible"] > 0
 
 
 @pytest.mark.parametrize("runner", RUNNERS)
@@ -121,6 +128,46 @@ def test_rea_tournament_picks_the_lowest_weighted_fitness():
     assert tournament_winner(members, [2, 1], lo, hi) == 2
     assert tournament_winner(members, [0], lo, hi) == 0
     assert tournament_winner(members, [0, 1], (1, 1), (1, 1)) == 0       # flat range: all fitness 0
+
+
+def test_rea_online_minmax_scaling_maps_bounds_and_intermediate_values():
+    assert _scaled(10.0, 10.0, 30.0) == 0.0
+    assert _scaled(20.0, 10.0, 30.0) == 0.5
+    assert _scaled(30.0, 10.0, 30.0) == 1.0
+
+
+def test_rea_constant_objective_range_is_zero_without_division():
+    assert _scaled(7.0, 7.0, 7.0) == 0.0
+
+
+def test_rea_uses_equal_weights_and_minimizes_weighted_scaled_fitness():
+    assert W_ERROR == W_FLOPS == 0.5
+    # A: 0.5*0.4 + 0.5*1.0 = 0.7; B: 0.5*0.8 + 0.5*0.4 = 0.6.
+    members = [("A", 0.4, 10.0), ("B", 0.8, 4.0)]
+    assert tournament_winner(members, [0, 1], (0.0, 0.0), (1.0, 10.0)) == 1
+
+
+def test_rea_online_bounds_include_initial_members_and_accepted_children(monkeypatch):
+    import src.baselines.regularized_evolution as rea
+
+    evaluator = CountingEvaluator()
+    ranges = []
+    real = rea.tournament_winner
+
+    def spy(members, sample_positions, lo, hi):
+        ranges.append((evaluator.n_unique(), tuple(lo), tuple(hi)))
+        return real(members, sample_positions, lo, hi)
+
+    monkeypatch.setattr(rea, "tournament_winner", spy)
+    out = run_regularized_evolution(
+        {"seed": 17, "max_unique": 42}, evaluator, make_rngs(17), ListLogger()
+    )
+    f = np.column_stack((out["history"]["f1"], out["history"]["f2"]))
+
+    at_40 = next((lo, hi) for n, lo, hi in ranges if n == 40)
+    at_41 = next((lo, hi) for n, lo, hi in ranges if n == 41)
+    assert at_40 == (tuple(f[:40].min(axis=0)), tuple(f[:40].max(axis=0)))
+    assert at_41 == (tuple(f[:41].min(axis=0)), tuple(f[:41].max(axis=0)))
 
 
 def test_rea_uses_mutation_only_and_never_crossover(monkeypatch):

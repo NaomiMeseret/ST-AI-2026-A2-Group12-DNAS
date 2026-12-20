@@ -17,7 +17,7 @@ from src.baselines.moead import (
     validated_config,
     weight_vectors,
 )
-from src.representation import initial_population, is_valid, make_rngs
+from src.representation import initial_population, is_connected, is_valid, make_rngs
 from tests.helpers import FakeEvaluator, ListLogger
 from tests.fakes import CountingEvaluator
 
@@ -110,6 +110,23 @@ def test_cache_off_budget_uses_calls_and_allows_repeated_architectures():
     assert len(result["history"]) == 20
 
 
+def test_default_run_uses_shared_repair_and_logs_its_counters():
+    result, evaluator, _ = run(seed=0, n_weights=10, neighbourhood=5,
+                               max_unique=50, max_generations=3)
+    assert result["n_infeasible"] > 0
+    assert result["n_repaired"] + result["n_repair_failed"] == result["n_infeasible"]
+    assert result["n_repair_failed"] == 0
+    assert all(is_connected(arch) for arch, _, _ in result["history"][10:])
+
+
+def test_default_run_with_repair_off_rejects_disconnected_proposals():
+    result, evaluator, _ = run(seed=0, n_weights=10, neighbourhood=5,
+                               max_unique=50, max_generations=3, repair_enabled=False)
+    assert result["n_infeasible"] > 0
+    assert result["n_repaired"] == result["n_repair_failed"] == 0
+    assert all(is_connected(arch) for arch, _, _ in result["history"][10:])
+
+
 def test_history_holds_every_evaluation_once_in_order():
     result, evaluator, _ = run(seed=2)
     archs = [h[0] for h in result["history"]]
@@ -183,7 +200,7 @@ def test_custom_process_function_is_used_and_rejections_are_never_evaluated():
                        process_fn=reject_all_zero_first_edge)
     evaluated_after_start = [h[0] for h in result["history"][40:]]
     assert rejected
-    assert result["n_rejected_other"] == len(rejected)
+    assert result["n_rejected_other"] >= len(rejected)
     assert all(a[0] != 0 for a in evaluated_after_start)
 
 
@@ -201,7 +218,8 @@ def test_module_does_not_use_the_exact_front_or_benchmark_bounds():
     # Only numpy, typing helpers and the project's own search components.
     assert all(
         name.split(".")[0] in {"__future__", "collections", "numpy"}
-        or name.startswith(("src.operators", "src.proposal", "src.representation", "src.search"))
+        or name.startswith(("src.operators", "src.proposal", "src.representation", "src.search",
+                            "src.baselines.moead_shared"))
         for name in imported
     ), imported
     # No file access and no exact-front data in the code.

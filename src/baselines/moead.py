@@ -12,10 +12,8 @@ The algorithm never reads the exact Pareto front or any benchmark-wide bound.
 The ideal point and the scaling range are updated online from the
 architectures evaluated so far in the run.
 
-Every proposal goes through ``process_proposal``. It currently applies the
-same rules as the NSGA-II loop (validity, then duplicate check). When the
-shared processing function with repair is merged, pass it as
-``process_fn`` so all methods use one implementation.
+Every proposal goes through ``src.proposal.process_proposal``. Callers may
+pass an adapter when they need to share counters with the experiment runner.
 """
 from __future__ import annotations
 
@@ -24,12 +22,18 @@ from collections.abc import Callable, Mapping
 import numpy as np
 
 from src.operators import crossover, mutate
-from src.proposal import budget_used, n_calls, validate_cache_mode
+from src.proposal import (
+    ProposalCounters,
+    Status,
+    budget_used,
+    n_calls,
+    process_proposal as shared_process_proposal,
+    validate_cache_mode,
+)
 from src.representation import (
     Arch,
     as_arch,
     initial_population,
-    is_valid,
     population_hash,
     population_to_indices,
 )
@@ -41,6 +45,7 @@ _DEFAULTS = {
     "max_generations": 24,
     "max_unique": 1000,
     "max_proposals": 10000,
+    "repair_enabled": True,
     "cache_enabled": True,
     "pc": 0.9,
     "pm": 1 / 6,
@@ -79,9 +84,10 @@ def validated_config(config: Mapping) -> dict:
         raise ValueError("max_unique must be at least n_weights")
     if values["max_proposals"] < values["n_weights"]:
         raise ValueError("max_proposals must be at least n_weights")
-    if not isinstance(values["cache_enabled"], (bool, np.bool_)):
-        raise ValueError("cache_enabled must be a boolean")
-    values["cache_enabled"] = bool(values["cache_enabled"])
+    for flag in ("repair_enabled", "cache_enabled"):
+        if not isinstance(values[flag], (bool, np.bool_)):
+            raise ValueError(f"{flag} must be a boolean")
+        values[flag] = bool(values[flag])
     for name in ("pc", "pm"):
         value = values[name]
         if isinstance(value, (bool, np.bool_)) or not isinstance(value, (int, float, np.integer, np.floating)):
@@ -131,17 +137,18 @@ def tchebycheff(f_scaled: np.ndarray, weight: np.ndarray) -> float:
 # Proposal processing
 # --------------------------------------------------------------------------
 def process_proposal(child, evaluator, *, cache_enabled: bool = True) -> tuple[str, Arch | None]:
-    """Apply the shared proposal rules and return (status, architecture).
+    """Compatibility wrapper for the shared feasibility and cache rules.
 
-    status is "invalid", "duplicate" or "accepted". Accepted proposals are
-    not yet evaluated; the caller evaluates them.
+    Repair is off because this legacy helper has no repair-stream argument.
+    The run loop uses the full shared processor, including configured repair.
     """
-    if not is_valid(child):
-        return "invalid", None
-    arch = as_arch(child)
-    if cache_enabled and evaluator.is_cached(arch):
-        return "duplicate", None
-    return "accepted", arch
+    counters = ProposalCounters()
+    result = shared_process_proposal(
+        child, evaluator, counters, repair_enabled=False, cache_enabled=cache_enabled
+    )
+    if result.status is Status.EVALUATED:
+        return "accepted", result.arch
+    return result.status.value, None
 
 
 def _revision() -> str:
@@ -178,13 +185,24 @@ def run_moead(
         raise ValueError("run_moead requires an evaluator with no prior evaluations")
     if not all(hasattr(rngs, name) for name in ("init", "variation", "selection")):
         raise TypeError("rngs must provide init, variation, and selection generators")
+    if cfg["repair_enabled"] and not isinstance(getattr(rngs, "repair", None), np.random.Generator):
+        raise TypeError("repair_enabled requires rngs.repair (use make_rngs)")
     if not hasattr(logger, "log") or not callable(logger.log):
         raise TypeError("logger must provide log(record_dict)")
-    process = process_fn or (
-        lambda child, ev: process_proposal(
-            child, ev, cache_enabled=cfg["cache_enabled"]
+    counters = ProposalCounters()
+    if process_fn is None:
+        from src.baselines.moead_shared import shared_process_fn
+
+        process = shared_process_fn(
+            repair_enabled=cfg["repair_enabled"],
+            cache_enabled=cfg["cache_enabled"],
+            repair_rng=getattr(rngs, "repair", None),
+            counters=counters,
         )
-    )
+        counters_in_final = True
+    else:
+        process = process_fn
+        counters_in_final = getattr(process_fn, "counters", None)
 
     n = cfg["n_weights"]
     weights = weight_vectors(n)
@@ -306,6 +324,10 @@ def run_moead(
         "n_replacements": n_replacements,
         "generations_completed": generations_completed,
     }
+    if counters_in_final is True:
+        final.update(counters.as_dict())
+    elif counters_in_final is not False and counters_in_final is not None:
+        final.update(counters_in_final.as_dict())
     logger.log(dict(final))
     return {
         **final,

@@ -22,8 +22,8 @@ from src.search import run_nsga2
 CONFIG_KEYS = ("variant", "mu", "lam", "max_generations", "max_unique",
                "max_proposals", "pc", "pm", "mutation_enabled",
                "genotype_aware_selection", "repair_enabled", "cache_enabled")
-# Keys older configs do not have: repair stays off and the cache stays on for them.
-DEFAULTS_IF_MISSING = {"genotype_aware_selection": False, "repair_enabled": False,
+# Keys older configs do not have: the main protocol uses repair and caching.
+DEFAULTS_IF_MISSING = {"genotype_aware_selection": False, "repair_enabled": True,
                        "cache_enabled": True}
 DEFAULT_BENCHMARK = Path("data/NAS-Bench-201-v1_1-096897.pth")
 

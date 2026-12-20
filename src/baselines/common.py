@@ -10,7 +10,7 @@ from src.proposal import validate_cache_mode
 from src.runlog import revision
 
 BASELINE_DEFAULTS = {
-    "mu": 40,                  # size of the shared initial population (and REA's population)
+    "mu": 40,                  # shared initial population size for NSGA-II, REA, and MOEA/D
     "max_unique": 1000,        # budget: unique evaluations (calls when the cache is off)
     "max_proposals": 10000,    # safeguard shared by every method
     "pm": 1 / 6,

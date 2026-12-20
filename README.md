@@ -41,9 +41,9 @@ method follows are fixed in [docs/protocol.md](docs/protocol.md).
 | NSGA-II-NoRepair, -MutationOff, -CrossoverOff, -CacheOff | Ablations: one switch off, everything else identical |
 | NSGA-II-Diversity | Genotype-aware selection (Hamming-distance tie-breaking), CIFAR-10 only |
 | Random Search (RS) | Uniform random proposals |
-| Regularized Evolution (REA) | Population 40, tournament 10, mutation only, fixed weighted fitness |
+| Regularized Evolution (REA) | Population 40, tournament 10, mutation only, equal-weight fitness with online min–max scaling of error and FLOPs |
 | MOEA/D | 40 weight vectors, Tchebycheff, neighbourhood 5, same operators and repair |
-| ZC-Rank | Scores 5,000 architectures with the NASWOT zero-cost proxy and queries the best first |
+| ZC-Rank | Scores 5,000 architectures with NASWOT, falling back to SynFlow only if NASWOT coverage is incomplete, then queries the best first |
 
 That is 9 methods on 3 datasets plus NSGA-II-Diversity on CIFAR-10: 28
 configurations, 30 seeds each, 840 runs. Earlier CIFAR-10 runs labelled V0 and

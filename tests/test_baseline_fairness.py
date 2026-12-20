@@ -49,7 +49,7 @@ SPY_TARGET = {
     "zc_rank": "src.baselines.zc_rank.process_proposal",
     "moead": "src.baselines.moead_shared.process_proposal",
 }
-POPULATION_METHODS = ("nsga2", "random_search", "rea", "moead")   # ZC-Rank has no initial population
+POPULATION_METHODS = ("nsga2", "rea", "moead")   # RS and ZC-Rank have no initial population
 NON_RUN_KEYS = ("seeds", "output_dir", "dataset")
 COUNTER_NAMES = [f.name for f in fields(ProposalCounters)]
 SCORES = np.random.default_rng(123).normal(size=SPACE_SIZE)
@@ -250,12 +250,12 @@ def test_repair_counters_add_up(method):
 
 
 @pytest.mark.parametrize("method", ["nsga2", "random_search", "rea", "moead", "zc_rank"])
-def test_repair_off_counts_but_does_not_repair(method):
+def test_repair_off_counts_and_rejects_but_does_not_repair(method):
     r = run(method, repair_enabled=False)
     c = r.counters
     assert c["n_repaired"] == 0 and c["n_repair_failed"] == 0
     assert c["n_infeasible"] > 0
-    assert any(not is_connected(a) for a in r.ev.evaluated[r.n_initial:])
+    assert all(is_connected(a) for a in r.ev.evaluated[r.n_initial:])
 
 
 @pytest.mark.parametrize("method", ["random_search", "zc_rank"])

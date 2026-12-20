@@ -5,11 +5,12 @@ proposed architecture through `process_proposal`, so the budget rules cannot
 drift apart between methods. The order is fixed:
 
     1. check validity            six codes in 0..4, otherwise INVALID
-    2. repair if infeasible      only when repair is on
-    3. verify feasibility        a failed repair is REPAIR_FAILED: rejected,
-                                 counted, and never sent to the evaluator
-    4. check the cache           only when caching is on; a hit is DUPLICATE
-    5. evaluate and record       EVALUATED
+    2. check feasibility         count valid disconnected proposals
+    3. repair if infeasible      only when repair is on
+    4. verify feasibility        reject if still disconnected; unsuccessful
+                                 enabled repair is REPAIR_FAILED
+    5. check the cache           only when caching is on; a hit is DUPLICATE
+    6. evaluate and record       EVALUATED
 
 Valid  = six codes in 0..4 (all 15,625 are NAS-Bench-201 records).
 Feasible = valid AND a path of non-zero edges from node 0 to node 3. This is a
@@ -29,6 +30,7 @@ from src.representation import Arch, as_arch, is_connected, is_valid, repair_con
 class Status(str, Enum):
     EVALUATED = "evaluated"
     INVALID = "invalid"
+    INFEASIBLE = "infeasible"
     REPAIR_FAILED = "repair_failed"
     DUPLICATE = "duplicate"
 
@@ -38,9 +40,8 @@ class ProposalCounters:
     """Counts kept by every method. All start at 0.
 
     n_invalid        step 1 rejections.
-    n_infeasible     valid proposals found disconnected at step 2 (counted with
-                     repair on AND off, so the no-repair run reports how many
-                     disconnected cells it evaluated).
+    n_infeasible     valid proposals found disconnected before optional repair
+                     (counted with repair on and off).
     n_repaired       proposals that repair actually changed, counted even if the
                      repaired architecture later turns out to be a duplicate.
     n_repair_failed  repaired proposals that were still infeasible; rejected.
@@ -91,31 +92,36 @@ def process_proposal(
         return ProposalResult(Status.INVALID)
     arch = as_arch(x)
 
-    # 2. repair if infeasible (only when repair is on)
+    # 2. check feasibility before optional repair
     if not is_connected(arch):
         counters.n_infeasible += 1
         if repair_enabled:
+            # 3. repair if enabled
             repaired = repair_fn(arch, repair_rng)
             if repaired is not None and is_valid(repaired):
                 repaired = as_arch(repaired)
-                if repaired != arch:
-                    counters.n_repaired += 1
+                changed = repaired != arch
                 arch = repaired
             else:
                 counters.n_repair_failed += 1
                 return ProposalResult(Status.REPAIR_FAILED)
 
-    # 3. verify feasibility after repair
-    if repair_enabled and not is_connected(arch):
-        counters.n_repair_failed += 1
-        return ProposalResult(Status.REPAIR_FAILED)
+            # 4. verify repaired architecture
+            if not is_connected(arch):
+                counters.n_repair_failed += 1
+                return ProposalResult(Status.REPAIR_FAILED)
+            if changed:
+                counters.n_repaired += 1
+        else:
+            # Repair-off disables repair, not the feasibility constraint.
+            return ProposalResult(Status.INFEASIBLE)
 
-    # 4. cache check (only when caching is on)
+    # 5. cache check (only when caching is on)
     if cache_enabled and evaluator.is_cached(arch):
         counters.n_duplicates += 1
         return ProposalResult(Status.DUPLICATE, arch)
 
-    # 5. evaluate and record
+    # 6. evaluate and record
     value = evaluator.evaluate(arch)
     return ProposalResult(Status.EVALUATED, arch, (float(value[0]), float(value[1])))
 

@@ -32,6 +32,7 @@ W_FLOPS = 0.5
 
 
 def _scaled(value: float, lo: float, hi: float) -> float:
+    """Scale a minimized objective to [0, 1]; a constant range maps to 0."""
     return 0.0 if hi <= lo else (value - lo) / (hi - lo)
 
 

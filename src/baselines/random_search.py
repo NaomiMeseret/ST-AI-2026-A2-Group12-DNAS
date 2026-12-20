@@ -1,18 +1,14 @@
-"""Random Search baseline (owner: Rahel).
+"""Random Search baseline.
 
-The first `mu` evaluations are the shared initial population of the seed (the
-same 40 architectures NSGA-II starts from). After that each proposal is a
-uniformly random encoding drawn from the variation stream and sent through the
-shared processing function, exactly like an NSGA-II offspring: valid ->
-repair if infeasible (when on) -> feasible -> cache -> evaluate.
-Stops at the budget or at the 10,000-proposal safeguard.
+Random Search has no initial population. Each uniform sample from the
+variation stream goes through the shared proposal processor before evaluation.
 """
 from __future__ import annotations
 
 import numpy as np
 
 from src.proposal import ProposalCounters, Status, budget_used, n_calls, process_proposal
-from src.representation import SPACE_SIZE, from_index, initial_population
+from src.representation import SPACE_SIZE, from_index
 from src.runlog import EvaluationHistory
 
 from .common import check_interfaces, header_record, validated_baseline_config
@@ -24,13 +20,9 @@ def run_random_search(config, evaluator, rngs, logger) -> dict:
     cache_enabled = cfg["cache_enabled"]
     counters, history = ProposalCounters(), EvaluationHistory()
 
-    population = initial_population(rngs.init, cfg["mu"])
-    for row in population:
-        arch = tuple(int(v) for v in row)
-        history.add(arch, evaluator.evaluate(arch))
-    logger.log(header_record(cfg, population))
+    logger.log(header_record(cfg, np.empty((0, 6), dtype=np.int64)))
 
-    n_proposals = cfg["mu"]
+    n_proposals = 0
     stopped_by = None
     while stopped_by is None:
         if budget_used(evaluator, cache_enabled) >= cfg["max_unique"]:
