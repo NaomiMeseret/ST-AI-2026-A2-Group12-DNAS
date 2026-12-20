@@ -48,8 +48,7 @@ Counters in a final record (all methods):
 
 ## Evaluation sidecar
 
-`seed_<NN>.evals.jsonl` holds the evaluation history of the run in order, one
-evaluation per record. The 500-evaluation checkpoint is read from its first
+`seed_<NN>.evals.jsonl` holds one record per benchmark call, in call order. Each record has `index` (encoding index 0-15624), `encoding` (the six operation codes), `f1` (validation error as a fraction) and `f2` (FLOPs in millions). With the cache on, calls and unique architectures are the same. With the cache off, a repeated architecture appears once per call, so the file has as many lines as `n_calls` and at least `achieved_unique`. The 500-evaluation checkpoint is read from its first
 500 entries. First record keys: `encoding`, `f1`, `f2`, `index`.
 If the sidecar is missing but the run log exists, the runner regenerates it
 from the run's own history.
