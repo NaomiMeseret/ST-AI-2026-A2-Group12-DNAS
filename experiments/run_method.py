@@ -61,9 +61,13 @@ def run_one(cfg, seed, dataset, api, logger, scores):
         run_cfg["seed"] = seed
         if variant == "random_search":
             from src.baselines import run_random_search
+            from src.baselines.common import class_budget_adapter
+            evaluator = class_budget_adapter(evaluator, run_cfg)
             return run_random_search(run_cfg, evaluator, rngs, logger)
         if variant == "rea":
             from src.baselines import run_regularized_evolution
+            from src.baselines.common import class_budget_adapter
+            evaluator = class_budget_adapter(evaluator, run_cfg)
             return run_regularized_evolution(run_cfg, evaluator, rngs, logger)
         if variant == "zc_rank":
             from src.baselines import run_zc_rank
