@@ -1,0 +1,6 @@
+prop_id,property,evidence_summary,source,status
+P1,constraint repair,"src/representation/repair.py; Phase 2 logs (534/518/862 repairs, 0 failures)",evidence_sheet_aligned,pending_B3_and_test_links
+P2,diversity preservation,NSGA-II crowding distance in environmental selection (src/selection),evidence_sheet_aligned,pending_B3_and_test_links
+P3,predictor-free cost reduction,"NAS-Bench-201 lookup + canonical class archive (500/1,000 budget)",evidence_sheet_aligned,pending_B3_and_test_links
+P4,multi-run reporting,"30 paired seeds, exact-front HV/IGD, two-sided Wilcoxon + Holm",evidence_sheet_aligned,pending_B3_and_test_links
+P5,multi-objective search,"Constrained non-dominated sorting on (val_error, FLOPs)",evidence_sheet_aligned,pending_B3_and_test_links
