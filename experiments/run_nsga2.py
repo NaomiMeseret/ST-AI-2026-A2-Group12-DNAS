@@ -14,6 +14,7 @@ import numpy as np
 from nas_201_api import NASBench201API
 
 from src.benchmark import Evaluator
+from src.benchmark.architecture import arch_to_benchmark_string
 from src.representation import make_rngs
 from src.runlog import read_evaluation_history, write_evaluation_sidecar
 from src.search import run_nsga2
@@ -75,6 +76,47 @@ class JsonlLogger:
             self.tmp.replace(self.path)
 
 
+
+def benchmark_dataset(dataset):
+    """Map experiment config dataset names to NAS-Bench-201 API keys."""
+    mapping = {
+        "cifar10": "cifar10-valid",
+        "cifar10-valid": "cifar10-valid",
+        "cifar100": "cifar100",
+        "ImageNet16-120": "ImageNet16-120",
+    }
+    try:
+        return mapping[dataset]
+    except KeyError:
+        raise ValueError(f"Unsupported benchmark dataset: {dataset}") from None
+
+
+def make_latency_fn(api, dataset):
+    """Return a cached NAS-Bench-201 latency lookup, in seconds."""
+    latency_dataset = benchmark_dataset(dataset)
+    cache = {}
+
+    def latency_fn(arch):
+        key = tuple(int(x) for x in arch)
+        if key not in cache:
+            benchmark_arch = arch_to_benchmark_string(key)
+            index = api.query_index_by_arch(benchmark_arch)
+            if index == -1:
+                raise ValueError(
+                    f"Architecture not found in NAS-Bench-201: {benchmark_arch}"
+                )
+
+            latency = float(api.get_latency(index, latency_dataset, hp="12"))
+            if not np.isfinite(latency) or latency < 0:
+                raise ValueError(f"Invalid benchmark latency: {latency}")
+
+            cache[key] = latency
+
+        return cache[key]
+
+    return latency_fn
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", required=True)
@@ -128,7 +170,19 @@ def main():
         try:
             # cache_enabled=False needs the evaluator from docs/interfaces.md Section 4
             ev_kwargs = {} if run_cfg["cache_enabled"] else {"cache_enabled": False}
-            out = run_nsga2(run_cfg, Evaluator(api=api, **ev_kwargs), make_rngs(seed), logger)
+            if run_cfg.get("cdp_enabled", False):
+                dataset = benchmark_dataset(cfg.get("dataset", "cifar10-valid"))
+                evaluator = Evaluator(api=api, dataset=dataset, **ev_kwargs)
+                latency_fn = make_latency_fn(api, dataset)
+                out = run_nsga2(
+                    run_cfg, evaluator, make_rngs(seed), logger,
+                    latency_fn=latency_fn
+                )
+            else:
+                out = run_nsga2(
+                    run_cfg, Evaluator(api=api, **ev_kwargs),
+                    make_rngs(seed), logger
+                )
             write_evaluation_sidecar(
                 sidecar, out["history"]
             )
