@@ -65,6 +65,41 @@ def check_interfaces(cfg: dict, evaluator, rngs, logger) -> None:
         raise TypeError("logger must provide log(record_dict)")
 
 
+def class_budget_adapter(evaluator, config: Mapping):
+    """Put a Phase 3 baseline evaluator behind the shared class archive.
+
+    Baseline proposal and selection rules stay in their runners. This adapter
+    only enforces the common class-level lookup budget and raw-proposal cap.
+    """
+    from src.archive import ClassBudgetWrapper
+
+    cache_enabled = config.get("cache_enabled", BASELINE_DEFAULTS["cache_enabled"])
+    if not cache_enabled:
+        raise ValueError("class-budget baseline adapters require cache_enabled=True")
+    budget = config.get("max_unique", BASELINE_DEFAULTS["max_unique"])
+    max_raw = config.get("max_proposals", BASELINE_DEFAULTS["max_proposals"])
+
+    if isinstance(evaluator, ClassBudgetWrapper):
+        if (evaluator.mode != "class" or evaluator.budget != budget
+                or evaluator.max_raw != max_raw):
+            raise ValueError("supplied class wrapper mode/budget/raw cap does not match config")
+        return evaluator
+    return ClassBudgetWrapper(
+        evaluator, int(budget), mode="class", max_raw_proposals=int(max_raw)
+    )
+
+
+def archive_log_fields(evaluator) -> dict:
+    """Return and validate wrapper counters when a baseline uses the archive."""
+    counters = getattr(evaluator, "counters", None)
+    if not callable(counters):
+        return {}
+    check = getattr(evaluator, "check_identities", None)
+    if callable(check):
+        check()
+    return {"archive": counters()}
+
+
 def header_record(cfg: dict, population: np.ndarray) -> dict:
     rev = revision()
     return {

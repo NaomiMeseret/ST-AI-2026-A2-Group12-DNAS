@@ -7,7 +7,8 @@ from src.archive import (
     initial_population_classes, mutate_active_edge, mutate_child, unseen_class_fallback,
 )
 from src.archive.operators import active_edges
-from src.baselines import run_random_search
+from src.baselines import run_random_search, run_regularized_evolution
+from src.baselines.common import class_budget_adapter
 from src.hashing import canonical_hash, canonical_representative, class_count
 from src.operators import crossover, mutate
 from src.proposal import ProposalCounters, process_proposal
@@ -221,12 +222,12 @@ class _Log:
 
 
 def _cfg(max_unique):
-    return {"seed": 0, "max_unique": max_unique, "mu": 40, "repair_enabled": False,
+    return {"seed": 0, "max_unique": max_unique, "mu": 40, "repair_enabled": True,
             "cache_enabled": True, "max_proposals": 10_000, "dataset": "cifar10",
             "name": "random_search"}
 
 
-@pytest.mark.parametrize("seed", [0, 7, 29])
+@pytest.mark.parametrize("seed", SEEDS)
 def test_e_random_search_through_wrapper(seed):
     cfg = {**_cfg(300), "seed": seed}
     # encoding mode == bare evaluator
@@ -238,8 +239,63 @@ def test_e_random_search_through_wrapper(seed):
     assert r_w["total_proposals"] == r_bare["total_proposals"]
     w.check_identities()
     # class mode: one charge per class, budget respected
-    wc = ClassBudgetWrapper(CountingEvaluator(), 300, mode="class")
+    wc = class_budget_adapter(CountingEvaluator(), cfg)
     r_c = run_random_search(cfg, wc, make_rngs(seed), _Log())
     assert wc.n_unique() == r_c["achieved_unique"] <= 300
     assert len(wc.archived_classes()) == wc.n_unique()
+    assert r_c["archive"] == wc.counters()
     wc.check_identities()
+
+
+@pytest.mark.parametrize("seed", SEEDS)
+@pytest.mark.parametrize("runner", [run_random_search, run_regularized_evolution])
+def test_baseline_wrapper_adapter_logs_archive_counters_and_preserves_rules(seed, runner):
+    variant = "random_search" if runner is run_random_search else "rea"
+    cfg = {**_cfg(600), "variant": variant, "seed": seed, "max_proposals": 2_000}
+
+    # The encoding wrapper is the baseline's original per-encoding cache path.
+    plain_rngs, wrapped_rngs = make_rngs(seed), make_rngs(seed)
+    plain = run_random_search if variant == "random_search" else run_regularized_evolution
+    original = plain(cfg, CountingEvaluator(), plain_rngs, _Log())
+    encoding_wrapper = ClassBudgetWrapper(
+        CountingEvaluator(), cfg["max_unique"], mode="encoding",
+        max_raw_proposals=cfg["max_proposals"],
+    )
+    same_rules = plain(cfg, encoding_wrapper, wrapped_rngs, _Log())
+    assert same_rules["history"] == original["history"]
+    assert same_rules["total_proposals"] == original["total_proposals"]
+    assert wrapped_rngs.init.bit_generator.state == plain_rngs.init.bit_generator.state
+    assert wrapped_rngs.variation.bit_generator.state == plain_rngs.variation.bit_generator.state
+    assert wrapped_rngs.selection.bit_generator.state == plain_rngs.selection.bit_generator.state
+
+    # The Phase 3 adapter uses canonical classes, logs every wrapper counter,
+    # serves repeats from the archive and never exceeds the charged budget.
+    class_wrapper = class_budget_adapter(CountingEvaluator(), cfg)
+    logger = _Log()
+    result = plain(cfg, class_wrapper, make_rngs(seed), logger)
+    counts = result["archive"]
+    assert logger.records[-1]["archive"] == counts == class_wrapper.counters()
+    assert counts["mode"] == "class"
+    assert counts["unique_evaluations"] == counts["benchmark_calls"] <= cfg["max_unique"]
+    assert counts["raw_proposals"] == (
+        counts["unique_evaluations"] + counts["repeated_proposals"]
+    )
+    assert counts["cache_hits"] == counts["repeated_proposals"]
+    assert counts["raw_proposals"] <= cfg["max_proposals"]
+    assert counts["raw_proposals"] == result["total_proposals"]
+    assert counts["repeated_proposals"] > 0
+    assert result["n_calls"] == counts["benchmark_calls"]
+    class_wrapper.check_identities()
+
+
+@pytest.mark.parametrize("runner", [run_random_search, run_regularized_evolution])
+def test_baseline_wrapper_adapter_flags_proposal_cap(runner):
+    variant = "random_search" if runner is run_random_search else "rea"
+    cfg = {**_cfg(100), "variant": variant, "seed": 4, "repair_enabled": True,
+           "max_proposals": 40}
+    wrapped = class_budget_adapter(CountingEvaluator(), cfg)
+    result = runner(cfg, wrapped, make_rngs(4), _Log())
+    assert result["stopped_by"] == "safeguard"
+    assert result["safeguard_hit"] is True
+    assert result["total_proposals"] == result["archive"]["raw_proposals"] == 40
+    assert result["archive"]["raw_proposals"] <= cfg["max_proposals"]
