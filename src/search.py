@@ -37,6 +37,13 @@ from src.representation import (
     population_to_indices,
 )
 from src.operators import crossover, mutate
+from src.operators.moaco import (
+    ant_construction_probabilities,
+    construct_ant,
+    initialize_pheromones,
+    moaco_offspring_count,
+    update_pheromones,
+)
 from src.proposal import (
     ProposalCounters, Status, budget_used, n_calls, process_proposal, validate_cache_mode,
 )
@@ -195,7 +202,11 @@ def _generation_record(
 def run_nsga2(config: dict, evaluator, rngs, logger, *, latency_fn=None) -> dict:
     """Run NSGA-II and return the final population, objectives, and stop data."""
     if isinstance(config, Mapping) and any(
-        key in config for key in ("hash_dedup", "class_wrapper", "cdp_enabled")
+        key in config for key in (
+            "hash_dedup", "class_wrapper", "cdp_enabled", "moaco_enabled",
+            "moaco_alpha", "moaco_beta", "moaco_tau0", "moaco_rho",
+            "moaco_tau_min", "moaco_gamma",
+        )
     ):
         return _run_nsga2_phase3(
             config, evaluator, rngs, logger, latency_fn=latency_fn
@@ -437,6 +448,33 @@ def _run_nsga2_phase3(
     elif latency_fn is not None:
         raise ValueError("latency_fn is only used when cdp_enabled is true")
 
+    moaco_enabled = config.get("moaco_enabled", False)
+    if not isinstance(moaco_enabled, bool):
+        raise ValueError("moaco_enabled must be a boolean")
+    moaco_cfg = {
+        "alpha": config.get("moaco_alpha", 1.0),
+        "beta": config.get("moaco_beta", 0.0),
+        "tau0": config.get("moaco_tau0", 1.0),
+        "rho": config.get("moaco_rho", 0.1),
+        "tau_min": config.get("moaco_tau_min", 1e-6),
+        "gamma": config.get("moaco_gamma", 0.3),
+    }
+    if moaco_enabled:
+        if not config.get("hash_dedup", False) or not config.get("class_wrapper", False):
+            raise ValueError("moaco_enabled requires hash_dedup=True and class_wrapper=True")
+        if not cfg["cache_enabled"]:
+            raise ValueError("moaco_enabled requires cache_enabled=True")
+        pheromone_check = initialize_pheromones(moaco_cfg["tau0"])
+        if moaco_cfg["tau_min"] > moaco_cfg["tau0"]:
+            raise ValueError("moaco_tau_min cannot exceed moaco_tau0")
+        ant_construction_probabilities(
+            pheromone_check, alpha=moaco_cfg["alpha"], beta=moaco_cfg["beta"]
+        )
+        update_pheromones(
+            pheromone_check, (), rho=moaco_cfg["rho"], tau_min=moaco_cfg["tau_min"]
+        )
+        moaco_cfg["n_ant"] = moaco_offspring_count(cfg["lam"], moaco_cfg["gamma"])
+
     if flags.class_wrapper:
         if not cfg["cache_enabled"]:
             raise ValueError("ClassBudgetWrapper currently requires cache_enabled=True")
@@ -477,14 +515,20 @@ def _run_nsga2_phase3(
         history.add(as_arch(row), value)
 
     run_revision = revision()
-    logger.log({
+    pheromones = initialize_pheromones(moaco_cfg["tau0"]) if moaco_enabled else None
+    header = {
         "seed": int(cfg["seed"]), "variant": cfg["variant"],
         "config": dict(config), "commit": run_revision, "tested_commit": run_revision,
         "hash_dedup": flags.hash_dedup, "class_wrapper": flags.class_wrapper,
         "cdp_enabled": cdp_enabled, "latency_cap": cap,
         "initial_population": [int(i) for i in population_to_indices(population)],
         "initial_population_hash": population_hash(population),
-    })
+    }
+    if moaco_enabled:
+        header["moaco"] = {
+            **moaco_cfg, "pheromones": pheromones.tolist(),
+        }
+    logger.log(header)
 
     counters = ProposalCounters()
     n_proposals = cfg["mu"]
@@ -520,10 +564,23 @@ def _run_nsga2_phase3(
         _, rank, crowd = _select(
             objectives, violation_values, len(population), cdp_enabled, population
         )
-        if cdp_enabled:
+        if moaco_enabled and moaco_cfg["n_ant"] == cfg["lam"]:
+            parent_indices = np.empty(0, dtype=np.int64)
+        elif cdp_enabled:
             parent_indices = _parent_indices(rank, crowd, cfg["lam"], rngs.selection)
         else:
             parent_indices = tournament_select(rank, crowd, cfg["lam"], rngs.selection)
+
+        if moaco_enabled:
+            if cdp_enabled:
+                current_fronts, _ = constrained_non_dominated_sort(objectives, violation_values)
+            else:
+                current_fronts = fast_non_dominated_sort(objectives)
+            current_front = current_fronts[0] if current_fronts else np.empty(0, dtype=np.int64)
+            pheromones = update_pheromones(
+                pheromones, population[current_front],
+                rho=moaco_cfg["rho"], tau_min=moaco_cfg["tau_min"],
+            )
 
         accepted: list[Arch] = []
         accepted_objectives: list[tuple[float, float]] = []
@@ -531,7 +588,12 @@ def _run_nsga2_phase3(
         pending: list[Arch] = []
         pair_number = 0
         stop_generation = False
-        while len(accepted) < cfg["lam"]:
+        proposal_slots = 0
+        moaco_proposals = 0
+        other_proposals = 0
+        while len(accepted) < cfg["lam"] and (
+            not moaco_enabled or proposal_slots < cfg["lam"]
+        ):
             if budget_used(evaluator, cfg["cache_enabled"]) >= cfg["max_unique"]:
                 stopped_by = "max_unique"
                 break
@@ -539,18 +601,41 @@ def _run_nsga2_phase3(
                 stopped_by = "safeguard"
                 stop_generation = True
                 break
-            if not pending:
-                i = (pair_number * 2) % len(parent_indices)
-                j = (i + 1) % len(parent_indices)
-                pending.extend(crossover(
-                    as_arch(population[parent_indices[i]]),
-                    as_arch(population[parent_indices[j]]), rngs.variation, pc=cfg["pc"],
-                ))
-                pair_number += 1
-            child = pending.pop(0)
-            mutation_attempts = 1
+            ant_slot = moaco_enabled and proposal_slots < moaco_cfg["n_ant"]
+            if moaco_enabled:
+                proposal_slots += 1
+                if ant_slot:
+                    moaco_proposals += 1
+                    child = construct_ant(
+                        pheromones, rngs.variation,
+                        alpha=moaco_cfg["alpha"], beta=moaco_cfg["beta"],
+                    )
+                else:
+                    other_proposals += 1
+                    if not pending:
+                        i = (pair_number * 2) % len(parent_indices)
+                        j = (i + 1) % len(parent_indices)
+                        pending.extend(crossover(
+                            as_arch(population[parent_indices[i]]),
+                            as_arch(population[parent_indices[j]]), rngs.variation, pc=cfg["pc"],
+                        ))
+                        pair_number += 1
+                    child = pending.pop(0)
+            else:
+                if not pending:
+                    i = (pair_number * 2) % len(parent_indices)
+                    j = (i + 1) % len(parent_indices)
+                    pending.extend(crossover(
+                        as_arch(population[parent_indices[i]]),
+                        as_arch(population[parent_indices[j]]), rngs.variation, pc=cfg["pc"],
+                    ))
+                    pair_number += 1
+                child = pending.pop(0)
+            mutation_attempts = 0 if ant_slot else 1
             fallback_proposal = 0
-            if flags.hash_dedup and cfg["mutation_enabled"]:
+            if ant_slot:
+                pass
+            elif flags.hash_dedup and cfg["mutation_enabled"]:
                 attempt_limit = min(int(config.get("mutate_attempt_limit", 10)),
                                     cfg["max_proposals"] - n_proposals)
                 if attempt_limit < 1:
@@ -576,7 +661,7 @@ def _run_nsga2_phase3(
                 child = mutate(child, rngs.variation, pm=cfg["pm"],
                                enabled=bool(cfg["mutation_enabled"]))
 
-            n_proposals += mutation_attempts + fallback_proposal
+            n_proposals += (1 if ant_slot else mutation_attempts + fallback_proposal)
             try:
                 result = process_proposal(
                     child, evaluator, counters, repair_enabled=cfg["repair_enabled"],
@@ -640,6 +725,11 @@ def _run_nsga2_phase3(
         }
         if callable(archive_counts):
             record["archive"] = archive_counts()
+        if moaco_enabled:
+            record["moaco_proposals"] = moaco_proposals
+            record["other_proposals"] = other_proposals
+            record["moaco_offspring_target"] = moaco_cfg["n_ant"]
+            record["pheromones"] = pheromones.tolist()
         logger.log(record)
         if stop_generation:
             break
