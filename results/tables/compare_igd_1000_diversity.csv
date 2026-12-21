@@ -1,0 +1,2 @@
+metric,budget,dataset,reference,opponent,n_seeds,ref_mean,ref_std,opp_mean,opp_std,ref_mean_pm_std,opp_mean_pm_std,diff_mean,diff_ci_low,diff_ci_high,statistic,p_raw,note,p_holm,outcome
+igd,1000,cifar10-valid,NSGA-II-Repair,NSGA-II-Diversity,30,0.011872518489890864,0.01018827341688757,0.012032017125121886,0.010192381842659337,0.0119 ± 0.0102,0.0120 ± 0.0102,-0.00015949863523102351,-0.0011905703771386477,0.0006511353230925922,109.0,0.5699338801555559,,0.5699338801555559,=

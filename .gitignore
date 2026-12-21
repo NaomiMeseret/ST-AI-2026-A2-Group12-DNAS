@@ -4,3 +4,4 @@ __pycache__/
 .pytest_cache/
 *.pth
 .env
+data/zc_scores/*.json

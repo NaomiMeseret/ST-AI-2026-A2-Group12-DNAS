@@ -10,5 +10,7 @@
   "pm": 0.16666666666666666,
   "mutation_enabled": true,
   "genotype_aware_selection": false,
+  "repair_enabled": true,
+  "cache_enabled": true,
   "output_dir": "results/raw/main"
 }

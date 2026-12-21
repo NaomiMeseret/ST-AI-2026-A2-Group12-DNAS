@@ -1,0 +1,1012 @@
+{
+  "budgets": {
+    "ImageNet16-120/moead/1000": {
+      "expected_seed_runs": 30,
+      "incomplete_runs": [],
+      "missing_or_invalid_runs": [],
+      "valid_runs_reached_budget": 30
+    },
+    "ImageNet16-120/moead/500": {
+      "expected_seed_runs": 30,
+      "incomplete_runs": [],
+      "missing_or_invalid_runs": [],
+      "valid_runs_reached_budget": 30
+    },
+    "ImageNet16-120/nsga2_cache_off/1000": {
+      "expected_seed_runs": 30,
+      "incomplete_runs": [],
+      "missing_or_invalid_runs": [],
+      "valid_runs_reached_budget": 30
+    },
+    "ImageNet16-120/nsga2_cache_off/500": {
+      "expected_seed_runs": 30,
+      "incomplete_runs": [],
+      "missing_or_invalid_runs": [],
+      "valid_runs_reached_budget": 30
+    },
+    "ImageNet16-120/nsga2_crossover_off/1000": {
+      "expected_seed_runs": 30,
+      "incomplete_runs": [],
+      "missing_or_invalid_runs": [],
+      "valid_runs_reached_budget": 30
+    },
+    "ImageNet16-120/nsga2_crossover_off/500": {
+      "expected_seed_runs": 30,
+      "incomplete_runs": [],
+      "missing_or_invalid_runs": [],
+      "valid_runs_reached_budget": 30
+    },
+    "ImageNet16-120/nsga2_mutation_off/1000": {
+      "expected_seed_runs": 30,
+      "incomplete_runs": [
+        {
+          "n_calls": 635,
+          "n_unique": 635,
+          "seed": 0,
+          "stopped_by": "safeguard"
+        },
+        {
+          "n_calls": 530,
+          "n_unique": 530,
+          "seed": 1,
+          "stopped_by": "safeguard"
+        },
+        {
+          "n_calls": 631,
+          "n_unique": 631,
+          "seed": 2,
+          "stopped_by": "safeguard"
+        },
+        {
+          "n_calls": 395,
+          "n_unique": 395,
+          "seed": 3,
+          "stopped_by": "safeguard"
+        },
+        {
+          "n_calls": 661,
+          "n_unique": 661,
+          "seed": 4,
+          "stopped_by": "safeguard"
+        },
+        {
+          "n_calls": 757,
+          "n_unique": 757,
+          "seed": 6,
+          "stopped_by": "safeguard"
+        },
+        {
+          "n_calls": 752,
+          "n_unique": 752,
+          "seed": 7,
+          "stopped_by": "safeguard"
+        },
+        {
+          "n_calls": 678,
+          "n_unique": 678,
+          "seed": 8,
+          "stopped_by": "safeguard"
+        },
+        {
+          "n_calls": 822,
+          "n_unique": 822,
+          "seed": 9,
+          "stopped_by": "safeguard"
+        },
+        {
+          "n_calls": 877,
+          "n_unique": 877,
+          "seed": 10,
+          "stopped_by": "safeguard"
+        },
+        {
+          "n_calls": 915,
+          "n_unique": 915,
+          "seed": 11,
+          "stopped_by": "safeguard"
+        },
+        {
+          "n_calls": 833,
+          "n_unique": 833,
+          "seed": 12,
+          "stopped_by": "safeguard"
+        },
+        {
+          "n_calls": 470,
+          "n_unique": 470,
+          "seed": 13,
+          "stopped_by": "safeguard"
+        },
+        {
+          "n_calls": 796,
+          "n_unique": 796,
+          "seed": 14,
+          "stopped_by": "safeguard"
+        },
+        {
+          "n_calls": 872,
+          "n_unique": 872,
+          "seed": 15,
+          "stopped_by": "safeguard"
+        },
+        {
+          "n_calls": 598,
+          "n_unique": 598,
+          "seed": 16,
+          "stopped_by": "safeguard"
+        },
+        {
+          "n_calls": 656,
+          "n_unique": 656,
+          "seed": 19,
+          "stopped_by": "safeguard"
+        },
+        {
+          "n_calls": 759,
+          "n_unique": 759,
+          "seed": 20,
+          "stopped_by": "safeguard"
+        },
+        {
+          "n_calls": 718,
+          "n_unique": 718,
+          "seed": 21,
+          "stopped_by": "safeguard"
+        },
+        {
+          "n_calls": 548,
+          "n_unique": 548,
+          "seed": 22,
+          "stopped_by": "safeguard"
+        },
+        {
+          "n_calls": 989,
+          "n_unique": 989,
+          "seed": 25,
+          "stopped_by": "safeguard"
+        },
+        {
+          "n_calls": 582,
+          "n_unique": 582,
+          "seed": 26,
+          "stopped_by": "safeguard"
+        },
+        {
+          "n_calls": 996,
+          "n_unique": 996,
+          "seed": 27,
+          "stopped_by": "safeguard"
+        },
+        {
+          "n_calls": 775,
+          "n_unique": 775,
+          "seed": 29,
+          "stopped_by": "safeguard"
+        }
+      ],
+      "missing_or_invalid_runs": [],
+      "valid_runs_reached_budget": 6
+    },
+    "ImageNet16-120/nsga2_mutation_off/500": {
+      "expected_seed_runs": 30,
+      "incomplete_runs": [
+        {
+          "n_calls": 395,
+          "n_unique": 395,
+          "seed": 3,
+          "stopped_by": "safeguard"
+        },
+        {
+          "n_calls": 470,
+          "n_unique": 470,
+          "seed": 13,
+          "stopped_by": "safeguard"
+        }
+      ],
+      "missing_or_invalid_runs": [],
+      "valid_runs_reached_budget": 28
+    },
+    "ImageNet16-120/nsga2_no_repair/1000": {
+      "expected_seed_runs": 30,
+      "incomplete_runs": [],
+      "missing_or_invalid_runs": [],
+      "valid_runs_reached_budget": 30
+    },
+    "ImageNet16-120/nsga2_no_repair/500": {
+      "expected_seed_runs": 30,
+      "incomplete_runs": [],
+      "missing_or_invalid_runs": [],
+      "valid_runs_reached_budget": 30
+    },
+    "ImageNet16-120/nsga2_repair/1000": {
+      "expected_seed_runs": 30,
+      "incomplete_runs": [],
+      "missing_or_invalid_runs": [],
+      "valid_runs_reached_budget": 30
+    },
+    "ImageNet16-120/nsga2_repair/500": {
+      "expected_seed_runs": 30,
+      "incomplete_runs": [],
+      "missing_or_invalid_runs": [],
+      "valid_runs_reached_budget": 30
+    },
+    "ImageNet16-120/random_search/1000": {
+      "expected_seed_runs": 30,
+      "incomplete_runs": [],
+      "missing_or_invalid_runs": [],
+      "valid_runs_reached_budget": 30
+    },
+    "ImageNet16-120/random_search/500": {
+      "expected_seed_runs": 30,
+      "incomplete_runs": [],
+      "missing_or_invalid_runs": [],
+      "valid_runs_reached_budget": 30
+    },
+    "ImageNet16-120/rea/1000": {
+      "expected_seed_runs": 30,
+      "incomplete_runs": [],
+      "missing_or_invalid_runs": [],
+      "valid_runs_reached_budget": 30
+    },
+    "ImageNet16-120/rea/500": {
+      "expected_seed_runs": 30,
+      "incomplete_runs": [],
+      "missing_or_invalid_runs": [],
+      "valid_runs_reached_budget": 30
+    },
+    "ImageNet16-120/zc_rank/1000": {
+      "expected_seed_runs": 30,
+      "incomplete_runs": [],
+      "missing_or_invalid_runs": [],
+      "valid_runs_reached_budget": 30
+    },
+    "ImageNet16-120/zc_rank/500": {
+      "expected_seed_runs": 30,
+      "incomplete_runs": [],
+      "missing_or_invalid_runs": [],
+      "valid_runs_reached_budget": 30
+    },
+    "cifar10/moead/1000": {
+      "expected_seed_runs": 30,
+      "incomplete_runs": [],
+      "missing_or_invalid_runs": [],
+      "valid_runs_reached_budget": 30
+    },
+    "cifar10/moead/500": {
+      "expected_seed_runs": 30,
+      "incomplete_runs": [],
+      "missing_or_invalid_runs": [],
+      "valid_runs_reached_budget": 30
+    },
+    "cifar10/nsga2_cache_off/1000": {
+      "expected_seed_runs": 30,
+      "incomplete_runs": [],
+      "missing_or_invalid_runs": [],
+      "valid_runs_reached_budget": 30
+    },
+    "cifar10/nsga2_cache_off/500": {
+      "expected_seed_runs": 30,
+      "incomplete_runs": [],
+      "missing_or_invalid_runs": [],
+      "valid_runs_reached_budget": 30
+    },
+    "cifar10/nsga2_crossover_off/1000": {
+      "expected_seed_runs": 30,
+      "incomplete_runs": [],
+      "missing_or_invalid_runs": [],
+      "valid_runs_reached_budget": 30
+    },
+    "cifar10/nsga2_crossover_off/500": {
+      "expected_seed_runs": 30,
+      "incomplete_runs": [],
+      "missing_or_invalid_runs": [],
+      "valid_runs_reached_budget": 30
+    },
+    "cifar10/nsga2_diversity/1000": {
+      "expected_seed_runs": 30,
+      "incomplete_runs": [],
+      "missing_or_invalid_runs": [],
+      "valid_runs_reached_budget": 30
+    },
+    "cifar10/nsga2_diversity/500": {
+      "expected_seed_runs": 30,
+      "incomplete_runs": [],
+      "missing_or_invalid_runs": [],
+      "valid_runs_reached_budget": 30
+    },
+    "cifar10/nsga2_mutation_off/1000": {
+      "expected_seed_runs": 30,
+      "incomplete_runs": [
+        {
+          "n_calls": 859,
+          "n_unique": 859,
+          "seed": 0,
+          "stopped_by": "safeguard"
+        },
+        {
+          "n_calls": 354,
+          "n_unique": 354,
+          "seed": 1,
+          "stopped_by": "safeguard"
+        },
+        {
+          "n_calls": 667,
+          "n_unique": 667,
+          "seed": 2,
+          "stopped_by": "safeguard"
+        },
+        {
+          "n_calls": 830,
+          "n_unique": 830,
+          "seed": 3,
+          "stopped_by": "safeguard"
+        },
+        {
+          "n_calls": 558,
+          "n_unique": 558,
+          "seed": 4,
+          "stopped_by": "safeguard"
+        },
+        {
+          "n_calls": 516,
+          "n_unique": 516,
+          "seed": 5,
+          "stopped_by": "safeguard"
+        },
+        {
+          "n_calls": 317,
+          "n_unique": 317,
+          "seed": 6,
+          "stopped_by": "safeguard"
+        },
+        {
+          "n_calls": 746,
+          "n_unique": 746,
+          "seed": 7,
+          "stopped_by": "safeguard"
+        },
+        {
+          "n_calls": 671,
+          "n_unique": 671,
+          "seed": 8,
+          "stopped_by": "safeguard"
+        },
+        {
+          "n_calls": 903,
+          "n_unique": 903,
+          "seed": 9,
+          "stopped_by": "safeguard"
+        },
+        {
+          "n_calls": 755,
+          "n_unique": 755,
+          "seed": 10,
+          "stopped_by": "safeguard"
+        },
+        {
+          "n_calls": 752,
+          "n_unique": 752,
+          "seed": 12,
+          "stopped_by": "safeguard"
+        },
+        {
+          "n_calls": 863,
+          "n_unique": 863,
+          "seed": 13,
+          "stopped_by": "safeguard"
+        },
+        {
+          "n_calls": 902,
+          "n_unique": 902,
+          "seed": 14,
+          "stopped_by": "safeguard"
+        },
+        {
+          "n_calls": 511,
+          "n_unique": 511,
+          "seed": 15,
+          "stopped_by": "safeguard"
+        },
+        {
+          "n_calls": 639,
+          "n_unique": 639,
+          "seed": 16,
+          "stopped_by": "safeguard"
+        },
+        {
+          "n_calls": 887,
+          "n_unique": 887,
+          "seed": 17,
+          "stopped_by": "safeguard"
+        },
+        {
+          "n_calls": 655,
+          "n_unique": 655,
+          "seed": 18,
+          "stopped_by": "safeguard"
+        },
+        {
+          "n_calls": 433,
+          "n_unique": 433,
+          "seed": 19,
+          "stopped_by": "safeguard"
+        },
+        {
+          "n_calls": 504,
+          "n_unique": 504,
+          "seed": 21,
+          "stopped_by": "safeguard"
+        },
+        {
+          "n_calls": 470,
+          "n_unique": 470,
+          "seed": 23,
+          "stopped_by": "safeguard"
+        },
+        {
+          "n_calls": 868,
+          "n_unique": 868,
+          "seed": 24,
+          "stopped_by": "safeguard"
+        },
+        {
+          "n_calls": 599,
+          "n_unique": 599,
+          "seed": 25,
+          "stopped_by": "safeguard"
+        },
+        {
+          "n_calls": 505,
+          "n_unique": 505,
+          "seed": 26,
+          "stopped_by": "safeguard"
+        },
+        {
+          "n_calls": 670,
+          "n_unique": 670,
+          "seed": 28,
+          "stopped_by": "safeguard"
+        },
+        {
+          "n_calls": 672,
+          "n_unique": 672,
+          "seed": 29,
+          "stopped_by": "safeguard"
+        }
+      ],
+      "missing_or_invalid_runs": [],
+      "valid_runs_reached_budget": 4
+    },
+    "cifar10/nsga2_mutation_off/500": {
+      "expected_seed_runs": 30,
+      "incomplete_runs": [
+        {
+          "n_calls": 354,
+          "n_unique": 354,
+          "seed": 1,
+          "stopped_by": "safeguard"
+        },
+        {
+          "n_calls": 317,
+          "n_unique": 317,
+          "seed": 6,
+          "stopped_by": "safeguard"
+        },
+        {
+          "n_calls": 433,
+          "n_unique": 433,
+          "seed": 19,
+          "stopped_by": "safeguard"
+        },
+        {
+          "n_calls": 470,
+          "n_unique": 470,
+          "seed": 23,
+          "stopped_by": "safeguard"
+        }
+      ],
+      "missing_or_invalid_runs": [],
+      "valid_runs_reached_budget": 26
+    },
+    "cifar10/nsga2_no_repair/1000": {
+      "expected_seed_runs": 30,
+      "incomplete_runs": [],
+      "missing_or_invalid_runs": [],
+      "valid_runs_reached_budget": 30
+    },
+    "cifar10/nsga2_no_repair/500": {
+      "expected_seed_runs": 30,
+      "incomplete_runs": [],
+      "missing_or_invalid_runs": [],
+      "valid_runs_reached_budget": 30
+    },
+    "cifar10/nsga2_repair/1000": {
+      "expected_seed_runs": 30,
+      "incomplete_runs": [],
+      "missing_or_invalid_runs": [],
+      "valid_runs_reached_budget": 30
+    },
+    "cifar10/nsga2_repair/500": {
+      "expected_seed_runs": 30,
+      "incomplete_runs": [],
+      "missing_or_invalid_runs": [],
+      "valid_runs_reached_budget": 30
+    },
+    "cifar10/random_search/1000": {
+      "expected_seed_runs": 30,
+      "incomplete_runs": [],
+      "missing_or_invalid_runs": [],
+      "valid_runs_reached_budget": 30
+    },
+    "cifar10/random_search/500": {
+      "expected_seed_runs": 30,
+      "incomplete_runs": [],
+      "missing_or_invalid_runs": [],
+      "valid_runs_reached_budget": 30
+    },
+    "cifar10/rea/1000": {
+      "expected_seed_runs": 30,
+      "incomplete_runs": [],
+      "missing_or_invalid_runs": [],
+      "valid_runs_reached_budget": 30
+    },
+    "cifar10/rea/500": {
+      "expected_seed_runs": 30,
+      "incomplete_runs": [],
+      "missing_or_invalid_runs": [],
+      "valid_runs_reached_budget": 30
+    },
+    "cifar10/zc_rank/1000": {
+      "expected_seed_runs": 30,
+      "incomplete_runs": [],
+      "missing_or_invalid_runs": [],
+      "valid_runs_reached_budget": 30
+    },
+    "cifar10/zc_rank/500": {
+      "expected_seed_runs": 30,
+      "incomplete_runs": [],
+      "missing_or_invalid_runs": [],
+      "valid_runs_reached_budget": 30
+    },
+    "cifar100/moead/1000": {
+      "expected_seed_runs": 30,
+      "incomplete_runs": [],
+      "missing_or_invalid_runs": [],
+      "valid_runs_reached_budget": 30
+    },
+    "cifar100/moead/500": {
+      "expected_seed_runs": 30,
+      "incomplete_runs": [],
+      "missing_or_invalid_runs": [],
+      "valid_runs_reached_budget": 30
+    },
+    "cifar100/nsga2_cache_off/1000": {
+      "expected_seed_runs": 30,
+      "incomplete_runs": [],
+      "missing_or_invalid_runs": [],
+      "valid_runs_reached_budget": 30
+    },
+    "cifar100/nsga2_cache_off/500": {
+      "expected_seed_runs": 30,
+      "incomplete_runs": [],
+      "missing_or_invalid_runs": [],
+      "valid_runs_reached_budget": 30
+    },
+    "cifar100/nsga2_crossover_off/1000": {
+      "expected_seed_runs": 30,
+      "incomplete_runs": [],
+      "missing_or_invalid_runs": [],
+      "valid_runs_reached_budget": 30
+    },
+    "cifar100/nsga2_crossover_off/500": {
+      "expected_seed_runs": 30,
+      "incomplete_runs": [],
+      "missing_or_invalid_runs": [],
+      "valid_runs_reached_budget": 30
+    },
+    "cifar100/nsga2_mutation_off/1000": {
+      "expected_seed_runs": 30,
+      "incomplete_runs": [
+        {
+          "n_calls": 713,
+          "n_unique": 713,
+          "seed": 0,
+          "stopped_by": "safeguard"
+        },
+        {
+          "n_calls": 896,
+          "n_unique": 896,
+          "seed": 1,
+          "stopped_by": "safeguard"
+        },
+        {
+          "n_calls": 998,
+          "n_unique": 998,
+          "seed": 2,
+          "stopped_by": "safeguard"
+        },
+        {
+          "n_calls": 546,
+          "n_unique": 546,
+          "seed": 3,
+          "stopped_by": "safeguard"
+        },
+        {
+          "n_calls": 358,
+          "n_unique": 358,
+          "seed": 4,
+          "stopped_by": "safeguard"
+        },
+        {
+          "n_calls": 757,
+          "n_unique": 757,
+          "seed": 5,
+          "stopped_by": "safeguard"
+        },
+        {
+          "n_calls": 677,
+          "n_unique": 677,
+          "seed": 6,
+          "stopped_by": "safeguard"
+        },
+        {
+          "n_calls": 993,
+          "n_unique": 993,
+          "seed": 7,
+          "stopped_by": "safeguard"
+        },
+        {
+          "n_calls": 662,
+          "n_unique": 662,
+          "seed": 8,
+          "stopped_by": "safeguard"
+        },
+        {
+          "n_calls": 964,
+          "n_unique": 964,
+          "seed": 9,
+          "stopped_by": "safeguard"
+        },
+        {
+          "n_calls": 550,
+          "n_unique": 550,
+          "seed": 10,
+          "stopped_by": "safeguard"
+        },
+        {
+          "n_calls": 919,
+          "n_unique": 919,
+          "seed": 11,
+          "stopped_by": "safeguard"
+        },
+        {
+          "n_calls": 476,
+          "n_unique": 476,
+          "seed": 12,
+          "stopped_by": "safeguard"
+        },
+        {
+          "n_calls": 742,
+          "n_unique": 742,
+          "seed": 13,
+          "stopped_by": "safeguard"
+        },
+        {
+          "n_calls": 592,
+          "n_unique": 592,
+          "seed": 14,
+          "stopped_by": "safeguard"
+        },
+        {
+          "n_calls": 941,
+          "n_unique": 941,
+          "seed": 15,
+          "stopped_by": "safeguard"
+        },
+        {
+          "n_calls": 989,
+          "n_unique": 989,
+          "seed": 16,
+          "stopped_by": "safeguard"
+        },
+        {
+          "n_calls": 399,
+          "n_unique": 399,
+          "seed": 19,
+          "stopped_by": "safeguard"
+        },
+        {
+          "n_calls": 596,
+          "n_unique": 596,
+          "seed": 20,
+          "stopped_by": "safeguard"
+        },
+        {
+          "n_calls": 791,
+          "n_unique": 791,
+          "seed": 21,
+          "stopped_by": "safeguard"
+        },
+        {
+          "n_calls": 596,
+          "n_unique": 596,
+          "seed": 22,
+          "stopped_by": "safeguard"
+        },
+        {
+          "n_calls": 799,
+          "n_unique": 799,
+          "seed": 23,
+          "stopped_by": "safeguard"
+        },
+        {
+          "n_calls": 630,
+          "n_unique": 630,
+          "seed": 25,
+          "stopped_by": "safeguard"
+        },
+        {
+          "n_calls": 543,
+          "n_unique": 543,
+          "seed": 26,
+          "stopped_by": "safeguard"
+        },
+        {
+          "n_calls": 784,
+          "n_unique": 784,
+          "seed": 27,
+          "stopped_by": "safeguard"
+        },
+        {
+          "n_calls": 665,
+          "n_unique": 665,
+          "seed": 28,
+          "stopped_by": "safeguard"
+        },
+        {
+          "n_calls": 439,
+          "n_unique": 439,
+          "seed": 29,
+          "stopped_by": "safeguard"
+        }
+      ],
+      "missing_or_invalid_runs": [],
+      "valid_runs_reached_budget": 3
+    },
+    "cifar100/nsga2_mutation_off/500": {
+      "expected_seed_runs": 30,
+      "incomplete_runs": [
+        {
+          "n_calls": 358,
+          "n_unique": 358,
+          "seed": 4,
+          "stopped_by": "safeguard"
+        },
+        {
+          "n_calls": 476,
+          "n_unique": 476,
+          "seed": 12,
+          "stopped_by": "safeguard"
+        },
+        {
+          "n_calls": 399,
+          "n_unique": 399,
+          "seed": 19,
+          "stopped_by": "safeguard"
+        },
+        {
+          "n_calls": 439,
+          "n_unique": 439,
+          "seed": 29,
+          "stopped_by": "safeguard"
+        }
+      ],
+      "missing_or_invalid_runs": [],
+      "valid_runs_reached_budget": 26
+    },
+    "cifar100/nsga2_no_repair/1000": {
+      "expected_seed_runs": 30,
+      "incomplete_runs": [],
+      "missing_or_invalid_runs": [],
+      "valid_runs_reached_budget": 30
+    },
+    "cifar100/nsga2_no_repair/500": {
+      "expected_seed_runs": 30,
+      "incomplete_runs": [],
+      "missing_or_invalid_runs": [],
+      "valid_runs_reached_budget": 30
+    },
+    "cifar100/nsga2_repair/1000": {
+      "expected_seed_runs": 30,
+      "incomplete_runs": [],
+      "missing_or_invalid_runs": [],
+      "valid_runs_reached_budget": 30
+    },
+    "cifar100/nsga2_repair/500": {
+      "expected_seed_runs": 30,
+      "incomplete_runs": [],
+      "missing_or_invalid_runs": [],
+      "valid_runs_reached_budget": 30
+    },
+    "cifar100/random_search/1000": {
+      "expected_seed_runs": 30,
+      "incomplete_runs": [],
+      "missing_or_invalid_runs": [],
+      "valid_runs_reached_budget": 30
+    },
+    "cifar100/random_search/500": {
+      "expected_seed_runs": 30,
+      "incomplete_runs": [],
+      "missing_or_invalid_runs": [],
+      "valid_runs_reached_budget": 30
+    },
+    "cifar100/rea/1000": {
+      "expected_seed_runs": 30,
+      "incomplete_runs": [],
+      "missing_or_invalid_runs": [],
+      "valid_runs_reached_budget": 30
+    },
+    "cifar100/rea/500": {
+      "expected_seed_runs": 30,
+      "incomplete_runs": [],
+      "missing_or_invalid_runs": [],
+      "valid_runs_reached_budget": 30
+    },
+    "cifar100/zc_rank/1000": {
+      "expected_seed_runs": 30,
+      "incomplete_runs": [],
+      "missing_or_invalid_runs": [],
+      "valid_runs_reached_budget": 30
+    },
+    "cifar100/zc_rank/500": {
+      "expected_seed_runs": 30,
+      "incomplete_runs": [],
+      "missing_or_invalid_runs": [],
+      "valid_runs_reached_budget": 30
+    }
+  },
+  "caps_by_dataset": {
+    "ImageNet16-120": [
+      4.90252,
+      12.76684,
+      21.6142,
+      38.32588
+    ],
+    "cifar10": [
+      23.51169,
+      54.96897,
+      86.42625,
+      153.27297
+    ],
+    "cifar100": [
+      19.58538,
+      51.04266,
+      86.4321,
+      121.82154
+    ]
+  },
+  "datasets": [
+    "cifar10",
+    "cifar100",
+    "ImageNet16-120"
+  ],
+  "expected_runs": 840,
+  "inputs": {
+    "exact_dir": "results/processed/exact",
+    "metric_definition": "global per-dataset min-max scale; HV fraction at (1.1,1.1); IGD mean nearest exact-front distance",
+    "raw_dir": "results/raw"
+  },
+  "invalid_run_pairs": 0,
+  "issues": [],
+  "loaded_run_pairs": 840,
+  "methods_by_dataset": {
+    "ImageNet16-120": [
+      "nsga2_repair",
+      "nsga2_no_repair",
+      "nsga2_mutation_off",
+      "nsga2_crossover_off",
+      "nsga2_cache_off",
+      "random_search",
+      "rea",
+      "moead",
+      "zc_rank"
+    ],
+    "cifar10": [
+      "nsga2_repair",
+      "nsga2_no_repair",
+      "nsga2_mutation_off",
+      "nsga2_crossover_off",
+      "nsga2_cache_off",
+      "nsga2_diversity",
+      "random_search",
+      "rea",
+      "moead",
+      "zc_rank"
+    ],
+    "cifar100": [
+      "nsga2_repair",
+      "nsga2_no_repair",
+      "nsga2_mutation_off",
+      "nsga2_crossover_off",
+      "nsga2_cache_off",
+      "random_search",
+      "rea",
+      "moead",
+      "zc_rank"
+    ]
+  },
+  "missing_run_pairs": 0,
+  "outputs": {
+    "candidate_inputs": [
+      "results/processed/tiers/selected_candidates_budget_500.json",
+      "results/processed/tiers/selected_candidates_budget_1000.json"
+    ],
+    "figures": [
+      "results/figures/cifar10_hv_fraction_curve.svg",
+      "results/figures/cifar10_hv_fraction_boxplots.svg",
+      "results/figures/cifar10_igd_curve.svg",
+      "results/figures/cifar10_igd_boxplots.svg",
+      "results/figures/cifar100_hv_fraction_curve.svg",
+      "results/figures/cifar100_hv_fraction_boxplots.svg",
+      "results/figures/cifar100_igd_curve.svg",
+      "results/figures/cifar100_igd_boxplots.svg",
+      "results/figures/imagenet16_120_hv_fraction_curve.svg",
+      "results/figures/imagenet16_120_hv_fraction_boxplots.svg",
+      "results/figures/imagenet16_120_igd_curve.svg",
+      "results/figures/imagenet16_120_igd_boxplots.svg"
+    ],
+    "metrics": "results/processed/tiers/metric_trajectories.csv",
+    "tables": [
+      "results/tables/cifar10_flops_tiers.csv",
+      "results/tables/cifar100_flops_tiers.csv",
+      "results/tables/imagenet16_120_flops_tiers.csv"
+    ],
+    "tier_details": "results/processed/tiers/selected_candidates.csv",
+    "tier_summary": "results/processed/tiers/tier_summary.csv"
+  },
+  "schema_version": 1,
+  "test_accuracy": "NR; no post-search test-accuracy output was present. Selection did not access test accuracy.",
+  "validation_checks": [
+    {
+      "check": "all exact-front artifacts, datasets, bounds and saved nearest-rank caps validated",
+      "count": 3,
+      "status": "passed"
+    },
+    {
+      "check": "expected run log and evaluation-sidecar pairs loaded and counters matched",
+      "count": 840,
+      "status": "passed"
+    },
+    {
+      "check": "selected architectures are from the run's budget-limited nondominated set and satisfy their cap and tie-break rule",
+      "count": 6312,
+      "status": "passed"
+    },
+    {
+      "check": "metric trajectories have one row per expected method, seed and checkpoint",
+      "count": 21840,
+      "status": "passed"
+    },
+    {
+      "check": "plots are generated from the same metric trajectory rows as the saved CSV",
+      "count": 12,
+      "status": "passed"
+    },
+    {
+      "check": "test accuracy excluded from all tier-selection inputs",
+      "status": "passed"
+    },
+    {
+      "check": "post-search test-accuracy results available",
+      "reason": "No results/processed/test_accuracy report exists; selected candidate JSONs are provided for T6.",
+      "status": "pending"
+    }
+  ],
+  "validation_summary": {
+    "empty_tier_rows": 60,
+    "metric_rows": 21840,
+    "selected_candidates_verified": 6312,
+    "tier_detail_rows": 6720,
+    "tier_summary_rows": 224
+  }
+}

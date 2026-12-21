@@ -1,0 +1,158 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="580" viewBox="0 0 1500 580">
+<rect width="100%" height="100%" fill="#F5F8FB"/>
+<text x="48" y="42" fill="#182433" font-size="24" font-weight="700" font-family="Arial, sans-serif">cifar100: HV fraction at 500 and 1,000 budget units</text>
+<text x="48" y="68" fill="#637386" font-size="13" font-family="Arial, sans-serif">HV fraction · higher is better  |  box: IQR  |  centre line: median  |  whiskers: min–max</text>
+<rect x="42" y="96" width="690" height="428" rx="10" fill="#FFFFFF" stroke="#E4EAF0"/>
+<text x="60" y="121" fill="#182433" font-size="15" font-weight="700" font-family="Arial, sans-serif">Budget 500</text>
+<text x="714" y="120" text-anchor="end" fill="#637386" font-size="10" font-family="Arial, sans-serif">cache-off counted in calls</text>
+<line x1="220.00" y1="128" x2="220.00" y2="510" stroke="#E4EAF0"/>
+<text x="220.00" y="529" text-anchor="middle" fill="#637386" font-size="9" font-family="Arial, sans-serif">0.903</text>
+<line x1="334.00" y1="128" x2="334.00" y2="510" stroke="#E4EAF0"/>
+<text x="334.00" y="529" text-anchor="middle" fill="#637386" font-size="9" font-family="Arial, sans-serif">0.929</text>
+<line x1="448.00" y1="128" x2="448.00" y2="510" stroke="#E4EAF0"/>
+<text x="448.00" y="529" text-anchor="middle" fill="#637386" font-size="9" font-family="Arial, sans-serif">0.955</text>
+<line x1="562.00" y1="128" x2="562.00" y2="510" stroke="#E4EAF0"/>
+<text x="562.00" y="529" text-anchor="middle" fill="#637386" font-size="9" font-family="Arial, sans-serif">0.981</text>
+<line x1="676.00" y1="128" x2="676.00" y2="510" stroke="#E4EAF0"/>
+<text x="676.00" y="529" text-anchor="middle" fill="#637386" font-size="9" font-family="Arial, sans-serif">1.01</text>
+<text x="56" y="157.00" fill="#182433" font-size="11" font-family="Arial, sans-serif" data-method="nsga2_repair">NSGA-II · Repair</text>
+<line x1="573.63" y1="153.00" x2="642.20" y2="153.00" stroke="#1769AA" stroke-width="1.5"/>
+<line x1="573.63" y1="148.00" x2="573.63" y2="158.00" stroke="#1769AA" stroke-width="1.5"/>
+<line x1="642.20" y1="148.00" x2="642.20" y2="158.00" stroke="#1769AA" stroke-width="1.5"/>
+<rect x="603.89" y="144.00" width="23.66" height="18" rx="3" fill="#1769AA" fill-opacity="0.28" stroke="#1769AA" stroke-width="1.5"/>
+<line x1="615.79" y1="144.00" x2="615.79" y2="162.00" stroke="#182433" stroke-width="2.2"/>
+<text x="718" y="157.00" text-anchor="end" fill="#637386" font-size="9" font-family="Arial, sans-serif">n=30</text>
+<text x="56" y="199.00" fill="#182433" font-size="11" font-family="Arial, sans-serif" data-method="nsga2_no_repair">NSGA-II · No repair</text>
+<line x1="576.92" y1="195.00" x2="637.71" y2="195.00" stroke="#4587B8" stroke-width="1.5"/>
+<line x1="576.92" y1="190.00" x2="576.92" y2="200.00" stroke="#4587B8" stroke-width="1.5"/>
+<line x1="637.71" y1="190.00" x2="637.71" y2="200.00" stroke="#4587B8" stroke-width="1.5"/>
+<rect x="607.69" y="186.00" width="18.28" height="18" rx="3" fill="#4587B8" fill-opacity="0.28" stroke="#4587B8" stroke-width="1.5"/>
+<line x1="620.51" y1="186.00" x2="620.51" y2="204.00" stroke="#182433" stroke-width="2.2"/>
+<text x="718" y="199.00" text-anchor="end" fill="#637386" font-size="9" font-family="Arial, sans-serif">n=30</text>
+<text x="56" y="241.00" fill="#182433" font-size="11" font-family="Arial, sans-serif" data-method="nsga2_mutation_off">NSGA-II · Mutation off</text>
+<line x1="568.77" y1="237.00" x2="642.48" y2="237.00" stroke="#65A4C8" stroke-width="1.5"/>
+<line x1="568.77" y1="232.00" x2="568.77" y2="242.00" stroke="#65A4C8" stroke-width="1.5"/>
+<line x1="642.48" y1="232.00" x2="642.48" y2="242.00" stroke="#65A4C8" stroke-width="1.5"/>
+<rect x="602.71" y="228.00" width="22.21" height="18" rx="3" fill="#65A4C8" fill-opacity="0.28" stroke="#65A4C8" stroke-width="1.5"/>
+<line x1="609.48" y1="228.00" x2="609.48" y2="246.00" stroke="#182433" stroke-width="2.2"/>
+<text x="718" y="241.00" text-anchor="end" fill="#637386" font-size="9" font-family="Arial, sans-serif">n=26</text>
+<text x="56" y="283.00" fill="#182433" font-size="11" font-family="Arial, sans-serif" data-method="nsga2_crossover_off">NSGA-II · Crossover off</text>
+<line x1="563.05" y1="279.00" x2="634.23" y2="279.00" stroke="#3976A8" stroke-width="1.5"/>
+<line x1="563.05" y1="274.00" x2="563.05" y2="284.00" stroke="#3976A8" stroke-width="1.5"/>
+<line x1="634.23" y1="274.00" x2="634.23" y2="284.00" stroke="#3976A8" stroke-width="1.5"/>
+<rect x="607.23" y="270.00" width="19.76" height="18" rx="3" fill="#3976A8" fill-opacity="0.28" stroke="#3976A8" stroke-width="1.5"/>
+<line x1="612.66" y1="270.00" x2="612.66" y2="288.00" stroke="#182433" stroke-width="2.2"/>
+<text x="718" y="283.00" text-anchor="end" fill="#637386" font-size="9" font-family="Arial, sans-serif">n=30</text>
+<text x="56" y="325.00" fill="#182433" font-size="11" font-family="Arial, sans-serif" data-method="nsga2_cache_off">NSGA-II · Cache off</text>
+<line x1="538.87" y1="321.00" x2="631.18" y2="321.00" stroke="#76A9C7" stroke-width="1.5"/>
+<line x1="538.87" y1="316.00" x2="538.87" y2="326.00" stroke="#76A9C7" stroke-width="1.5"/>
+<line x1="631.18" y1="316.00" x2="631.18" y2="326.00" stroke="#76A9C7" stroke-width="1.5"/>
+<rect x="584.35" y="312.00" width="27.88" height="18" rx="3" fill="#76A9C7" fill-opacity="0.28" stroke="#76A9C7" stroke-width="1.5"/>
+<line x1="598.19" y1="312.00" x2="598.19" y2="330.00" stroke="#182433" stroke-width="2.2"/>
+<text x="718" y="325.00" text-anchor="end" fill="#637386" font-size="9" font-family="Arial, sans-serif">n=30</text>
+<text x="56" y="367.00" fill="#182433" font-size="11" font-family="Arial, sans-serif" data-method="random_search">Random search</text>
+<line x1="516.01" y1="363.00" x2="607.49" y2="363.00" stroke="#E58A2B" stroke-width="1.5"/>
+<line x1="516.01" y1="358.00" x2="516.01" y2="368.00" stroke="#E58A2B" stroke-width="1.5"/>
+<line x1="607.49" y1="358.00" x2="607.49" y2="368.00" stroke="#E58A2B" stroke-width="1.5"/>
+<rect x="556.10" y="354.00" width="33.25" height="18" rx="3" fill="#E58A2B" fill-opacity="0.28" stroke="#E58A2B" stroke-width="1.5"/>
+<line x1="571.94" y1="354.00" x2="571.94" y2="372.00" stroke="#182433" stroke-width="2.2"/>
+<text x="718" y="367.00" text-anchor="end" fill="#637386" font-size="9" font-family="Arial, sans-serif">n=30</text>
+<text x="56" y="409.00" fill="#182433" font-size="11" font-family="Arial, sans-serif" data-method="rea">Regularized evolution</text>
+<line x1="500.98" y1="405.00" x2="609.41" y2="405.00" stroke="#8A5CB8" stroke-width="1.5"/>
+<line x1="500.98" y1="400.00" x2="500.98" y2="410.00" stroke="#8A5CB8" stroke-width="1.5"/>
+<line x1="609.41" y1="400.00" x2="609.41" y2="410.00" stroke="#8A5CB8" stroke-width="1.5"/>
+<rect x="552.03" y="396.00" width="20.92" height="18" rx="3" fill="#8A5CB8" fill-opacity="0.28" stroke="#8A5CB8" stroke-width="1.5"/>
+<line x1="564.22" y1="396.00" x2="564.22" y2="414.00" stroke="#182433" stroke-width="2.2"/>
+<text x="718" y="409.00" text-anchor="end" fill="#637386" font-size="9" font-family="Arial, sans-serif">n=30</text>
+<text x="56" y="451.00" fill="#182433" font-size="11" font-family="Arial, sans-serif" data-method="moead">MOEA/D</text>
+<line x1="549.09" y1="447.00" x2="635.22" y2="447.00" stroke="#45956A" stroke-width="1.5"/>
+<line x1="549.09" y1="442.00" x2="549.09" y2="452.00" stroke="#45956A" stroke-width="1.5"/>
+<line x1="635.22" y1="442.00" x2="635.22" y2="452.00" stroke="#45956A" stroke-width="1.5"/>
+<rect x="572.44" y="438.00" width="37.64" height="18" rx="3" fill="#45956A" fill-opacity="0.28" stroke="#45956A" stroke-width="1.5"/>
+<line x1="592.46" y1="438.00" x2="592.46" y2="456.00" stroke="#182433" stroke-width="2.2"/>
+<text x="718" y="451.00" text-anchor="end" fill="#637386" font-size="9" font-family="Arial, sans-serif">n=30</text>
+<text x="56" y="493.00" fill="#182433" font-size="11" font-family="Arial, sans-serif" data-method="zc_rank">ZC-Rank</text>
+<line x1="251.45" y1="489.00" x2="359.12" y2="489.00" stroke="#C85B63" stroke-width="1.5"/>
+<line x1="251.45" y1="484.00" x2="251.45" y2="494.00" stroke="#C85B63" stroke-width="1.5"/>
+<line x1="359.12" y1="484.00" x2="359.12" y2="494.00" stroke="#C85B63" stroke-width="1.5"/>
+<rect x="272.84" y="480.00" width="63.42" height="18" rx="3" fill="#C85B63" fill-opacity="0.28" stroke="#C85B63" stroke-width="1.5"/>
+<line x1="296.52" y1="480.00" x2="296.52" y2="498.00" stroke="#182433" stroke-width="2.2"/>
+<text x="718" y="493.00" text-anchor="end" fill="#637386" font-size="9" font-family="Arial, sans-serif">n=30</text>
+<rect x="764" y="96" width="690" height="428" rx="10" fill="#FFFFFF" stroke="#E4EAF0"/>
+<text x="782" y="121" fill="#182433" font-size="15" font-weight="700" font-family="Arial, sans-serif">Budget 1000</text>
+<text x="1436" y="120" text-anchor="end" fill="#637386" font-size="10" font-family="Arial, sans-serif">cache-off counted in calls</text>
+<line x1="942.00" y1="128" x2="942.00" y2="510" stroke="#E4EAF0"/>
+<text x="942.00" y="529" text-anchor="middle" fill="#637386" font-size="9" font-family="Arial, sans-serif">0.903</text>
+<line x1="1056.00" y1="128" x2="1056.00" y2="510" stroke="#E4EAF0"/>
+<text x="1056.00" y="529" text-anchor="middle" fill="#637386" font-size="9" font-family="Arial, sans-serif">0.929</text>
+<line x1="1170.00" y1="128" x2="1170.00" y2="510" stroke="#E4EAF0"/>
+<text x="1170.00" y="529" text-anchor="middle" fill="#637386" font-size="9" font-family="Arial, sans-serif">0.955</text>
+<line x1="1284.00" y1="128" x2="1284.00" y2="510" stroke="#E4EAF0"/>
+<text x="1284.00" y="529" text-anchor="middle" fill="#637386" font-size="9" font-family="Arial, sans-serif">0.981</text>
+<line x1="1398.00" y1="128" x2="1398.00" y2="510" stroke="#E4EAF0"/>
+<text x="1398.00" y="529" text-anchor="middle" fill="#637386" font-size="9" font-family="Arial, sans-serif">1.01</text>
+<text x="778" y="157.00" fill="#182433" font-size="11" font-family="Arial, sans-serif" data-method="nsga2_repair">NSGA-II · Repair</text>
+<line x1="1332.48" y1="153.00" x2="1365.84" y2="153.00" stroke="#1769AA" stroke-width="1.5"/>
+<line x1="1332.48" y1="148.00" x2="1332.48" y2="158.00" stroke="#1769AA" stroke-width="1.5"/>
+<line x1="1365.84" y1="148.00" x2="1365.84" y2="158.00" stroke="#1769AA" stroke-width="1.5"/>
+<rect x="1348.50" y="144.00" width="11.93" height="18" rx="3" fill="#1769AA" fill-opacity="0.28" stroke="#1769AA" stroke-width="1.5"/>
+<line x1="1356.71" y1="144.00" x2="1356.71" y2="162.00" stroke="#182433" stroke-width="2.2"/>
+<text x="1440" y="157.00" text-anchor="end" fill="#637386" font-size="9" font-family="Arial, sans-serif">n=30</text>
+<text x="778" y="199.00" fill="#182433" font-size="11" font-family="Arial, sans-serif" data-method="nsga2_no_repair">NSGA-II · No repair</text>
+<line x1="1323.24" y1="195.00" x2="1366.55" y2="195.00" stroke="#4587B8" stroke-width="1.5"/>
+<line x1="1323.24" y1="190.00" x2="1323.24" y2="200.00" stroke="#4587B8" stroke-width="1.5"/>
+<line x1="1366.55" y1="190.00" x2="1366.55" y2="200.00" stroke="#4587B8" stroke-width="1.5"/>
+<rect x="1354.19" y="186.00" width="6.60" height="18" rx="3" fill="#4587B8" fill-opacity="0.28" stroke="#4587B8" stroke-width="1.5"/>
+<line x1="1358.58" y1="186.00" x2="1358.58" y2="204.00" stroke="#182433" stroke-width="2.2"/>
+<text x="1440" y="199.00" text-anchor="end" fill="#637386" font-size="9" font-family="Arial, sans-serif">n=30</text>
+<text x="778" y="241.00" fill="#182433" font-size="11" font-family="Arial, sans-serif" data-method="nsga2_mutation_off">NSGA-II · Mutation off</text>
+<line x1="1292.55" y1="237.00" x2="1361.34" y2="237.00" stroke="#65A4C8" stroke-width="1.5"/>
+<line x1="1292.55" y1="232.00" x2="1292.55" y2="242.00" stroke="#65A4C8" stroke-width="1.5"/>
+<line x1="1361.34" y1="232.00" x2="1361.34" y2="242.00" stroke="#65A4C8" stroke-width="1.5"/>
+<rect x="1324.89" y="228.00" width="34.39" height="18" rx="3" fill="#65A4C8" fill-opacity="0.28" stroke="#65A4C8" stroke-width="1.5"/>
+<line x1="1357.24" y1="228.00" x2="1357.24" y2="246.00" stroke="#182433" stroke-width="2.2"/>
+<text x="1440" y="241.00" text-anchor="end" fill="#637386" font-size="9" font-family="Arial, sans-serif">n=3</text>
+<text x="778" y="283.00" fill="#182433" font-size="11" font-family="Arial, sans-serif" data-method="nsga2_crossover_off">NSGA-II · Crossover off</text>
+<line x1="1328.50" y1="279.00" x2="1366.39" y2="279.00" stroke="#3976A8" stroke-width="1.5"/>
+<line x1="1328.50" y1="274.00" x2="1328.50" y2="284.00" stroke="#3976A8" stroke-width="1.5"/>
+<line x1="1366.39" y1="274.00" x2="1366.39" y2="284.00" stroke="#3976A8" stroke-width="1.5"/>
+<rect x="1353.10" y="270.00" width="8.53" height="18" rx="3" fill="#3976A8" fill-opacity="0.28" stroke="#3976A8" stroke-width="1.5"/>
+<line x1="1358.55" y1="270.00" x2="1358.55" y2="288.00" stroke="#182433" stroke-width="2.2"/>
+<text x="1440" y="283.00" text-anchor="end" fill="#637386" font-size="9" font-family="Arial, sans-serif">n=30</text>
+<text x="778" y="325.00" fill="#182433" font-size="11" font-family="Arial, sans-serif" data-method="nsga2_cache_off">NSGA-II · Cache off</text>
+<line x1="1298.85" y1="321.00" x2="1362.17" y2="321.00" stroke="#76A9C7" stroke-width="1.5"/>
+<line x1="1298.85" y1="316.00" x2="1298.85" y2="326.00" stroke="#76A9C7" stroke-width="1.5"/>
+<line x1="1362.17" y1="316.00" x2="1362.17" y2="326.00" stroke="#76A9C7" stroke-width="1.5"/>
+<rect x="1332.45" y="312.00" width="20.76" height="18" rx="3" fill="#76A9C7" fill-opacity="0.28" stroke="#76A9C7" stroke-width="1.5"/>
+<line x1="1345.35" y1="312.00" x2="1345.35" y2="330.00" stroke="#182433" stroke-width="2.2"/>
+<text x="1440" y="325.00" text-anchor="end" fill="#637386" font-size="9" font-family="Arial, sans-serif">n=30</text>
+<text x="778" y="367.00" fill="#182433" font-size="11" font-family="Arial, sans-serif" data-method="random_search">Random search</text>
+<line x1="1276.38" y1="363.00" x2="1345.32" y2="363.00" stroke="#E58A2B" stroke-width="1.5"/>
+<line x1="1276.38" y1="358.00" x2="1276.38" y2="368.00" stroke="#E58A2B" stroke-width="1.5"/>
+<line x1="1345.32" y1="358.00" x2="1345.32" y2="368.00" stroke="#E58A2B" stroke-width="1.5"/>
+<rect x="1305.59" y="354.00" width="27.36" height="18" rx="3" fill="#E58A2B" fill-opacity="0.28" stroke="#E58A2B" stroke-width="1.5"/>
+<line x1="1323.22" y1="354.00" x2="1323.22" y2="372.00" stroke="#182433" stroke-width="2.2"/>
+<text x="1440" y="367.00" text-anchor="end" fill="#637386" font-size="9" font-family="Arial, sans-serif">n=30</text>
+<text x="778" y="409.00" fill="#182433" font-size="11" font-family="Arial, sans-serif" data-method="rea">Regularized evolution</text>
+<line x1="1254.53" y1="405.00" x2="1333.90" y2="405.00" stroke="#8A5CB8" stroke-width="1.5"/>
+<line x1="1254.53" y1="400.00" x2="1254.53" y2="410.00" stroke="#8A5CB8" stroke-width="1.5"/>
+<line x1="1333.90" y1="400.00" x2="1333.90" y2="410.00" stroke="#8A5CB8" stroke-width="1.5"/>
+<rect x="1288.23" y="396.00" width="28.88" height="18" rx="3" fill="#8A5CB8" fill-opacity="0.28" stroke="#8A5CB8" stroke-width="1.5"/>
+<line x1="1294.22" y1="396.00" x2="1294.22" y2="414.00" stroke="#182433" stroke-width="2.2"/>
+<text x="1440" y="409.00" text-anchor="end" fill="#637386" font-size="9" font-family="Arial, sans-serif">n=30</text>
+<text x="778" y="451.00" fill="#182433" font-size="11" font-family="Arial, sans-serif" data-method="moead">MOEA/D</text>
+<line x1="1284.99" y1="447.00" x2="1361.90" y2="447.00" stroke="#45956A" stroke-width="1.5"/>
+<line x1="1284.99" y1="442.00" x2="1284.99" y2="452.00" stroke="#45956A" stroke-width="1.5"/>
+<line x1="1361.90" y1="442.00" x2="1361.90" y2="452.00" stroke="#45956A" stroke-width="1.5"/>
+<rect x="1322.59" y="438.00" width="32.95" height="18" rx="3" fill="#45956A" fill-opacity="0.28" stroke="#45956A" stroke-width="1.5"/>
+<line x1="1345.61" y1="438.00" x2="1345.61" y2="456.00" stroke="#182433" stroke-width="2.2"/>
+<text x="1440" y="451.00" text-anchor="end" fill="#637386" font-size="9" font-family="Arial, sans-serif">n=30</text>
+<text x="778" y="493.00" fill="#182433" font-size="11" font-family="Arial, sans-serif" data-method="zc_rank">ZC-Rank</text>
+<line x1="1122.60" y1="489.00" x2="1159.52" y2="489.00" stroke="#C85B63" stroke-width="1.5"/>
+<line x1="1122.60" y1="484.00" x2="1122.60" y2="494.00" stroke="#C85B63" stroke-width="1.5"/>
+<line x1="1159.52" y1="484.00" x2="1159.52" y2="494.00" stroke="#C85B63" stroke-width="1.5"/>
+<rect x="1134.99" y="480.00" width="11.70" height="18" rx="3" fill="#C85B63" fill-opacity="0.28" stroke="#C85B63" stroke-width="1.5"/>
+<line x1="1140.18" y1="480.00" x2="1140.18" y2="498.00" stroke="#182433" stroke-width="2.2"/>
+<text x="1440" y="493.00" text-anchor="end" fill="#637386" font-size="9" font-family="Arial, sans-serif">n=30</text>
+<text x="750.0" y="562" text-anchor="middle" fill="#637386" font-size="12" font-family="Arial, sans-serif">HV fraction · higher is better</text>
+</svg>
