@@ -5,4 +5,5 @@ __pycache__/
 *.pth
 .env
 data/zc_scores/*.json
-s 
+results/processed/c1_dry_run
+results/c1_dry_run
