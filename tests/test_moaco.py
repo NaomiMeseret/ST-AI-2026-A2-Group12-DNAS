@@ -23,7 +23,7 @@ def _config(seed=0, **overrides):
         "pc": 0.9, "pm": 1 / 6, "mutation_enabled": True,
         "repair_enabled": True, "cache_enabled": True,
         "hash_dedup": True, "class_wrapper": True, "moaco_enabled": True,
-        "moaco_gamma": 0.4, "moaco_alpha": 1.0, "moaco_beta": 0.0,
+        "moaco_gamma": 0.3, "moaco_alpha": 1.0, "moaco_beta": 0.0,
         "moaco_tau0": 1.0, "moaco_rho": 0.1, "moaco_tau_min": 1e-6,
     }
     return {**cfg, **overrides}

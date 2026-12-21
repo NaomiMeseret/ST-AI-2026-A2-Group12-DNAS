@@ -39,10 +39,17 @@ from src.representation import (
 from src.operators import crossover, mutate
 from src.operators.moaco import (
     ant_construction_probabilities,
-    construct_ant,
     initialize_pheromones,
     moaco_offspring_count,
     update_pheromones,
+)
+from src.operators.mopso import MOPSOParameters, Particle, initialize_particle
+from src.proposal_components import (
+    ComponentProposal,
+    MOACOProposalComponent,
+    MOPSOProposalComponent,
+    RandInjectProposalComponent,
+    component_proposal_count,
 )
 from src.proposal import (
     ProposalCounters, Status, budget_used, n_calls, process_proposal, validate_cache_mode,
@@ -205,7 +212,9 @@ def run_nsga2(config: dict, evaluator, rngs, logger, *, latency_fn=None) -> dict
         key in config for key in (
             "hash_dedup", "class_wrapper", "cdp_enabled", "moaco_enabled",
             "moaco_alpha", "moaco_beta", "moaco_tau0", "moaco_rho",
-            "moaco_tau_min", "moaco_gamma",
+            "moaco_tau_min", "moaco_gamma", "mopso_enabled",
+            "mopso_inertia", "mopso_cognitive", "mopso_social",
+            "mopso_velocity_limit", "randinject_enabled",
         )
     ):
         return _run_nsga2_phase3(
@@ -451,6 +460,15 @@ def _run_nsga2_phase3(
     moaco_enabled = config.get("moaco_enabled", False)
     if not isinstance(moaco_enabled, bool):
         raise ValueError("moaco_enabled must be a boolean")
+    mopso_enabled = config.get("mopso_enabled", False)
+    if not isinstance(mopso_enabled, bool):
+        raise ValueError("mopso_enabled must be a boolean")
+    randinject_enabled = config.get("randinject_enabled", False)
+    if not isinstance(randinject_enabled, bool):
+        raise ValueError("randinject_enabled must be a boolean")
+    enabled_components = sum((moaco_enabled, mopso_enabled, randinject_enabled))
+    if enabled_components > 1:
+        raise ValueError("MOACO, MOPSO, and RandInject are separate configurations")
     moaco_cfg = {
         "alpha": config.get("moaco_alpha", 1.0),
         "beta": config.get("moaco_beta", 0.0),
@@ -464,6 +482,8 @@ def _run_nsga2_phase3(
             raise ValueError("moaco_enabled requires hash_dedup=True and class_wrapper=True")
         if not cfg["cache_enabled"]:
             raise ValueError("moaco_enabled requires cache_enabled=True")
+        if moaco_cfg["gamma"] != 0.3:
+            raise ValueError("moaco_gamma must be 0.3 for the approved component allocation")
         pheromone_check = initialize_pheromones(moaco_cfg["tau0"])
         if moaco_cfg["tau_min"] > moaco_cfg["tau0"]:
             raise ValueError("moaco_tau_min cannot exceed moaco_tau0")
@@ -473,7 +493,31 @@ def _run_nsga2_phase3(
         update_pheromones(
             pheromone_check, (), rho=moaco_cfg["rho"], tau_min=moaco_cfg["tau_min"]
         )
-        moaco_cfg["n_ant"] = moaco_offspring_count(cfg["lam"], moaco_cfg["gamma"])
+        moaco_cfg["n_ant"] = moaco_offspring_count(cfg["lam"], 0.3)
+
+    mopso_parameters = None
+    if mopso_enabled:
+        parameter_keys = (
+            "mopso_inertia", "mopso_cognitive", "mopso_social", "mopso_velocity_limit"
+        )
+        missing = [name for name in parameter_keys if name not in config]
+        if missing:
+            raise ValueError(
+                "mopso_enabled requires explicit configuration values: "
+                + ", ".join(missing)
+            )
+        mopso_parameters = MOPSOParameters(
+            inertia=config["mopso_inertia"],
+            cognitive=config["mopso_cognitive"],
+            social=config["mopso_social"],
+            velocity_limit=config["mopso_velocity_limit"],
+        )
+
+    n_component = (
+        moaco_cfg["n_ant"] if moaco_enabled
+        else component_proposal_count(cfg["lam"]) if mopso_enabled or randinject_enabled
+        else 0
+    )
 
     if flags.class_wrapper:
         if not cfg["cache_enabled"]:
@@ -515,18 +559,49 @@ def _run_nsga2_phase3(
         history.add(as_arch(row), value)
 
     run_revision = revision()
-    pheromones = initialize_pheromones(moaco_cfg["tau0"]) if moaco_enabled else None
+    component = None
+    particle_states: list[Particle] | None = None
+    if moaco_enabled:
+        component = MOACOProposalComponent(
+            alpha=moaco_cfg["alpha"], beta=moaco_cfg["beta"],
+            tau0=moaco_cfg["tau0"], rho=moaco_cfg["rho"],
+            tau_min=moaco_cfg["tau_min"],
+        )
+    elif mopso_enabled:
+        assert mopso_parameters is not None
+        particle_states = [
+            initialize_particle(
+                row, objectives[i], violation_values[i], particle_id=i,
+                velocity_limit=mopso_parameters.velocity_limit,
+            )
+            for i, row in enumerate(population)
+        ]
+        component = MOPSOProposalComponent(particle_states, mopso_parameters)
+    elif randinject_enabled:
+        component = RandInjectProposalComponent()
+
     header = {
         "seed": int(cfg["seed"]), "variant": cfg["variant"],
         "config": dict(config), "commit": run_revision, "tested_commit": run_revision,
         "hash_dedup": flags.hash_dedup, "class_wrapper": flags.class_wrapper,
         "cdp_enabled": cdp_enabled, "latency_cap": cap,
+        "component": component.name if component is not None else "none",
+        "component_proposal_count": n_component,
+        "nsga2_proposal_count": cfg["lam"] - n_component,
         "initial_population": [int(i) for i in population_to_indices(population)],
         "initial_population_hash": population_hash(population),
     }
     if moaco_enabled:
         header["moaco"] = {
-            **moaco_cfg, "pheromones": pheromones.tolist(),
+            **moaco_cfg, "pheromones": component.pheromones.tolist(),
+        }
+    if mopso_enabled:
+        header["mopso"] = {
+            "inertia": mopso_parameters.inertia,
+            "cognitive": mopso_parameters.cognitive,
+            "social": mopso_parameters.social,
+            "velocity_limit": mopso_parameters.velocity_limit,
+            "particle_count": len(particle_states),
         }
     logger.log(header)
 
@@ -564,35 +639,35 @@ def _run_nsga2_phase3(
         _, rank, crowd = _select(
             objectives, violation_values, len(population), cdp_enabled, population
         )
-        if moaco_enabled and moaco_cfg["n_ant"] == cfg["lam"]:
-            parent_indices = np.empty(0, dtype=np.int64)
-        elif cdp_enabled:
-            parent_indices = _parent_indices(rank, crowd, cfg["lam"], rngs.selection)
+        nsga2_proposals = cfg["lam"] - n_component
+        # Preserve the existing MOACO tournament stream; the other component
+        # variants draw only the parents needed for their NSGA-II share.
+        parent_draw_count = cfg["lam"] if moaco_enabled else nsga2_proposals
+        if cdp_enabled:
+            parent_indices = _parent_indices(rank, crowd, parent_draw_count, rngs.selection)
         else:
-            parent_indices = tournament_select(rank, crowd, cfg["lam"], rngs.selection)
+            parent_indices = tournament_select(rank, crowd, parent_draw_count, rngs.selection)
 
-        if moaco_enabled:
-            if cdp_enabled:
-                current_fronts, _ = constrained_non_dominated_sort(objectives, violation_values)
-            else:
-                current_fronts = fast_non_dominated_sort(objectives)
-            current_front = current_fronts[0] if current_fronts else np.empty(0, dtype=np.int64)
-            pheromones = update_pheromones(
-                pheromones, population[current_front],
-                rho=moaco_cfg["rho"], tau_min=moaco_cfg["tau_min"],
+        if component is not None:
+            component.begin_generation(
+                population, objectives, violation_values, n_component,
+                rngs.variation, cdp_enabled=cdp_enabled,
             )
 
         accepted: list[Arch] = []
         accepted_objectives: list[tuple[float, float]] = []
         accepted_violations: list[float] = []
+        accepted_particle_states: list[Particle] = []
         pending: list[Arch] = []
         pair_number = 0
         stop_generation = False
         proposal_slots = 0
         moaco_proposals = 0
+        mopso_proposals = 0
+        randinject_proposals = 0
         other_proposals = 0
         while len(accepted) < cfg["lam"] and (
-            not moaco_enabled or proposal_slots < cfg["lam"]
+            component is None or n_component == 0 or proposal_slots < cfg["lam"]
         ):
             if budget_used(evaluator, cfg["cache_enabled"]) >= cfg["max_unique"]:
                 stopped_by = "max_unique"
@@ -601,27 +676,27 @@ def _run_nsga2_phase3(
                 stopped_by = "safeguard"
                 stop_generation = True
                 break
-            ant_slot = moaco_enabled and proposal_slots < moaco_cfg["n_ant"]
-            if moaco_enabled:
+
+            is_component_slot = proposal_slots < n_component
+            if n_component > 0:
                 proposal_slots += 1
-                if ant_slot:
+            component_proposal: ComponentProposal | None = None
+            if is_component_slot:
+                assert component is not None
+                component_proposal = component.propose(
+                    population, objectives, violation_values, rngs.variation
+                )
+                child = component_proposal.architecture
+                if component_proposal.source == "moaco":
                     moaco_proposals += 1
-                    child = construct_ant(
-                        pheromones, rngs.variation,
-                        alpha=moaco_cfg["alpha"], beta=moaco_cfg["beta"],
-                    )
+                elif component_proposal.source == "mopso":
+                    mopso_proposals += 1
+                elif component_proposal.source == "randinject":
+                    randinject_proposals += 1
                 else:
-                    other_proposals += 1
-                    if not pending:
-                        i = (pair_number * 2) % len(parent_indices)
-                        j = (i + 1) % len(parent_indices)
-                        pending.extend(crossover(
-                            as_arch(population[parent_indices[i]]),
-                            as_arch(population[parent_indices[j]]), rngs.variation, pc=cfg["pc"],
-                        ))
-                        pair_number += 1
-                    child = pending.pop(0)
+                    raise ValueError(f"unknown proposal component: {component_proposal.source}")
             else:
+                other_proposals += 1
                 if not pending:
                     i = (pair_number * 2) % len(parent_indices)
                     j = (i + 1) % len(parent_indices)
@@ -631,9 +706,10 @@ def _run_nsga2_phase3(
                     ))
                     pair_number += 1
                 child = pending.pop(0)
-            mutation_attempts = 0 if ant_slot else 1
+
+            mutation_attempts = 0 if is_component_slot else 1
             fallback_proposal = 0
-            if ant_slot:
+            if is_component_slot:
                 pass
             elif flags.hash_dedup and cfg["mutation_enabled"]:
                 attempt_limit = min(int(config.get("mutate_attempt_limit", 10)),
@@ -657,11 +733,11 @@ def _run_nsga2_phase3(
                 child = outcome.arch
                 mutation_attempts = outcome.attempts
                 fallback_proposal = int(outcome.fallback)
-            else:
+            elif not is_component_slot:
                 child = mutate(child, rngs.variation, pm=cfg["pm"],
                                enabled=bool(cfg["mutation_enabled"]))
 
-            n_proposals += (1 if ant_slot else mutation_attempts + fallback_proposal)
+            n_proposals += (1 if is_component_slot else mutation_attempts + fallback_proposal)
             try:
                 result = process_proposal(
                     child, evaluator, counters, repair_enabled=cfg["repair_enabled"],
@@ -683,12 +759,24 @@ def _run_nsga2_phase3(
             accepted_arch = (
                 canonical_representative(result.arch) if flags.hash_dedup else result.arch
             )
+            accepted_violation = _violations(
+                np.asarray([accepted_arch]), latency_fn if cdp_enabled else None, cap
+            )[0]
             accepted.append(accepted_arch)
             accepted_objectives.append(result.objectives)
-            accepted_violations.append(
-                _violations(np.asarray([accepted_arch]), latency_fn if cdp_enabled else None, cap)[0]
-            )
+            accepted_violations.append(accepted_violation)
             history.add(result.arch, result.objectives)
+            if mopso_enabled:
+                if component_proposal is not None:
+                    accepted_proposal = component.after_evaluation(
+                        component_proposal, accepted_arch, result.objectives,
+                        accepted_violation,
+                    )
+                    accepted_particle_states.append(accepted_proposal.state)
+                else:
+                    accepted_particle_states.append(component.state_for_nsga2(
+                        accepted_arch, result.objectives, accepted_violation
+                    ))
 
         if accepted:
             combined_population = np.vstack((population, np.asarray(accepted, dtype=np.int64)))
@@ -698,12 +786,17 @@ def _run_nsga2_phase3(
             combined_population, combined_objectives, combined_violations = (
                 population, objectives, violation_values
             )
+        if mopso_enabled:
+            combined_particle_states = list(particle_states) + accepted_particle_states
         survivors, ranks, crowding = _select(
             combined_objectives, combined_violations, cfg["mu"], cdp_enabled, combined_population
         )
         population = combined_population[survivors]
         objectives = combined_objectives[survivors]
         violation_values = combined_violations[survivors]
+        if mopso_enabled:
+            particle_states = [combined_particle_states[int(i)] for i in survivors]
+            component.set_survivors(particle_states)
         generations_completed += 1
 
         if cdp_enabled:
@@ -725,11 +818,19 @@ def _run_nsga2_phase3(
         }
         if callable(archive_counts):
             record["archive"] = archive_counts()
+        record["component"] = component.name if component is not None else "none"
+        record["component_proposals"] = moaco_proposals + mopso_proposals + randinject_proposals
+        record["nsga2_proposals"] = other_proposals
         if moaco_enabled:
             record["moaco_proposals"] = moaco_proposals
             record["other_proposals"] = other_proposals
             record["moaco_offspring_target"] = moaco_cfg["n_ant"]
-            record["pheromones"] = pheromones.tolist()
+            record["pheromones"] = component.pheromones.tolist()
+        if mopso_enabled:
+            record["mopso_proposals"] = mopso_proposals
+            record["mopso_particle_ids"] = [particle.particle_id for particle in particle_states]
+        if randinject_enabled:
+            record["randinject_proposals"] = randinject_proposals
         logger.log(record)
         if stop_generation:
             break
@@ -749,5 +850,17 @@ def _run_nsga2_phase3(
     if callable(archive_counts):
         final["archive"] = archive_counts()
         evaluator.check_identities()
+    if mopso_enabled:
+        final["mopso_particles"] = [
+            {
+                "particle_id": particle.particle_id,
+                "position": list(particle.position),
+                "velocity": particle.velocity.tolist(),
+                "personal_best_position": list(particle.personal_best_position),
+                "personal_best_objectives": list(particle.personal_best_objectives),
+                "personal_best_violation": particle.personal_best_violation,
+            }
+            for particle in particle_states
+        ]
     logger.log(final)
     return final
