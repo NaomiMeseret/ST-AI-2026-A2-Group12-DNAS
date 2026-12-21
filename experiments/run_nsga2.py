@@ -28,7 +28,9 @@ DEFAULTS_IF_MISSING = {"genotype_aware_selection": False, "repair_enabled": True
 # Optional Phase 3 fields. Keep them absent for Phase 2 configs so those configs
 # continue through the original search entry point without changing their logs.
 PHASE3_CONFIG_KEYS = ("hash_dedup", "class_wrapper", "cdp_enabled", "latency_cap",
-                      "representative_rule", "mutate_attempt_limit")
+                      "representative_rule", "mutate_attempt_limit", "moaco_enabled",
+                      "moaco_alpha", "moaco_beta", "moaco_tau0", "moaco_rho",
+                      "moaco_tau_min", "moaco_gamma")
 DEFAULT_BENCHMARK = Path("data/NAS-Bench-201-v1_1-096897.pth")
 
 
