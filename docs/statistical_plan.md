@@ -39,3 +39,9 @@
 ## 5. Reporting & Open Items Before Freeze
 - Report negative, null, and non-significant outcomes as measured without post-hoc filtering.
 - **Open before freezing:** Infeasible `K1` IGD handling — proposed rule: exclude runs with no feasible member from IGD summaries and report their count separately.
+
+## Phase 3 Schema & Isolation Notes (G0 Alignment)
+- **Authoritative log layout:** Runs live under `results/raw/<variant>/seed_<NN>.jsonl` (`<variant>` in `main`, `mutation_off`; `<NN>` in `00-29`). Records omit an explicit `type` key in `src/search.py` and are classified by key presence (`initial_population_hash` -> header, `generation`+`population` -> generation, `achieved_unique`/`stopped_by` -> final).
+- **Front & pairing:** `front_F` appears on `generation` records rather than `final`; `scripts/analyze_c1.py` reads the last `generation` `front_F` when `final.front_F` is absent and enforces matching `initial_population_hash` across paired `main` and `mutation_off` seeds.
+- **Feasibility & missing-IGD guard:** Runs with no points strictly dominating `(1.1, 1.1)` report hypervolume `0.0` and `NaN` for `best_f1`/`min_f2` rather than fabricating IGD; Phase 3 feasibility/violation fields (`population_violations`, `n_infeasible`) are tracked separately.
+- **Synthetic isolation:** Earlier `results/processed/c1_dry_run/` artifacts (60 synthetic logs and Cairo PDFs) are strictly for pipeline smoke testing and are excluded from final `B3` or paper claims.
