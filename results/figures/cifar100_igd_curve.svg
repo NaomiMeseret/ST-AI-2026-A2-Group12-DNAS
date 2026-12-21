@@ -1,0 +1,204 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="1208" viewBox="0 0 1240 1208">
+<rect width="100%" height="100%" fill="#F5F8FB"/>
+<text x="48" y="42" fill="#182433" font-size="24" font-weight="700" font-family="Arial, sans-serif">cifar100: IGD by evaluation budget</text>
+<text x="48" y="68" fill="#637386" font-size="13" font-family="Arial, sans-serif">IGD (lower is better)  |  line: median  |  shaded band: 25th–75th percentile (IQR)</text>
+<rect x="48" y="112" width="562" height="190" rx="10" fill="#FFFFFF" stroke="#E4EAF0"/>
+<circle cx="67" cy="134" r="5" fill="#1769AA"/>
+<text x="80" y="139" fill="#182433" font-size="14" font-weight="700" font-family="Arial, sans-serif" data-method="nsga2_repair">NSGA-II · Repair</text>
+<text x="596" y="137" text-anchor="end" fill="#637386" font-size="10" font-family="Arial, sans-serif">n at 500 / 1,000: 30 / 30</text>
+<line x1="102" y1="268.00" x2="592" y2="268.00" stroke="#E4EAF0"/>
+<text x="94" y="271.00" text-anchor="end" fill="#637386" font-size="9" font-family="Arial, sans-serif">-0.00943</text>
+<line x1="102" y1="232.00" x2="592" y2="232.00" stroke="#E4EAF0"/>
+<text x="94" y="235.00" text-anchor="end" fill="#637386" font-size="9" font-family="Arial, sans-serif">0.0572</text>
+<line x1="102" y1="196.00" x2="592" y2="196.00" stroke="#E4EAF0"/>
+<text x="94" y="199.00" text-anchor="end" fill="#637386" font-size="9" font-family="Arial, sans-serif">0.124</text>
+<line x1="102" y1="160.00" x2="592" y2="160.00" stroke="#E4EAF0"/>
+<text x="94" y="163.00" text-anchor="end" fill="#637386" font-size="9" font-family="Arial, sans-serif">0.191</text>
+<line x1="102.00" y1="160" x2="102.00" y2="268" stroke="#E4EAF0" stroke-dasharray="3 4"/>
+<text x="102.00" y="285" text-anchor="middle" fill="#637386" font-size="9" font-family="Arial, sans-serif">0</text>
+<line x1="347.00" y1="160" x2="347.00" y2="268" stroke="#E4EAF0" stroke-dasharray="3 4"/>
+<text x="347.00" y="285" text-anchor="middle" fill="#637386" font-size="9" font-family="Arial, sans-serif">500</text>
+<line x1="592.00" y1="160" x2="592.00" y2="268" stroke="#E4EAF0" stroke-dasharray="3 4"/>
+<text x="592.00" y="285" text-anchor="middle" fill="#637386" font-size="9" font-family="Arial, sans-serif">1000</text>
+<polygon points="121.60,207.66 141.20,223.77 160.80,231.16 180.40,236.68 200.00,239.50 219.60,242.82 239.20,251.13 258.80,251.59 278.40,253.04 298.00,254.60 317.60,254.78 337.20,255.71 347.00,255.81 356.80,256.08 376.40,256.10 396.00,256.50 415.60,257.01 435.20,257.23 454.80,257.23 474.40,257.14 494.00,257.14 513.60,257.53 533.20,257.89 552.80,258.14 572.40,258.22 592.00,258.50 592.00,260.02 572.40,259.93 552.80,259.93 533.20,259.90 513.60,259.73 494.00,259.60 474.40,259.04 454.80,258.92 435.20,258.85 415.60,258.61 396.00,258.27 376.40,258.23 356.80,257.89 347.00,257.73 337.20,257.73 317.60,256.94 298.00,256.20 278.40,256.10 258.80,255.72 239.20,254.74 219.60,252.84 200.00,252.25 180.40,250.59 160.80,245.38 141.20,232.28 121.60,225.78" fill="#1769AA" opacity="0.16"/>
+<polyline points="121.60,219.22 141.20,228.34 160.80,235.30 180.40,247.76 200.00,249.70 219.60,251.34 239.20,252.90 258.80,253.93 278.40,254.69 298.00,255.61 317.60,255.94 337.20,256.59 347.00,256.76 356.80,256.76 376.40,257.00 396.00,257.22 415.60,257.49 435.20,257.59 454.80,257.67 474.40,257.91 494.00,258.26 513.60,258.40 533.20,258.67 552.80,259.22 572.40,259.24 592.00,259.28" fill="none" stroke="#1769AA" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="347.00" cy="256.76" r="4" fill="#1769AA" stroke="white" stroke-width="1.5"><title>nsga2_repair; budget=500; n=30; median=0.0113757</title></circle>
+<circle cx="592.00" cy="259.28" r="4" fill="#1769AA" stroke="white" stroke-width="1.5"><title>nsga2_repair; budget=1000; n=30; median=0.00671091</title></circle>
+<rect x="642" y="112" width="562" height="190" rx="10" fill="#FFFFFF" stroke="#E4EAF0"/>
+<circle cx="661" cy="134" r="5" fill="#4587B8"/>
+<text x="674" y="139" fill="#182433" font-size="14" font-weight="700" font-family="Arial, sans-serif" data-method="nsga2_no_repair">NSGA-II · No repair</text>
+<text x="1190" y="137" text-anchor="end" fill="#637386" font-size="10" font-family="Arial, sans-serif">n at 500 / 1,000: 30 / 30</text>
+<line x1="696" y1="268.00" x2="1186" y2="268.00" stroke="#E4EAF0"/>
+<text x="688" y="271.00" text-anchor="end" fill="#637386" font-size="9" font-family="Arial, sans-serif">-0.00943</text>
+<line x1="696" y1="232.00" x2="1186" y2="232.00" stroke="#E4EAF0"/>
+<text x="688" y="235.00" text-anchor="end" fill="#637386" font-size="9" font-family="Arial, sans-serif">0.0572</text>
+<line x1="696" y1="196.00" x2="1186" y2="196.00" stroke="#E4EAF0"/>
+<text x="688" y="199.00" text-anchor="end" fill="#637386" font-size="9" font-family="Arial, sans-serif">0.124</text>
+<line x1="696" y1="160.00" x2="1186" y2="160.00" stroke="#E4EAF0"/>
+<text x="688" y="163.00" text-anchor="end" fill="#637386" font-size="9" font-family="Arial, sans-serif">0.191</text>
+<line x1="696.00" y1="160" x2="696.00" y2="268" stroke="#E4EAF0" stroke-dasharray="3 4"/>
+<text x="696.00" y="285" text-anchor="middle" fill="#637386" font-size="9" font-family="Arial, sans-serif">0</text>
+<line x1="941.00" y1="160" x2="941.00" y2="268" stroke="#E4EAF0" stroke-dasharray="3 4"/>
+<text x="941.00" y="285" text-anchor="middle" fill="#637386" font-size="9" font-family="Arial, sans-serif">500</text>
+<line x1="1186.00" y1="160" x2="1186.00" y2="268" stroke="#E4EAF0" stroke-dasharray="3 4"/>
+<text x="1186.00" y="285" text-anchor="middle" fill="#637386" font-size="9" font-family="Arial, sans-serif">1000</text>
+<polygon points="715.60,207.66 735.20,220.99 754.80,230.99 774.40,234.65 794.00,238.27 813.60,243.18 833.20,251.46 852.80,253.03 872.40,254.71 892.00,255.25 911.60,256.37 931.20,256.38 941.00,256.52 950.80,256.63 970.40,256.82 990.00,256.95 1009.60,257.18 1029.20,257.56 1048.80,257.81 1068.40,258.16 1088.00,258.48 1107.60,258.48 1127.20,258.74 1146.80,258.75 1166.40,258.79 1186.00,258.79 1186.00,260.17 1166.40,260.17 1146.80,259.84 1127.20,259.76 1107.60,259.69 1088.00,259.59 1068.40,259.29 1048.80,259.04 1029.20,258.88 1009.60,258.71 990.00,258.61 970.40,258.45 950.80,258.22 941.00,258.12 931.20,257.80 911.60,257.53 892.00,257.09 872.40,256.58 852.80,255.91 833.20,255.25 813.60,254.38 794.00,252.77 774.40,250.57 754.80,246.89 735.20,232.28 715.60,225.78" fill="#4587B8" opacity="0.16"/>
+<polyline points="715.60,219.22 735.20,228.34 754.80,237.85 774.40,243.98 794.00,250.06 813.60,252.03 833.20,253.59 852.80,254.41 872.40,256.13 892.00,256.45 911.60,256.83 931.20,257.20 941.00,257.22 950.80,257.63 970.40,257.82 990.00,257.75 1009.60,258.02 1029.20,258.23 1048.80,258.49 1068.40,258.82 1088.00,258.94 1107.60,258.94 1127.20,259.08 1146.80,259.31 1166.40,259.52 1186.00,259.63" fill="none" stroke="#4587B8" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="941.00" cy="257.22" r="4" fill="#4587B8" stroke="white" stroke-width="1.5"><title>nsga2_no_repair; budget=500; n=30; median=0.0105195</title></circle>
+<circle cx="1186.00" cy="259.63" r="4" fill="#4587B8" stroke="white" stroke-width="1.5"><title>nsga2_no_repair; budget=1000; n=30; median=0.00605814</title></circle>
+<rect x="48" y="320" width="562" height="190" rx="10" fill="#FFFFFF" stroke="#E4EAF0"/>
+<circle cx="67" cy="342" r="5" fill="#65A4C8"/>
+<text x="80" y="347" fill="#182433" font-size="14" font-weight="700" font-family="Arial, sans-serif" data-method="nsga2_mutation_off">NSGA-II · Mutation off</text>
+<text x="596" y="345" text-anchor="end" fill="#637386" font-size="10" font-family="Arial, sans-serif">n at 500 / 1,000: 26 / 3</text>
+<line x1="102" y1="476.00" x2="592" y2="476.00" stroke="#E4EAF0"/>
+<text x="94" y="479.00" text-anchor="end" fill="#637386" font-size="9" font-family="Arial, sans-serif">-0.00943</text>
+<line x1="102" y1="440.00" x2="592" y2="440.00" stroke="#E4EAF0"/>
+<text x="94" y="443.00" text-anchor="end" fill="#637386" font-size="9" font-family="Arial, sans-serif">0.0572</text>
+<line x1="102" y1="404.00" x2="592" y2="404.00" stroke="#E4EAF0"/>
+<text x="94" y="407.00" text-anchor="end" fill="#637386" font-size="9" font-family="Arial, sans-serif">0.124</text>
+<line x1="102" y1="368.00" x2="592" y2="368.00" stroke="#E4EAF0"/>
+<text x="94" y="371.00" text-anchor="end" fill="#637386" font-size="9" font-family="Arial, sans-serif">0.191</text>
+<line x1="102.00" y1="368" x2="102.00" y2="476" stroke="#E4EAF0" stroke-dasharray="3 4"/>
+<text x="102.00" y="493" text-anchor="middle" fill="#637386" font-size="9" font-family="Arial, sans-serif">0</text>
+<line x1="347.00" y1="368" x2="347.00" y2="476" stroke="#E4EAF0" stroke-dasharray="3 4"/>
+<text x="347.00" y="493" text-anchor="middle" fill="#637386" font-size="9" font-family="Arial, sans-serif">500</text>
+<line x1="592.00" y1="368" x2="592.00" y2="476" stroke="#E4EAF0" stroke-dasharray="3 4"/>
+<text x="592.00" y="493" text-anchor="middle" fill="#637386" font-size="9" font-family="Arial, sans-serif">1000</text>
+<polygon points="121.60,415.66 141.20,430.61 160.80,440.83 180.40,446.50 200.00,448.49 219.60,450.46 239.20,457.35 258.80,458.38 278.40,458.07 298.00,457.55 317.60,463.04 337.20,463.30 347.00,463.46 356.80,463.46 376.40,464.27 396.00,464.62 415.60,464.89 435.20,465.45 454.80,465.43 474.40,465.46 494.00,465.50 513.60,465.51 533.20,465.52 552.80,466.09 572.40,465.86 592.00,465.69 592.00,467.80 572.40,467.68 552.80,468.04 533.20,467.86 513.60,467.59 494.00,467.59 474.40,467.71 454.80,467.62 435.20,467.74 415.60,467.31 396.00,466.81 376.40,466.64 356.80,466.09 347.00,465.95 337.20,465.69 317.60,465.57 298.00,465.06 278.40,464.95 258.80,464.13 239.20,463.81 219.60,462.48 200.00,461.12 180.40,458.82 160.80,448.64 141.20,444.58 121.60,433.78" fill="#65A4C8" opacity="0.16"/>
+<polyline points="121.60,427.22 141.20,438.65 160.80,443.98 180.40,451.23 200.00,458.36 219.60,460.41 239.20,462.76 258.80,463.20 278.40,464.03 298.00,464.10 317.60,464.60 337.20,464.77 347.00,465.01 356.80,465.31 376.40,465.90 396.00,466.02 415.60,465.82 435.20,466.89 454.80,467.09 474.40,467.42 494.00,466.31 513.60,466.32 533.20,466.52 552.80,467.04 572.40,467.05 592.00,467.42" fill="none" stroke="#65A4C8" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="347.00" cy="465.01" r="4" fill="#65A4C8" stroke="white" stroke-width="1.5"><title>nsga2_mutation_off; budget=500; n=26; median=0.0109163</title></circle>
+<circle cx="592.00" cy="467.42" r="4" fill="#65A4C8" stroke="white" stroke-width="1.5"><title>nsga2_mutation_off; budget=1000; n=3; median=0.00644309</title></circle>
+<rect x="642" y="320" width="562" height="190" rx="10" fill="#FFFFFF" stroke="#E4EAF0"/>
+<circle cx="661" cy="342" r="5" fill="#3976A8"/>
+<text x="674" y="347" fill="#182433" font-size="14" font-weight="700" font-family="Arial, sans-serif" data-method="nsga2_crossover_off">NSGA-II · Crossover off</text>
+<text x="1190" y="345" text-anchor="end" fill="#637386" font-size="10" font-family="Arial, sans-serif">n at 500 / 1,000: 30 / 30</text>
+<line x1="696" y1="476.00" x2="1186" y2="476.00" stroke="#E4EAF0"/>
+<text x="688" y="479.00" text-anchor="end" fill="#637386" font-size="9" font-family="Arial, sans-serif">-0.00943</text>
+<line x1="696" y1="440.00" x2="1186" y2="440.00" stroke="#E4EAF0"/>
+<text x="688" y="443.00" text-anchor="end" fill="#637386" font-size="9" font-family="Arial, sans-serif">0.0572</text>
+<line x1="696" y1="404.00" x2="1186" y2="404.00" stroke="#E4EAF0"/>
+<text x="688" y="407.00" text-anchor="end" fill="#637386" font-size="9" font-family="Arial, sans-serif">0.124</text>
+<line x1="696" y1="368.00" x2="1186" y2="368.00" stroke="#E4EAF0"/>
+<text x="688" y="371.00" text-anchor="end" fill="#637386" font-size="9" font-family="Arial, sans-serif">0.191</text>
+<line x1="696.00" y1="368" x2="696.00" y2="476" stroke="#E4EAF0" stroke-dasharray="3 4"/>
+<text x="696.00" y="493" text-anchor="middle" fill="#637386" font-size="9" font-family="Arial, sans-serif">0</text>
+<line x1="941.00" y1="368" x2="941.00" y2="476" stroke="#E4EAF0" stroke-dasharray="3 4"/>
+<text x="941.00" y="493" text-anchor="middle" fill="#637386" font-size="9" font-family="Arial, sans-serif">500</text>
+<line x1="1186.00" y1="368" x2="1186.00" y2="476" stroke="#E4EAF0" stroke-dasharray="3 4"/>
+<text x="1186.00" y="493" text-anchor="middle" fill="#637386" font-size="9" font-family="Arial, sans-serif">1000</text>
+<polygon points="715.60,415.66 735.20,431.37 754.80,437.86 774.40,442.58 794.00,445.72 813.60,447.92 833.20,456.57 852.80,461.86 872.40,462.74 892.00,463.42 911.60,463.58 931.20,464.01 941.00,464.07 950.80,464.08 970.40,464.51 990.00,465.23 1009.60,465.30 1029.20,465.58 1048.80,465.89 1068.40,466.19 1088.00,466.31 1107.60,466.43 1127.20,466.48 1146.80,466.48 1166.40,466.58 1186.00,466.82 1186.00,468.55 1166.40,468.39 1146.80,468.28 1127.20,468.16 1107.60,468.14 1088.00,467.79 1068.40,467.59 1048.80,467.33 1029.20,467.20 1009.60,467.18 990.00,466.68 970.40,466.60 950.80,466.28 941.00,465.96 931.20,465.78 911.60,465.25 892.00,464.99 872.40,464.37 852.80,464.19 833.20,463.69 813.60,462.88 794.00,460.67 774.40,457.88 754.80,451.92 735.20,440.48 715.60,433.78" fill="#3976A8" opacity="0.16"/>
+<polyline points="715.60,427.22 735.20,436.80 754.80,442.29 774.40,454.55 794.00,457.73 813.60,459.52 833.20,462.10 852.80,463.00 872.40,463.70 892.00,464.22 911.60,464.42 931.20,464.90 941.00,465.16 950.80,465.27 970.40,465.43 990.00,465.97 1009.60,466.23 1029.20,466.44 1048.80,466.62 1068.40,467.01 1088.00,467.17 1107.60,467.45 1127.20,467.58 1146.80,467.59 1166.40,467.67 1186.00,467.90" fill="none" stroke="#3976A8" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="941.00" cy="465.16" r="4" fill="#3976A8" stroke="white" stroke-width="1.5"><title>nsga2_crossover_off; budget=500; n=30; median=0.0106357</title></circle>
+<circle cx="1186.00" cy="467.90" r="4" fill="#3976A8" stroke="white" stroke-width="1.5"><title>nsga2_crossover_off; budget=1000; n=30; median=0.00556348</title></circle>
+<rect x="48" y="528" width="562" height="190" rx="10" fill="#FFFFFF" stroke="#E4EAF0"/>
+<circle cx="67" cy="550" r="5" fill="#76A9C7"/>
+<text x="80" y="555" fill="#182433" font-size="14" font-weight="700" font-family="Arial, sans-serif" data-method="nsga2_cache_off">NSGA-II · Cache off</text>
+<text x="596" y="553" text-anchor="end" fill="#637386" font-size="10" font-family="Arial, sans-serif">n at 500 / 1,000: 30 / 30</text>
+<line x1="102" y1="684.00" x2="592" y2="684.00" stroke="#E4EAF0"/>
+<text x="94" y="687.00" text-anchor="end" fill="#637386" font-size="9" font-family="Arial, sans-serif">-0.00943</text>
+<line x1="102" y1="648.00" x2="592" y2="648.00" stroke="#E4EAF0"/>
+<text x="94" y="651.00" text-anchor="end" fill="#637386" font-size="9" font-family="Arial, sans-serif">0.0572</text>
+<line x1="102" y1="612.00" x2="592" y2="612.00" stroke="#E4EAF0"/>
+<text x="94" y="615.00" text-anchor="end" fill="#637386" font-size="9" font-family="Arial, sans-serif">0.124</text>
+<line x1="102" y1="576.00" x2="592" y2="576.00" stroke="#E4EAF0"/>
+<text x="94" y="579.00" text-anchor="end" fill="#637386" font-size="9" font-family="Arial, sans-serif">0.191</text>
+<line x1="102.00" y1="576" x2="102.00" y2="684" stroke="#E4EAF0" stroke-dasharray="3 4"/>
+<text x="102.00" y="701" text-anchor="middle" fill="#637386" font-size="9" font-family="Arial, sans-serif">0</text>
+<line x1="347.00" y1="576" x2="347.00" y2="684" stroke="#E4EAF0" stroke-dasharray="3 4"/>
+<text x="347.00" y="701" text-anchor="middle" fill="#637386" font-size="9" font-family="Arial, sans-serif">500</text>
+<line x1="592.00" y1="576" x2="592.00" y2="684" stroke="#E4EAF0" stroke-dasharray="3 4"/>
+<text x="592.00" y="701" text-anchor="middle" fill="#637386" font-size="9" font-family="Arial, sans-serif">1000</text>
+<polygon points="121.60,623.66 141.20,639.77 160.80,643.02 180.40,646.97 200.00,651.10 219.60,652.69 239.20,654.61 258.80,656.71 278.40,659.49 298.00,659.06 317.60,661.77 337.20,661.77 347.00,661.89 356.80,665.16 376.40,665.36 396.00,669.88 415.60,670.30 435.20,670.65 454.80,670.48 474.40,670.69 494.00,670.70 513.60,670.83 533.20,670.83 552.80,671.10 572.40,671.10 592.00,671.10 592.00,674.62 572.40,674.44 552.80,674.30 533.20,674.30 513.60,673.97 494.00,673.97 474.40,673.68 454.80,673.01 435.20,672.35 415.60,672.26 396.00,672.17 376.40,671.93 356.80,671.63 347.00,671.56 337.20,671.23 317.60,670.80 298.00,670.56 278.40,670.05 258.80,669.95 239.20,668.91 219.60,667.57 200.00,666.25 180.40,661.50 160.80,658.29 141.20,648.28 121.60,641.78" fill="#76A9C7" opacity="0.16"/>
+<polyline points="121.60,635.22 141.20,643.86 160.80,647.76 180.40,652.72 200.00,657.64 219.60,661.06 239.20,666.26 258.80,668.12 278.40,668.65 298.00,669.36 317.60,669.68 337.20,669.91 347.00,670.63 356.80,670.70 376.40,670.70 396.00,670.97 415.60,671.39 435.20,671.47 454.80,671.78 474.40,672.16 494.00,672.25 513.60,672.51 533.20,672.51 552.80,672.73 572.40,672.73 592.00,672.99" fill="none" stroke="#76A9C7" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="347.00" cy="670.63" r="4" fill="#76A9C7" stroke="white" stroke-width="1.5"><title>nsga2_cache_off; budget=500; n=30; median=0.0153088</title></circle>
+<circle cx="592.00" cy="672.99" r="4" fill="#76A9C7" stroke="white" stroke-width="1.5"><title>nsga2_cache_off; budget=1000; n=30; median=0.0109506</title></circle>
+<rect x="642" y="528" width="562" height="190" rx="10" fill="#FFFFFF" stroke="#E4EAF0"/>
+<circle cx="661" cy="550" r="5" fill="#E58A2B"/>
+<text x="674" y="555" fill="#182433" font-size="14" font-weight="700" font-family="Arial, sans-serif" data-method="random_search">Random search</text>
+<text x="1190" y="553" text-anchor="end" fill="#637386" font-size="10" font-family="Arial, sans-serif">n at 500 / 1,000: 30 / 30</text>
+<line x1="696" y1="684.00" x2="1186" y2="684.00" stroke="#E4EAF0"/>
+<text x="688" y="687.00" text-anchor="end" fill="#637386" font-size="9" font-family="Arial, sans-serif">-0.00943</text>
+<line x1="696" y1="648.00" x2="1186" y2="648.00" stroke="#E4EAF0"/>
+<text x="688" y="651.00" text-anchor="end" fill="#637386" font-size="9" font-family="Arial, sans-serif">0.0572</text>
+<line x1="696" y1="612.00" x2="1186" y2="612.00" stroke="#E4EAF0"/>
+<text x="688" y="615.00" text-anchor="end" fill="#637386" font-size="9" font-family="Arial, sans-serif">0.124</text>
+<line x1="696" y1="576.00" x2="1186" y2="576.00" stroke="#E4EAF0"/>
+<text x="688" y="579.00" text-anchor="end" fill="#637386" font-size="9" font-family="Arial, sans-serif">0.191</text>
+<line x1="696.00" y1="576" x2="696.00" y2="684" stroke="#E4EAF0" stroke-dasharray="3 4"/>
+<text x="696.00" y="701" text-anchor="middle" fill="#637386" font-size="9" font-family="Arial, sans-serif">0</text>
+<line x1="941.00" y1="576" x2="941.00" y2="684" stroke="#E4EAF0" stroke-dasharray="3 4"/>
+<text x="941.00" y="701" text-anchor="middle" fill="#637386" font-size="9" font-family="Arial, sans-serif">500</text>
+<line x1="1186.00" y1="576" x2="1186.00" y2="684" stroke="#E4EAF0" stroke-dasharray="3 4"/>
+<text x="1186.00" y="701" text-anchor="middle" fill="#637386" font-size="9" font-family="Arial, sans-serif">1000</text>
+<polygon points="715.60,629.62 735.20,640.83 754.80,644.61 774.40,648.10 794.00,650.98 813.60,652.05 833.20,653.64 852.80,655.45 872.40,653.80 892.00,655.94 911.60,656.36 931.20,656.92 941.00,656.04 950.80,656.92 970.40,663.25 990.00,659.63 1009.60,659.87 1029.20,659.87 1048.80,665.49 1068.40,665.49 1088.00,665.54 1107.60,666.53 1127.20,667.73 1146.80,668.36 1166.40,668.39 1186.00,669.00 1186.00,671.54 1166.40,671.34 1146.80,671.32 1127.20,671.20 1107.60,671.02 1088.00,670.73 1068.40,670.69 1048.80,670.65 1029.20,669.72 1009.60,669.33 990.00,669.16 970.40,669.02 950.80,668.94 941.00,668.76 931.20,668.73 911.60,668.21 892.00,667.96 872.40,667.61 852.80,666.87 833.20,666.67 813.60,664.99 794.00,663.31 774.40,661.10 754.80,657.92 735.20,649.69 715.60,642.44" fill="#E58A2B" opacity="0.16"/>
+<polyline points="715.60,635.63 735.20,645.55 754.80,648.60 774.40,650.87 794.00,653.92 813.60,659.04 833.20,662.82 852.80,663.94 872.40,664.06 892.00,665.45 911.60,665.99 931.20,667.65 941.00,667.56 950.80,667.56 970.40,668.13 990.00,668.52 1009.60,668.88 1029.20,668.97 1048.80,669.58 1068.40,669.58 1088.00,669.61 1107.60,669.87 1127.20,669.96 1146.80,669.96 1166.40,669.96 1186.00,670.58" fill="none" stroke="#E58A2B" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="941.00" cy="667.56" r="4" fill="#E58A2B" stroke="white" stroke-width="1.5"><title>random_search; budget=500; n=30; median=0.0209927</title></circle>
+<circle cx="1186.00" cy="670.58" r="4" fill="#E58A2B" stroke="white" stroke-width="1.5"><title>random_search; budget=1000; n=30; median=0.0154144</title></circle>
+<rect x="48" y="736" width="562" height="190" rx="10" fill="#FFFFFF" stroke="#E4EAF0"/>
+<circle cx="67" cy="758" r="5" fill="#8A5CB8"/>
+<text x="80" y="763" fill="#182433" font-size="14" font-weight="700" font-family="Arial, sans-serif" data-method="rea">Regularized evolution</text>
+<text x="596" y="761" text-anchor="end" fill="#637386" font-size="10" font-family="Arial, sans-serif">n at 500 / 1,000: 30 / 30</text>
+<line x1="102" y1="892.00" x2="592" y2="892.00" stroke="#E4EAF0"/>
+<text x="94" y="895.00" text-anchor="end" fill="#637386" font-size="9" font-family="Arial, sans-serif">-0.00943</text>
+<line x1="102" y1="856.00" x2="592" y2="856.00" stroke="#E4EAF0"/>
+<text x="94" y="859.00" text-anchor="end" fill="#637386" font-size="9" font-family="Arial, sans-serif">0.0572</text>
+<line x1="102" y1="820.00" x2="592" y2="820.00" stroke="#E4EAF0"/>
+<text x="94" y="823.00" text-anchor="end" fill="#637386" font-size="9" font-family="Arial, sans-serif">0.124</text>
+<line x1="102" y1="784.00" x2="592" y2="784.00" stroke="#E4EAF0"/>
+<text x="94" y="787.00" text-anchor="end" fill="#637386" font-size="9" font-family="Arial, sans-serif">0.191</text>
+<line x1="102.00" y1="784" x2="102.00" y2="892" stroke="#E4EAF0" stroke-dasharray="3 4"/>
+<text x="102.00" y="909" text-anchor="middle" fill="#637386" font-size="9" font-family="Arial, sans-serif">0</text>
+<line x1="347.00" y1="784" x2="347.00" y2="892" stroke="#E4EAF0" stroke-dasharray="3 4"/>
+<text x="347.00" y="909" text-anchor="middle" fill="#637386" font-size="9" font-family="Arial, sans-serif">500</text>
+<line x1="592.00" y1="784" x2="592.00" y2="892" stroke="#E4EAF0" stroke-dasharray="3 4"/>
+<text x="592.00" y="909" text-anchor="middle" fill="#637386" font-size="9" font-family="Arial, sans-serif">1000</text>
+<polygon points="121.60,831.66 141.20,848.92 160.80,853.81 180.40,856.71 200.00,857.56 219.60,860.10 239.20,861.02 258.80,861.71 278.40,863.20 298.00,863.73 317.60,864.29 337.20,864.29 347.00,864.29 356.80,864.29 376.40,864.40 396.00,864.40 415.60,864.68 435.20,865.07 454.80,865.33 474.40,865.46 494.00,865.46 513.60,865.46 533.20,865.46 552.80,865.58 572.40,865.63 592.00,865.63 592.00,869.10 572.40,869.09 552.80,868.85 533.20,868.68 513.60,868.68 494.00,868.68 474.40,869.19 454.80,869.19 435.20,869.19 415.60,868.34 396.00,868.29 376.40,868.23 356.80,868.23 347.00,868.21 337.20,868.03 317.60,867.63 298.00,867.43 278.40,866.86 258.80,865.93 239.20,865.84 219.60,865.70 200.00,864.16 180.40,863.15 160.80,861.35 141.20,856.78 121.60,849.78" fill="#8A5CB8" opacity="0.16"/>
+<polyline points="121.60,843.22 141.20,854.23 160.80,857.40 180.40,861.18 200.00,862.63 219.60,863.63 239.20,864.19 258.80,864.88 278.40,865.29 298.00,865.44 317.60,865.72 337.20,866.38 347.00,866.38 356.80,866.43 376.40,866.48 396.00,866.65 415.60,866.66 435.20,867.03 454.80,867.37 474.40,867.37 494.00,867.03 513.60,867.03 533.20,867.03 552.80,867.43 572.40,867.80 592.00,867.43" fill="none" stroke="#8A5CB8" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="347.00" cy="866.38" r="4" fill="#8A5CB8" stroke="white" stroke-width="1.5"><title>rea; budget=500; n=30; median=0.0379962</title></circle>
+<circle cx="592.00" cy="867.43" r="4" fill="#8A5CB8" stroke="white" stroke-width="1.5"><title>rea; budget=1000; n=30; median=0.0360455</title></circle>
+<rect x="642" y="736" width="562" height="190" rx="10" fill="#FFFFFF" stroke="#E4EAF0"/>
+<circle cx="661" cy="758" r="5" fill="#45956A"/>
+<text x="674" y="763" fill="#182433" font-size="14" font-weight="700" font-family="Arial, sans-serif" data-method="moead">MOEA/D</text>
+<text x="1190" y="761" text-anchor="end" fill="#637386" font-size="10" font-family="Arial, sans-serif">n at 500 / 1,000: 30 / 30</text>
+<line x1="696" y1="892.00" x2="1186" y2="892.00" stroke="#E4EAF0"/>
+<text x="688" y="895.00" text-anchor="end" fill="#637386" font-size="9" font-family="Arial, sans-serif">-0.00943</text>
+<line x1="696" y1="856.00" x2="1186" y2="856.00" stroke="#E4EAF0"/>
+<text x="688" y="859.00" text-anchor="end" fill="#637386" font-size="9" font-family="Arial, sans-serif">0.0572</text>
+<line x1="696" y1="820.00" x2="1186" y2="820.00" stroke="#E4EAF0"/>
+<text x="688" y="823.00" text-anchor="end" fill="#637386" font-size="9" font-family="Arial, sans-serif">0.124</text>
+<line x1="696" y1="784.00" x2="1186" y2="784.00" stroke="#E4EAF0"/>
+<text x="688" y="787.00" text-anchor="end" fill="#637386" font-size="9" font-family="Arial, sans-serif">0.191</text>
+<line x1="696.00" y1="784" x2="696.00" y2="892" stroke="#E4EAF0" stroke-dasharray="3 4"/>
+<text x="696.00" y="909" text-anchor="middle" fill="#637386" font-size="9" font-family="Arial, sans-serif">0</text>
+<line x1="941.00" y1="784" x2="941.00" y2="892" stroke="#E4EAF0" stroke-dasharray="3 4"/>
+<text x="941.00" y="909" text-anchor="middle" fill="#637386" font-size="9" font-family="Arial, sans-serif">500</text>
+<line x1="1186.00" y1="784" x2="1186.00" y2="892" stroke="#E4EAF0" stroke-dasharray="3 4"/>
+<text x="1186.00" y="909" text-anchor="middle" fill="#637386" font-size="9" font-family="Arial, sans-serif">1000</text>
+<polygon points="715.60,831.66 735.20,850.15 754.80,856.21 774.40,858.73 794.00,860.21 813.60,862.68 833.20,863.05 852.80,864.12 872.40,864.27 892.00,865.02 911.60,866.18 931.20,866.67 941.00,866.84 950.80,867.64 970.40,868.06 990.00,869.48 1009.60,869.44 1029.20,873.35 1048.80,873.42 1068.40,879.79 1088.00,880.95 1107.60,881.47 1127.20,881.52 1146.80,881.59 1166.40,881.79 1186.00,882.23 1186.00,883.28 1166.40,883.22 1146.80,883.05 1127.20,882.77 1107.60,882.68 1088.00,882.22 1068.40,882.02 1048.80,881.89 1029.20,881.47 1009.60,881.46 990.00,881.24 970.40,881.10 950.80,880.73 941.00,880.14 931.20,880.14 911.60,879.93 892.00,879.28 872.40,878.16 852.80,877.44 833.20,876.55 813.60,875.10 794.00,873.08 774.40,871.24 754.80,867.78 735.20,854.61 715.60,849.78" fill="#45956A" opacity="0.16"/>
+<polyline points="715.60,843.22 735.20,852.92 754.80,858.32 774.40,861.82 794.00,863.85 813.60,865.97 833.20,866.71 852.80,866.74 872.40,866.99 892.00,876.51 911.60,873.28 931.20,877.67 941.00,877.67 950.80,879.32 970.40,879.44 990.00,880.58 1009.60,880.77 1029.20,881.02 1048.80,881.33 1068.40,881.44 1088.00,881.80 1107.60,882.03 1127.20,882.22 1146.80,882.39 1166.40,882.55 1186.00,882.67" fill="none" stroke="#45956A" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="941.00" cy="877.67" r="4" fill="#45956A" stroke="white" stroke-width="1.5"><title>moead; budget=500; n=30; median=0.0170983</title></circle>
+<circle cx="1186.00" cy="882.67" r="4" fill="#45956A" stroke="white" stroke-width="1.5"><title>moead; budget=1000; n=30; median=0.00783086</title></circle>
+<rect x="48" y="944" width="562" height="190" rx="10" fill="#FFFFFF" stroke="#E4EAF0"/>
+<circle cx="67" cy="966" r="5" fill="#C85B63"/>
+<text x="80" y="971" fill="#182433" font-size="14" font-weight="700" font-family="Arial, sans-serif" data-method="zc_rank">ZC-Rank</text>
+<text x="596" y="969" text-anchor="end" fill="#637386" font-size="10" font-family="Arial, sans-serif">n at 500 / 1,000: 30 / 30</text>
+<line x1="102" y1="1100.00" x2="592" y2="1100.00" stroke="#E4EAF0"/>
+<text x="94" y="1103.00" text-anchor="end" fill="#637386" font-size="9" font-family="Arial, sans-serif">-0.00943</text>
+<line x1="102" y1="1064.00" x2="592" y2="1064.00" stroke="#E4EAF0"/>
+<text x="94" y="1067.00" text-anchor="end" fill="#637386" font-size="9" font-family="Arial, sans-serif">0.0572</text>
+<line x1="102" y1="1028.00" x2="592" y2="1028.00" stroke="#E4EAF0"/>
+<text x="94" y="1031.00" text-anchor="end" fill="#637386" font-size="9" font-family="Arial, sans-serif">0.124</text>
+<line x1="102" y1="992.00" x2="592" y2="992.00" stroke="#E4EAF0"/>
+<text x="94" y="995.00" text-anchor="end" fill="#637386" font-size="9" font-family="Arial, sans-serif">0.191</text>
+<line x1="102.00" y1="992" x2="102.00" y2="1100" stroke="#E4EAF0" stroke-dasharray="3 4"/>
+<text x="102.00" y="1117" text-anchor="middle" fill="#637386" font-size="9" font-family="Arial, sans-serif">0</text>
+<line x1="347.00" y1="992" x2="347.00" y2="1100" stroke="#E4EAF0" stroke-dasharray="3 4"/>
+<text x="347.00" y="1117" text-anchor="middle" fill="#637386" font-size="9" font-family="Arial, sans-serif">500</text>
+<line x1="592.00" y1="992" x2="592.00" y2="1100" stroke="#E4EAF0" stroke-dasharray="3 4"/>
+<text x="592.00" y="1117" text-anchor="middle" fill="#637386" font-size="9" font-family="Arial, sans-serif">1000</text>
+<polygon points="121.60,999.45 141.20,1010.77 160.80,1013.33 180.40,1033.14 200.00,1050.57 219.60,1052.37 239.20,1053.11 258.80,1054.78 278.40,1056.85 298.00,1056.85 317.60,1059.39 337.20,1062.15 347.00,1062.19 356.80,1064.51 376.40,1067.27 396.00,1074.80 415.60,1075.66 435.20,1075.90 454.80,1075.94 474.40,1076.05 494.00,1076.05 513.60,1076.08 533.20,1076.41 552.80,1077.97 572.40,1078.56 592.00,1079.20 592.00,1080.38 572.40,1080.00 552.80,1079.51 533.20,1078.21 513.60,1076.76 494.00,1076.45 474.40,1076.45 454.80,1076.45 435.20,1076.45 415.60,1076.44 396.00,1076.39 376.40,1075.88 356.80,1075.39 347.00,1074.04 337.20,1073.98 317.60,1071.90 298.00,1064.27 278.40,1063.47 258.80,1061.73 239.20,1060.22 219.60,1060.15 200.00,1058.16 180.40,1050.54 160.80,1022.04 141.20,1017.07 121.60,1007.82" fill="#C85B63" opacity="0.16"/>
+<polyline points="121.60,1002.16 141.20,1014.53 160.80,1016.15 180.40,1043.32 200.00,1053.29 219.60,1053.82 239.20,1055.37 258.80,1058.22 278.40,1059.53 298.00,1060.30 317.60,1063.53 337.20,1066.05 347.00,1066.81 356.80,1069.01 376.40,1074.45 396.00,1075.53 415.60,1076.21 435.20,1076.25 454.80,1076.25 474.40,1076.29 494.00,1076.29 513.60,1076.35 533.20,1077.45 552.80,1078.68 572.40,1079.36 592.00,1079.75" fill="none" stroke="#C85B63" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="347.00" cy="1066.81" r="4" fill="#C85B63" stroke="white" stroke-width="1.5"><title>zc_rank; budget=500; n=30; median=0.0520073</title></circle>
+<circle cx="592.00" cy="1079.75" r="4" fill="#C85B63" stroke="white" stroke-width="1.5"><title>zc_rank; budget=1000; n=30; median=0.0280618</title></circle>
+<text x="620.0" y="1186" text-anchor="middle" fill="#637386" font-size="12" font-family="Arial, sans-serif">Evaluation budget (cache-off uses benchmark calls; other methods use unique evaluations)</text>
+</svg>
