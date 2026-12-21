@@ -190,7 +190,7 @@ def main():
         finally:
             logger.close(ok)
         print(f"seed {seed:02d}: unique={out['achieved_unique']} "
-              f"stopped_by={out['stopped_by']} safeguard_hit={out['safeguard_hit']} "
+              f"stopped_by={out['stopped_by']} safeguard_hit={out.get('safeguard_hit', False)} "
               f"{time.time() - t0:.0f}s")
 
 
