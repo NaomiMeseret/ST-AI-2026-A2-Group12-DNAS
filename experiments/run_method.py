@@ -13,6 +13,7 @@ from pathlib import Path
 from nas_201_api import NASBench201API
 
 from experiments.run_nsga2 import (CONFIG_KEYS, DEFAULT_BENCHMARK, DEFAULTS_IF_MISSING,
+                                   PHASE3_CONFIG_KEYS,
                                    JsonlLogger, git)
 from src.benchmark import Evaluator
 from src.representation import make_rngs
@@ -80,6 +81,7 @@ def run_one(cfg, seed, dataset, api, logger, scores):
     from src.search import run_nsga2
     run_cfg = {k: cfg.get(k, DEFAULTS_IF_MISSING[k]) if k in DEFAULTS_IF_MISSING else cfg[k]
                for k in CONFIG_KEYS}
+    run_cfg.update({k: cfg[k] for k in PHASE3_CONFIG_KEYS if k in cfg})
     run_cfg["seed"] = seed
     return run_nsga2(run_cfg, evaluator, rngs, logger)
 
