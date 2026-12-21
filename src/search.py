@@ -45,7 +45,7 @@ from src.selection.environmental_selection import environmental_selection
 from src.selection.constrained_environmental import constrained_environmental_selection
 from src.selection.constrained_selection import (
     constrained_non_dominated_sort,
-    constrained_tournament_select,
+    constrained_tournament_select_many,
 )
 from src.selection.non_dominated_sort import fast_non_dominated_sort
 from src.selection.parent_selection import tournament_select
@@ -394,12 +394,8 @@ def _violations(population: np.ndarray, latency_fn: LatencyFn | None, cap: float
 
 
 def _parent_indices(rank, crowd, count, rng):
-    """Use the same draws and comparison order as Phase 2 tournament selection."""
-    selected = np.empty(count, dtype=np.int64)
-    for i in range(count):
-        pair = rng.choice(len(rank), size=2, replace=False)
-        selected[i] = constrained_tournament_select(pair, rank, crowd, rng)
-    return selected
+    """Select CDP-aware parent indices using the shared batch tournament API."""
+    return constrained_tournament_select_many(rank, crowd, count, rng)
 
 
 def _select(objectives, violations, mu, constrained, architectures):
