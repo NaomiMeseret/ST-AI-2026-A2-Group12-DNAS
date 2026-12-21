@@ -1,0 +1,2 @@
+dataset,NSGA-II-Repair,NSGA-II-Diversity
+cifar10-valid,0.9986 ± 0.0011,0.9985 ± 0.0011 [=]

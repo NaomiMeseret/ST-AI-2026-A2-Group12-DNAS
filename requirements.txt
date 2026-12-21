@@ -5,3 +5,4 @@ torch==2.5.1
 nas-bench-201==2.1
 pandas
 matplotlib
+statsmodels
