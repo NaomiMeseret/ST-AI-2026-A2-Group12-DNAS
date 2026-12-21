@@ -6,9 +6,8 @@ from functools import cmp_to_key
 import numpy as np
 
 from .constrained_selection import (
-    constrained_non_dominated_sort,
+    _constrained_fronts_ranks_and_crowding,
     crowded_compare,
-    crowding_distance_by_front,
 )
 
 
@@ -31,8 +30,7 @@ def constrained_environmental_selection(
     if not 1 <= int(mu) <= len(values):
         raise ValueError("mu must be between 1 and the number of candidates")
 
-    fronts, ranks = constrained_non_dominated_sort(values, violations)
-    crowding = crowding_distance_by_front(values, fronts)
+    fronts, ranks, crowding = _constrained_fronts_ranks_and_crowding(values, violations)
     survivors: list[int] = []
     for front in fronts:
         remaining = int(mu) - len(survivors)

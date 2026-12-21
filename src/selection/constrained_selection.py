@@ -129,6 +129,24 @@ def constrained_non_dominated_sort(
     return fronts, ranks
 
 
+def _constrained_fronts_ranks_and_crowding(
+    objectives: Sequence[Sequence[float]] | np.ndarray,
+    violations: Sequence[float] | np.ndarray,
+) -> tuple[list[np.ndarray], np.ndarray, np.ndarray]:
+    fronts, ranks = constrained_non_dominated_sort(objectives, violations)
+    crowding = crowding_distance_by_front(objectives, fronts)
+    return fronts, ranks, crowding
+
+
+def constrained_rank_and_crowding(
+    objectives: Sequence[Sequence[float]] | np.ndarray,
+    violations: Sequence[float] | np.ndarray,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Return row-aligned constrained ranks and per-front crowding distances."""
+    _, ranks, crowding = _constrained_fronts_ranks_and_crowding(objectives, violations)
+    return ranks, crowding
+
+
 def crowding_distance_by_front(
     objectives: Sequence[Sequence[float]] | np.ndarray,
     fronts: Iterable[Sequence[int] | np.ndarray],
@@ -195,6 +213,45 @@ def crowding_distance_by_front(
         missing = sorted(set(range(len(values)))-seen)
         raise ValueError(f"fronts must cover every candidate exactly once; missing: {missing}")
     return distances
+
+
+def constrained_tournament_select_many(
+    ranks: Sequence[int] | np.ndarray,
+    crowding: Sequence[float] | np.ndarray,
+    n: int,
+    rng: np.random.Generator,
+) -> np.ndarray:
+    """Select ``n`` winners by sampling distinct pairs with the supplied RNG."""
+    rank_values = np.asarray(ranks)
+    crowd_values = np.asarray(crowding, dtype=float)
+    if rank_values.ndim != 1:
+        raise ValueError("ranks must be one-dimensional")
+    if crowd_values.ndim != 1:
+        raise ValueError("crowding must be one-dimensional")
+    if len(rank_values) != len(crowd_values):
+        raise ValueError("ranks and crowding must have the same length")
+    if isinstance(n, (bool, np.bool_)) or not isinstance(n, (int, np.integer)):
+        raise ValueError("n must be an integer")
+    if n < 0:
+        raise ValueError("n must be non-negative")
+    if len(rank_values) < 2:
+        raise ValueError("tournament selection requires at least two candidates")
+    if not isinstance(rng, np.random.Generator):
+        raise TypeError("rng must be a numpy.random.Generator")
+
+    # Validate the values even for n == 0, when the pair loop does not run.
+    if rank_values.dtype.kind not in "iu" or np.any(rank_values < 0):
+        raise ValueError("ranks must contain non-negative integers")
+    if np.isnan(crowd_values).any() or np.any(crowd_values < 0):
+        raise ValueError("crowding must contain non-negative values or infinity")
+
+    selected = np.empty(int(n), dtype=np.int64)
+    for tournament in range(int(n)):
+        pair = rng.choice(len(rank_values), size=2, replace=False)
+        selected[tournament] = constrained_tournament_select(
+            pair, rank_values, crowd_values, rng
+        )
+    return selected
 
 
 def crowded_compare(rank_a: int, crowding_a: float, rank_b: int, crowding_b: float) -> int:

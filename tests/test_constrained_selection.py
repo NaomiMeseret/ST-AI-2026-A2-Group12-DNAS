@@ -5,12 +5,15 @@ import numpy as np
 from src.selection.constrained_selection import (
     constrained_dominates,
     constrained_non_dominated_sort,
+    constrained_rank_and_crowding,
     constrained_tournament_select,
+    constrained_tournament_select_many,
     crowded_compare,
     crowding_distance_by_front,
 )
 from src.selection.non_dominated_sort import fast_non_dominated_sort
 from src.selection.parent_selection import tournament_select
+from src.selection.ranking import rank_and_crowding
 
 
 class ConstrainedDominanceTests(unittest.TestCase):
@@ -109,6 +112,41 @@ class ConstrainedSortingTests(unittest.TestCase):
 
 
 class CrowdingIntegrationTests(unittest.TestCase):
+    def test_rank_and_crowding_are_aligned_with_population_rows(self):
+        objectives = np.array([[1, 4], [2, 2], [4, 1], [3, 3]], dtype=float)
+        ranks, crowding = constrained_rank_and_crowding(objectives, [0, 0, 0, 0])
+        np.testing.assert_array_equal(ranks, [0, 0, 0, 1])
+        self.assertEqual(ranks.dtype, np.int64)
+        self.assertTrue(np.isinf(crowding[[0, 2]]).all())
+        np.testing.assert_allclose(crowding[[1, 3]], [2.0, 0.0])
+        self.assertTrue(np.issubdtype(crowding.dtype, np.floating))
+
+    def test_all_feasible_rank_and_crowding_match_ordinary_ranking(self):
+        objectives = np.array([[1, 4], [2, 2], [4, 1], [3, 3]], dtype=float)
+        expected_ranks, expected_crowding = rank_and_crowding(objectives)
+        ranks, crowding = constrained_rank_and_crowding(objectives, np.zeros(4))
+        np.testing.assert_array_equal(ranks, expected_ranks)
+        np.testing.assert_array_equal(crowding, expected_crowding)
+
+    def test_empty_rank_and_crowding(self):
+        ranks, crowding = constrained_rank_and_crowding(np.empty((0, 2)), [])
+        self.assertEqual(ranks.dtype, np.int64)
+        self.assertEqual(ranks.size, 0)
+        self.assertEqual(crowding.size, 0)
+
+    def test_rank_and_crowding_reject_invalid_inputs(self):
+        for objectives, violations in (
+            ([[1, 2]], []),
+            ([[1, 2]], [0, 0]),
+            ([[1, np.nan]], [0]),
+            ([1, 2], [0]),
+            (np.empty((0, 0)), []),
+            ([[1, 2]], [-0.1]),
+            ([[1, 2]], [np.inf]),
+        ):
+            with self.subTest(objectives=objectives, violations=violations), self.assertRaises(ValueError):
+                constrained_rank_and_crowding(objectives, violations)
+
     def test_boundary_and_interior_distances(self):
         objectives = np.array([[0, 3], [1, 2], [2, 1], [3, 0]], dtype=float)
         distances = crowding_distance_by_front(objectives, [np.arange(4)])
@@ -153,6 +191,62 @@ class CrowdingIntegrationTests(unittest.TestCase):
 
 
 class CrowdedComparisonAndTournamentTests(unittest.TestCase):
+    def test_many_tournaments_return_int64_and_reproduce_seeded_manual_calls(self):
+        ranks = np.array([0, 0, 1, 2], dtype=np.int64)
+        crowding = np.array([1.0, 2.0, np.inf, 0.5])
+        actual = constrained_tournament_select_many(
+            ranks, crowding, 25, np.random.default_rng(44)
+        )
+        rng = np.random.default_rng(44)
+        expected = np.empty(25, dtype=np.int64)
+        for i in range(len(expected)):
+            pair = rng.choice(len(ranks), size=2, replace=False)
+            expected[i] = constrained_tournament_select(pair, ranks, crowding, rng)
+        np.testing.assert_array_equal(actual, expected)
+        self.assertEqual(actual.dtype, np.int64)
+
+    def test_many_tournaments_allow_repeated_winners(self):
+        selected = constrained_tournament_select_many(
+            [0, 1], [1.0, 1.0], 12, np.random.default_rng(7)
+        )
+        self.assertEqual(selected.tolist(), [0] * 12)
+
+    def test_many_tournament_rng_use_only_adds_tie_break_draws(self):
+        ranks = [0, 1, 2]
+        crowding = [1.0, 1.0, 1.0]
+        actual_rng = np.random.default_rng(91)
+        expected_rng = np.random.default_rng(91)
+        constrained_tournament_select_many(ranks, crowding, 10, actual_rng)
+        for _ in range(10):
+            expected_rng.choice(len(ranks), size=2, replace=False)
+        self.assertEqual(actual_rng.integers(1000), expected_rng.integers(1000))
+
+        tied_rng = np.random.default_rng(92)
+        expected_tied_rng = np.random.default_rng(92)
+        constrained_tournament_select_many([0, 0], [1.0, 1.0], 1, tied_rng)
+        expected_tied_rng.choice(2, size=2, replace=False)
+        expected_tied_rng.integers(2)
+        self.assertEqual(tied_rng.integers(1000), expected_tied_rng.integers(1000))
+
+    def test_many_tournament_validates_inputs(self):
+        valid_rng = np.random.default_rng(0)
+        for ranks, crowding, n, rng in (
+            ([0], [0.0], 0, valid_rng),
+            ([0, 1], [0.0], 1, valid_rng),
+            ([[0, 1]], [0.0], 1, valid_rng),
+            ([0, -1], [0.0, 1.0], 1, valid_rng),
+            ([0.0, 1.0], [0.0, 1.0], 1, valid_rng),
+            ([0, 1], [0.0, np.nan], 1, valid_rng),
+            ([0, 1], [-1.0, 0.0], 1, valid_rng),
+            ([0, 1], [0.0, 1.0], -1, valid_rng),
+            ([0, 1], [0.0, 1.0], 1.0, valid_rng),
+            ([0, 1], [0.0, 1.0], True, valid_rng),
+        ):
+            with self.subTest(ranks=ranks, crowding=crowding, n=n), self.assertRaises(ValueError):
+                constrained_tournament_select_many(ranks, crowding, n, rng)
+        with self.assertRaises(TypeError):
+            constrained_tournament_select_many([0, 1], [0, 1], 1, None)
+
     def test_comparison_order_and_ties(self):
         self.assertEqual(crowded_compare(0, 0.1, 1, np.inf), -1)
         self.assertEqual(crowded_compare(1, np.inf, 1, 2.0), -1)
