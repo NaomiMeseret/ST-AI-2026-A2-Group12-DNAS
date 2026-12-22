@@ -25,7 +25,7 @@ from src.proposal import ProposalCounters, Status, budget_used, n_calls, process
 from src.representation import initial_population
 from src.runlog import EvaluationHistory
 
-from .common import check_interfaces, header_record, validated_baseline_config
+from .common import archive_log_fields, check_interfaces, header_record, validated_baseline_config
 
 W_ERROR = 0.5
 W_FLOPS = 0.5
@@ -104,8 +104,10 @@ def run_regularized_evolution(config, evaluator, rngs, logger) -> dict:
         "stopped_by": stopped_by,
         "total_proposals": n_proposals,
         "n_calls": n_calls(evaluator),
+        "safeguard_hit": stopped_by == "safeguard",
         **counters.as_dict(),
         "history": history.as_dict(),
     }
+    result.update(archive_log_fields(evaluator))
     logger.log(result)
     return result

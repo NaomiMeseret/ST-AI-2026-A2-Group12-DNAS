@@ -40,10 +40,22 @@ def infeasible_on_front(exact):
 def non_dominated(points):
     """Return the non-dominated rows (minimisation), duplicates removed."""
     p = np.unique(np.asarray(points, dtype=float).reshape(-1, 2), axis=0)
+
+    if len(p) <= 1:
+        return p
+
+    # Sort by f1, then f2. In 2D, a point is non-dominated
+    # only if its f2 is strictly better than all earlier points.
+    p = p[np.lexsort((p[:, 1], p[:, 0]))]
+
     keep = []
-    for i, a in enumerate(p):
-        if not np.any(np.all(p <= a, axis=1) & np.any(p < a, axis=1)):
+    best_f2 = float("inf")
+
+    for i, (_, f2) in enumerate(p):
+        if f2 < best_f2:
             keep.append(i)
+            best_f2 = f2
+
     return p[keep]
 
 

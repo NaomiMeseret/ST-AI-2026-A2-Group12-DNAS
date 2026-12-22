@@ -13,10 +13,20 @@ Every proposal goes through src.proposal.process_proposal.
 """
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 
 import numpy as np
 
+from src.archive import (
+    AllClassesEvaluated,
+    BudgetExhausted,
+    ClassBudgetWrapper,
+    HashFlags,
+    ProposalCapReached,
+    initial_population_classes,
+    mutate_active_edge,
+)
+from src.hashing import canonical_representative
 from src.representation import (
     Arch,
     as_arch,
@@ -27,11 +37,30 @@ from src.representation import (
     population_to_indices,
 )
 from src.operators import crossover, mutate
+from src.operators.moaco import (
+    ant_construction_probabilities,
+    initialize_pheromones,
+    moaco_offspring_count,
+    update_pheromones,
+)
+from src.operators.mopso import MOPSOParameters, Particle, initialize_particle
+from src.proposal_components import (
+    ComponentProposal,
+    MOACOProposalComponent,
+    MOPSOProposalComponent,
+    RandInjectProposalComponent,
+    component_proposal_count,
+)
 from src.proposal import (
     ProposalCounters, Status, budget_used, n_calls, process_proposal, validate_cache_mode,
 )
 from src.runlog import EvaluationHistory, revision
 from src.selection.environmental_selection import environmental_selection
+from src.selection.constrained_environmental import constrained_environmental_selection
+from src.selection.constrained_selection import (
+    constrained_non_dominated_sort,
+    constrained_tournament_select_many,
+)
 from src.selection.non_dominated_sort import fast_non_dominated_sort
 from src.selection.parent_selection import tournament_select
 from src.selection.ranking import rank_and_crowding
@@ -177,8 +206,20 @@ def _generation_record(
     }
 
 
-def run_nsga2(config: dict, evaluator, rngs, logger) -> dict:
+def run_nsga2(config: dict, evaluator, rngs, logger, *, latency_fn=None) -> dict:
     """Run NSGA-II and return the final population, objectives, and stop data."""
+    if isinstance(config, Mapping) and any(
+        key in config for key in (
+            "hash_dedup", "class_wrapper", "cdp_enabled", "moaco_enabled",
+            "moaco_alpha", "moaco_beta", "moaco_tau0", "moaco_rho",
+            "moaco_tau_min", "moaco_gamma", "mopso_enabled",
+            "mopso_inertia", "mopso_cognitive", "mopso_social",
+            "mopso_velocity_limit", "randinject_enabled",
+        )
+    ):
+        return _run_nsga2_phase3(
+            config, evaluator, rngs, logger, latency_fn=latency_fn
+        )
     cfg = _validated_config(config)
     if not all(hasattr(evaluator, name) for name in ("evaluate", "is_cached", "n_unique", "n_trials")):
         raise TypeError("evaluator does not implement the required interface")
@@ -349,3 +390,477 @@ def run_nsga2(config: dict, evaluator, rngs, logger) -> dict:
         "generations_completed": generations_completed,
         "safeguard_hit": safeguard_hit,
     }
+
+
+"""Phase 3 NSGA-II-Repair loop using the existing Phase 2 operators and Naomi's CDP API.
+
+This entry point is additive: ``run_nsga2`` remains the frozen Phase 2 path. The
+new runner supports class deduplication, the shared lookup wrapper, optional
+latency-cap CDP, and constrained survivor selection on mock or real latency.
+"""
+LatencyFn = Callable[[Arch], float]
+
+
+def _violations(population: np.ndarray, latency_fn: LatencyFn | None, cap: float | None) -> np.ndarray:
+    if latency_fn is None:
+        return np.zeros(len(population), dtype=float)
+    result = np.empty(len(population), dtype=float)
+    for i, row in enumerate(population):
+        latency = float(latency_fn(as_arch(row)))
+        if not np.isfinite(latency) or latency < 0:
+            raise ValueError("latency_fn must return finite, non-negative latency")
+        result[i] = max(0.0, latency - float(cap))
+    return result
+
+
+def _parent_indices(rank, crowd, count, rng):
+    """Select CDP-aware parent indices using the shared batch tournament API."""
+    return constrained_tournament_select_many(rank, crowd, count, rng)
+
+
+def _select(objectives, violations, mu, constrained, architectures):
+    if constrained:
+        return constrained_environmental_selection(objectives, violations, mu)
+    selected = environmental_selection(objectives, mu, X=architectures)
+    rank, crowd = rank_and_crowding(objectives)
+    return selected, rank, crowd
+
+
+def _run_nsga2_phase3(
+    config: Mapping,
+    evaluator,
+    rngs,
+    logger,
+    *,
+    latency_fn: LatencyFn | None = None,
+) -> dict:
+    """Run NSGA-II-Repair with optional canonical classes and latency CDP.
+
+    ``latency_fn`` returns latency for one architecture. When ``cdp_enabled`` is
+    true, ``latency_cap`` is required and violation is ``max(0, latency-cap)``.
+    If class wrapping is enabled, callers may pass a base evaluator or an
+    already-created matching :class:`ClassBudgetWrapper`.
+    """
+    if not isinstance(config, Mapping):
+        raise ValueError("config must be a mapping")
+    cfg = _validated_config(config)
+    flags = HashFlags.from_config(dict(config))
+    cdp_enabled = config.get("cdp_enabled", False)
+    if not isinstance(cdp_enabled, bool):
+        raise ValueError("cdp_enabled must be a boolean")
+    cap = config.get("latency_cap")
+    if cdp_enabled:
+        if latency_fn is None:
+            raise ValueError("cdp_enabled requires latency_fn")
+        if isinstance(cap, bool) or not isinstance(cap, (int, float, np.number)) or not np.isfinite(cap) or cap < 0:
+            raise ValueError("cdp_enabled requires a finite non-negative latency_cap")
+    elif latency_fn is not None:
+        raise ValueError("latency_fn is only used when cdp_enabled is true")
+
+    moaco_enabled = config.get("moaco_enabled", False)
+    if not isinstance(moaco_enabled, bool):
+        raise ValueError("moaco_enabled must be a boolean")
+    mopso_enabled = config.get("mopso_enabled", False)
+    if not isinstance(mopso_enabled, bool):
+        raise ValueError("mopso_enabled must be a boolean")
+    randinject_enabled = config.get("randinject_enabled", False)
+    if not isinstance(randinject_enabled, bool):
+        raise ValueError("randinject_enabled must be a boolean")
+    enabled_components = sum((moaco_enabled, mopso_enabled, randinject_enabled))
+    if enabled_components > 1:
+        raise ValueError("MOACO, MOPSO, and RandInject are separate configurations")
+    moaco_cfg = {
+        "alpha": config.get("moaco_alpha", 1.0),
+        "beta": config.get("moaco_beta", 0.0),
+        "tau0": config.get("moaco_tau0", 1.0),
+        "rho": config.get("moaco_rho", 0.1),
+        "tau_min": config.get("moaco_tau_min", 1e-6),
+        "gamma": config.get("moaco_gamma", 0.3),
+    }
+    if moaco_enabled:
+        if not config.get("hash_dedup", False) or not config.get("class_wrapper", False):
+            raise ValueError("moaco_enabled requires hash_dedup=True and class_wrapper=True")
+        if not cfg["cache_enabled"]:
+            raise ValueError("moaco_enabled requires cache_enabled=True")
+        if moaco_cfg["gamma"] != 0.3:
+            raise ValueError("moaco_gamma must be 0.3 for the approved component allocation")
+        pheromone_check = initialize_pheromones(moaco_cfg["tau0"])
+        if moaco_cfg["tau_min"] > moaco_cfg["tau0"]:
+            raise ValueError("moaco_tau_min cannot exceed moaco_tau0")
+        ant_construction_probabilities(
+            pheromone_check, alpha=moaco_cfg["alpha"], beta=moaco_cfg["beta"]
+        )
+        update_pheromones(
+            pheromone_check, (), rho=moaco_cfg["rho"], tau_min=moaco_cfg["tau_min"]
+        )
+        moaco_cfg["n_ant"] = moaco_offspring_count(cfg["lam"], 0.3)
+
+    mopso_parameters = None
+    if mopso_enabled:
+        parameter_keys = (
+            "mopso_inertia", "mopso_cognitive", "mopso_social", "mopso_velocity_limit"
+        )
+        missing = [name for name in parameter_keys if name not in config]
+        if missing:
+            raise ValueError(
+                "mopso_enabled requires explicit configuration values: "
+                + ", ".join(missing)
+            )
+        mopso_parameters = MOPSOParameters(
+            inertia=config["mopso_inertia"],
+            cognitive=config["mopso_cognitive"],
+            social=config["mopso_social"],
+            velocity_limit=config["mopso_velocity_limit"],
+        )
+
+    n_component = (
+        moaco_cfg["n_ant"] if moaco_enabled
+        else component_proposal_count(cfg["lam"]) if mopso_enabled or randinject_enabled
+        else 0
+    )
+
+    if flags.class_wrapper:
+        if not cfg["cache_enabled"]:
+            raise ValueError("ClassBudgetWrapper currently requires cache_enabled=True")
+        representative_rule = config.get("representative_rule", "min_encoding")
+        if isinstance(evaluator, ClassBudgetWrapper):
+            if (evaluator.mode != flags.mode or evaluator.budget != cfg["max_unique"]
+                    or evaluator.representative_rule != representative_rule):
+                raise ValueError("supplied class wrapper mode/budget does not match config")
+            wrapped = evaluator
+        else:
+            wrapped = ClassBudgetWrapper(
+                evaluator, cfg["max_unique"], mode=flags.mode,
+                representative_rule=representative_rule,
+                max_raw_proposals=cfg["max_proposals"],
+            )
+        evaluator = wrapped
+    elif flags.hash_dedup:
+        raise ValueError("hash_dedup requires class_wrapper")
+
+    if not all(callable(getattr(evaluator, name, None)) for name in
+               ("evaluate", "is_cached", "n_unique", "n_trials")):
+        raise TypeError("evaluator does not implement the required interface")
+    validate_cache_mode(evaluator, cfg["cache_enabled"])
+    if evaluator.n_unique() != 0:
+        raise ValueError("run_nsga2_phase3 requires an empty evaluator/archive")
+    if cfg["repair_enabled"] and getattr(rngs, "repair", None) is None:
+        raise TypeError("repair_enabled requires rngs.repair")
+    if not callable(getattr(logger, "log", None)):
+        raise TypeError("logger must provide log(record_dict)")
+
+    population = initial_population_classes(rngs.init, cfg["mu"], hash_dedup=flags.hash_dedup)
+    if flags.hash_dedup:
+        population = np.asarray([canonical_representative(row) for row in population], dtype=np.int64)
+    objectives = np.asarray([evaluator.evaluate(as_arch(row)) for row in population], dtype=float)
+    violation_values = _violations(population, latency_fn if cdp_enabled else None, cap)
+    history = EvaluationHistory()
+    for row, value in zip(population, objectives):
+        history.add(as_arch(row), value)
+
+    run_revision = revision()
+    component = None
+    particle_states: list[Particle] | None = None
+    if moaco_enabled:
+        component = MOACOProposalComponent(
+            alpha=moaco_cfg["alpha"], beta=moaco_cfg["beta"],
+            tau0=moaco_cfg["tau0"], rho=moaco_cfg["rho"],
+            tau_min=moaco_cfg["tau_min"],
+        )
+    elif mopso_enabled:
+        assert mopso_parameters is not None
+        particle_states = [
+            initialize_particle(
+                row, objectives[i], violation_values[i], particle_id=i,
+                velocity_limit=mopso_parameters.velocity_limit,
+            )
+            for i, row in enumerate(population)
+        ]
+        component = MOPSOProposalComponent(particle_states, mopso_parameters)
+    elif randinject_enabled:
+        component = RandInjectProposalComponent()
+
+    header = {
+        "seed": int(cfg["seed"]), "variant": cfg["variant"],
+        "config": dict(config), "commit": run_revision, "tested_commit": run_revision,
+        "hash_dedup": flags.hash_dedup, "class_wrapper": flags.class_wrapper,
+        "cdp_enabled": cdp_enabled, "latency_cap": cap,
+        "component": component.name if component is not None else "none",
+        "component_proposal_count": n_component,
+        "nsga2_proposal_count": cfg["lam"] - n_component,
+        "initial_population": [int(i) for i in population_to_indices(population)],
+        "initial_population_hash": population_hash(population),
+    }
+    if moaco_enabled:
+        header["moaco"] = {
+            **moaco_cfg, "pheromones": component.pheromones.tolist(),
+        }
+    if mopso_enabled:
+        header["mopso"] = {
+            "inertia": mopso_parameters.inertia,
+            "cognitive": mopso_parameters.cognitive,
+            "social": mopso_parameters.social,
+            "velocity_limit": mopso_parameters.velocity_limit,
+            "particle_count": len(particle_states),
+        }
+    logger.log(header)
+
+    counters = ProposalCounters()
+    n_proposals = cfg["mu"]
+    generations_completed = 0
+    stopped_by = (
+        "max_unique" if budget_used(evaluator, cfg["cache_enabled"]) >= cfg["max_unique"]
+        else "max_generations" if cfg["max_generations"] == 0
+        else None
+    )
+    archive_counts = getattr(evaluator, "counters", None)
+
+    initial_fronts = (
+        constrained_non_dominated_sort(objectives, violation_values)[0]
+        if cdp_enabled else fast_non_dominated_sort(objectives)
+    )
+    initial_front = initial_fronts[0] if initial_fronts else np.empty(0, dtype=np.int64)
+    initial_record = {
+        "generation": 0,
+        "n_unique": int(evaluator.n_unique()), "n_calls": n_calls(evaluator),
+        "n_proposals": n_proposals, **counters.as_dict(),
+        "population": [int(i) for i in population_to_indices(population)],
+        "population_F": objectives.tolist(),
+        "population_violations": violation_values.tolist(),
+        "front": [int(i) for i in initial_front],
+        "front_F": objectives[initial_front].tolist(),
+        "cdp_enabled": cdp_enabled, "safeguard_hit": False,
+    }
+    if callable(archive_counts):
+        initial_record["archive"] = archive_counts()
+    logger.log(initial_record)
+
+    while stopped_by is None:
+        _, rank, crowd = _select(
+            objectives, violation_values, len(population), cdp_enabled, population
+        )
+        nsga2_proposals = cfg["lam"] - n_component
+        # Preserve the existing MOACO tournament stream; the other component
+        # variants draw only the parents needed for their NSGA-II share.
+        parent_draw_count = cfg["lam"] if moaco_enabled else nsga2_proposals
+        if cdp_enabled:
+            parent_indices = _parent_indices(rank, crowd, parent_draw_count, rngs.selection)
+        else:
+            parent_indices = tournament_select(rank, crowd, parent_draw_count, rngs.selection)
+
+        if component is not None:
+            component.begin_generation(
+                population, objectives, violation_values, n_component,
+                rngs.variation, cdp_enabled=cdp_enabled,
+            )
+
+        accepted: list[Arch] = []
+        accepted_objectives: list[tuple[float, float]] = []
+        accepted_violations: list[float] = []
+        accepted_particle_states: list[Particle] = []
+        pending: list[Arch] = []
+        pair_number = 0
+        stop_generation = False
+        proposal_slots = 0
+        moaco_proposals = 0
+        mopso_proposals = 0
+        randinject_proposals = 0
+        other_proposals = 0
+        while len(accepted) < cfg["lam"] and (
+            component is None or n_component == 0 or proposal_slots < cfg["lam"]
+        ):
+            if budget_used(evaluator, cfg["cache_enabled"]) >= cfg["max_unique"]:
+                stopped_by = "max_unique"
+                break
+            if n_proposals >= cfg["max_proposals"]:
+                stopped_by = "safeguard"
+                stop_generation = True
+                break
+
+            is_component_slot = proposal_slots < n_component
+            if n_component > 0:
+                proposal_slots += 1
+            component_proposal: ComponentProposal | None = None
+            if is_component_slot:
+                assert component is not None
+                component_proposal = component.propose(
+                    population, objectives, violation_values, rngs.variation
+                )
+                child = component_proposal.architecture
+                if component_proposal.source == "moaco":
+                    moaco_proposals += 1
+                elif component_proposal.source == "mopso":
+                    mopso_proposals += 1
+                elif component_proposal.source == "randinject":
+                    randinject_proposals += 1
+                else:
+                    raise ValueError(f"unknown proposal component: {component_proposal.source}")
+            else:
+                other_proposals += 1
+                if not pending:
+                    i = (pair_number * 2) % len(parent_indices)
+                    j = (i + 1) % len(parent_indices)
+                    pending.extend(crossover(
+                        as_arch(population[parent_indices[i]]),
+                        as_arch(population[parent_indices[j]]), rngs.variation, pc=cfg["pc"],
+                    ))
+                    pair_number += 1
+                child = pending.pop(0)
+
+            mutation_attempts = 0 if is_component_slot else 1
+            fallback_proposal = 0
+            if is_component_slot:
+                pass
+            elif flags.hash_dedup and cfg["mutation_enabled"]:
+                attempt_limit = min(int(config.get("mutate_attempt_limit", 10)),
+                                    cfg["max_proposals"] - n_proposals)
+                if attempt_limit < 1:
+                    stopped_by, stop_generation = "safeguard", True
+                    break
+                try:
+                    outcome = mutate_active_edge(
+                        child, rngs.variation, evaluator, pm=cfg["pm"],
+                        attempt_limit=attempt_limit,
+                    )
+                except AllClassesEvaluated:
+                    stopped_by = "all_classes_evaluated"
+                    stop_generation = True
+                    break
+                except ProposalCapReached:
+                    stopped_by = "safeguard"
+                    stop_generation = True
+                    break
+                child = outcome.arch
+                mutation_attempts = outcome.attempts
+                fallback_proposal = int(outcome.fallback)
+            elif not is_component_slot:
+                child = mutate(child, rngs.variation, pm=cfg["pm"],
+                               enabled=bool(cfg["mutation_enabled"]))
+
+            n_proposals += (1 if is_component_slot else mutation_attempts + fallback_proposal)
+            try:
+                result = process_proposal(
+                    child, evaluator, counters, repair_enabled=cfg["repair_enabled"],
+                    cache_enabled=cfg["cache_enabled"], repair_rng=rngs.repair,
+                )
+            except BudgetExhausted:
+                stopped_by = "max_unique"
+                stop_generation = True
+                break
+            except ProposalCapReached:
+                stopped_by = "safeguard"
+                stop_generation = True
+                break
+            if result.status is not Status.EVALUATED:
+                discard = getattr(evaluator, "discard_precounted_proposal", None)
+                if callable(discard) and result.status not in (Status.DUPLICATE,):
+                    discard()
+                continue
+            accepted_arch = (
+                canonical_representative(result.arch) if flags.hash_dedup else result.arch
+            )
+            accepted_violation = _violations(
+                np.asarray([accepted_arch]), latency_fn if cdp_enabled else None, cap
+            )[0]
+            accepted.append(accepted_arch)
+            accepted_objectives.append(result.objectives)
+            accepted_violations.append(accepted_violation)
+            history.add(result.arch, result.objectives)
+            if mopso_enabled:
+                if component_proposal is not None:
+                    accepted_proposal = component.after_evaluation(
+                        component_proposal, accepted_arch, result.objectives,
+                        accepted_violation,
+                    )
+                    accepted_particle_states.append(accepted_proposal.state)
+                else:
+                    accepted_particle_states.append(component.state_for_nsga2(
+                        accepted_arch, result.objectives, accepted_violation
+                    ))
+
+        if accepted:
+            combined_population = np.vstack((population, np.asarray(accepted, dtype=np.int64)))
+            combined_objectives = np.vstack((objectives, np.asarray(accepted_objectives, dtype=float)))
+            combined_violations = np.concatenate((violation_values, np.asarray(accepted_violations)))
+        else:
+            combined_population, combined_objectives, combined_violations = (
+                population, objectives, violation_values
+            )
+        if mopso_enabled:
+            combined_particle_states = list(particle_states) + accepted_particle_states
+        survivors, ranks, crowding = _select(
+            combined_objectives, combined_violations, cfg["mu"], cdp_enabled, combined_population
+        )
+        population = combined_population[survivors]
+        objectives = combined_objectives[survivors]
+        violation_values = combined_violations[survivors]
+        if mopso_enabled:
+            particle_states = [combined_particle_states[int(i)] for i in survivors]
+            component.set_survivors(particle_states)
+        generations_completed += 1
+
+        if cdp_enabled:
+            fronts, _ = constrained_non_dominated_sort(objectives, violation_values)
+            first_front = fronts[0]
+        else:
+            fronts = fast_non_dominated_sort(objectives)
+            first_front = fronts[0] if fronts else np.empty(0, dtype=np.int64)
+        record = {
+            "generation": generations_completed,
+            "n_unique": int(evaluator.n_unique()), "n_calls": n_calls(evaluator),
+            "n_proposals": n_proposals, **counters.as_dict(),
+            "population": [int(i) for i in population_to_indices(population)],
+            "population_F": objectives.tolist(),
+            "population_violations": violation_values.tolist(),
+            "front": [int(i) for i in first_front],
+            "front_F": objectives[first_front].tolist(),
+            "cdp_enabled": cdp_enabled, "safeguard_hit": stopped_by == "safeguard",
+        }
+        if callable(archive_counts):
+            record["archive"] = archive_counts()
+        record["component"] = component.name if component is not None else "none"
+        record["component_proposals"] = moaco_proposals + mopso_proposals + randinject_proposals
+        record["nsga2_proposals"] = other_proposals
+        if moaco_enabled:
+            record["moaco_proposals"] = moaco_proposals
+            record["other_proposals"] = other_proposals
+            record["moaco_offspring_target"] = moaco_cfg["n_ant"]
+            record["pheromones"] = component.pheromones.tolist()
+        if mopso_enabled:
+            record["mopso_proposals"] = mopso_proposals
+            record["mopso_particle_ids"] = [particle.particle_id for particle in particle_states]
+        if randinject_enabled:
+            record["randinject_proposals"] = randinject_proposals
+        logger.log(record)
+        if stop_generation:
+            break
+        if budget_used(evaluator, cfg["cache_enabled"]) >= cfg["max_unique"]:
+            stopped_by = "max_unique"
+        elif generations_completed >= cfg["max_generations"]:
+            stopped_by = "max_generations"
+
+    if stopped_by is None:
+        stopped_by = "max_generations"
+    final = {
+        "achieved_unique": int(evaluator.n_unique()), "stopped_by": stopped_by,
+        "total_proposals": n_proposals, "n_calls": n_calls(evaluator),
+        **counters.as_dict(), "history": history.as_dict(),
+        "generations_completed": generations_completed,
+    }
+    if callable(archive_counts):
+        final["archive"] = archive_counts()
+        evaluator.check_identities()
+    if mopso_enabled:
+        final["mopso_particles"] = [
+            {
+                "particle_id": particle.particle_id,
+                "position": list(particle.position),
+                "velocity": particle.velocity.tolist(),
+                "personal_best_position": list(particle.personal_best_position),
+                "personal_best_objectives": list(particle.personal_best_objectives),
+                "personal_best_violation": particle.personal_best_violation,
+            }
+            for particle in particle_states
+        ]
+    logger.log(final)
+    return final

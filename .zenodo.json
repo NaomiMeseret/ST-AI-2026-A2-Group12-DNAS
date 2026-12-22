@@ -1,0 +1,42 @@
+{
+  "title": "Group 12 – NSGA-II with repair, canonical hashing and constrained dominance for discrete neural architecture search on NAS-Bench-201",
+  "upload_type": "software",
+  "description": "Code, configurations, run logs and analysis scripts for the Group 12 paper in Selected Topics in AI, Assignment 2 (Addis Ababa University, School of Information Technology and Engineering). Includes a from-scratch NSGA-II with connectivity repair, canonical hashing, constrained dominance, MOACO and MOPSO components, baselines (random search, regularized evolution, MOEA/D, zero-cost ranking) and the 30-seed evaluation.",
+  "creators": [
+    {
+      "name": "Mulatu, Naomi Meseret",
+      "affiliation": "Addis Ababa University"
+    },
+    {
+      "name": "Haile, Feven Tewelde",
+      "affiliation": "Addis Ababa University"
+    },
+    {
+      "name": "Mihret, Mahlet Adane",
+      "affiliation": "Addis Ababa University"
+    },
+    {
+      "name": "Daba, Meklit Workineh",
+      "affiliation": "Addis Ababa University"
+    },
+    {
+      "name": "Geda, Milki Legesse",
+      "affiliation": "Addis Ababa University"
+    },
+    {
+      "name": "Addis, Rahel Yabebal",
+      "affiliation": "Addis Ababa University"
+    }
+  ],
+  "keywords": [
+    "neural architecture search",
+    "NSGA-II",
+    "NAS-Bench-201",
+    "constrained dominance",
+    "canonical hashing",
+    "multi-objective optimization"
+  ],
+  "license": "MIT",
+  "access_right": "open",
+  "language": "eng"
+}

@@ -11,7 +11,7 @@ from src.proposal import ProposalCounters, Status, budget_used, n_calls, process
 from src.representation import SPACE_SIZE, from_index
 from src.runlog import EvaluationHistory
 
-from .common import check_interfaces, header_record, validated_baseline_config
+from .common import archive_log_fields, check_interfaces, header_record, validated_baseline_config
 
 
 def run_random_search(config, evaluator, rngs, logger) -> dict:
@@ -46,8 +46,10 @@ def run_random_search(config, evaluator, rngs, logger) -> dict:
         "stopped_by": stopped_by,
         "total_proposals": n_proposals,
         "n_calls": n_calls(evaluator),
+        "safeguard_hit": stopped_by == "safeguard",
         **counters.as_dict(),
         "history": history.as_dict(),
     }
+    result.update(archive_log_fields(evaluator))
     logger.log(result)
     return result

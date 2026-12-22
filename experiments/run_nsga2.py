@@ -14,6 +14,7 @@ import numpy as np
 from nas_201_api import NASBench201API
 
 from src.benchmark import Evaluator
+from src.benchmark.architecture import arch_to_benchmark_string
 from src.representation import make_rngs
 from src.runlog import read_evaluation_history, write_evaluation_sidecar
 from src.search import run_nsga2
@@ -25,6 +26,10 @@ CONFIG_KEYS = ("variant", "mu", "lam", "max_generations", "max_unique",
 # Keys older configs do not have: the main protocol uses repair and caching.
 DEFAULTS_IF_MISSING = {"genotype_aware_selection": False, "repair_enabled": True,
                        "cache_enabled": True}
+
+# continue through the original search entry point without changing their logs.
+PHASE3_CONFIG_KEYS = ("hash_dedup", "class_wrapper", "cdp_enabled", "latency_cap",
+                      "representative_rule", "mutate_attempt_limit")
 DEFAULT_BENCHMARK = Path("data/NAS-Bench-201-v1_1-096897.pth")
 
 
@@ -69,6 +74,47 @@ class JsonlLogger:
         self._f.close()
         if complete:
             self.tmp.replace(self.path)
+
+
+
+def benchmark_dataset(dataset):
+    """Map experiment config dataset names to NAS-Bench-201 API keys."""
+    mapping = {
+        "cifar10": "cifar10-valid",
+        "cifar10-valid": "cifar10-valid",
+        "cifar100": "cifar100",
+        "ImageNet16-120": "ImageNet16-120",
+    }
+    try:
+        return mapping[dataset]
+    except KeyError:
+        raise ValueError(f"Unsupported benchmark dataset: {dataset}") from None
+
+
+def make_latency_fn(api, dataset):
+    """Return a cached NAS-Bench-201 latency lookup, in seconds."""
+    latency_dataset = benchmark_dataset(dataset)
+    cache = {}
+
+    def latency_fn(arch):
+        key = tuple(int(x) for x in arch)
+        if key not in cache:
+            benchmark_arch = arch_to_benchmark_string(key)
+            index = api.query_index_by_arch(benchmark_arch)
+            if index == -1:
+                raise ValueError(
+                    f"Architecture not found in NAS-Bench-201: {benchmark_arch}"
+                )
+
+            latency = float(api.get_latency(index, latency_dataset, hp="12"))
+            if not np.isfinite(latency) or latency < 0:
+                raise ValueError(f"Invalid benchmark latency: {latency}")
+
+            cache[key] = latency
+
+        return cache[key]
+
+    return latency_fn
 
 
 def main():
@@ -116,6 +162,7 @@ def main():
             k: cfg.get(k, DEFAULTS_IF_MISSING[k]) if k in DEFAULTS_IF_MISSING else cfg[k]
             for k in CONFIG_KEYS
         }
+        run_cfg.update({k: cfg[k] for k in PHASE3_CONFIG_KEYS if k in cfg})
         run_cfg["seed"] = seed
 
 
@@ -123,7 +170,19 @@ def main():
         try:
             # cache_enabled=False needs the evaluator from docs/interfaces.md Section 4
             ev_kwargs = {} if run_cfg["cache_enabled"] else {"cache_enabled": False}
-            out = run_nsga2(run_cfg, Evaluator(api=api, **ev_kwargs), make_rngs(seed), logger)
+            if run_cfg.get("cdp_enabled", False):
+                dataset = benchmark_dataset(cfg.get("dataset", "cifar10-valid"))
+                evaluator = Evaluator(api=api, dataset=dataset, **ev_kwargs)
+                latency_fn = make_latency_fn(api, dataset)
+                out = run_nsga2(
+                    run_cfg, evaluator, make_rngs(seed), logger,
+                    latency_fn=latency_fn
+                )
+            else:
+                out = run_nsga2(
+                    run_cfg, Evaluator(api=api, **ev_kwargs),
+                    make_rngs(seed), logger
+                )
             write_evaluation_sidecar(
                 sidecar, out["history"]
             )
@@ -131,7 +190,7 @@ def main():
         finally:
             logger.close(ok)
         print(f"seed {seed:02d}: unique={out['achieved_unique']} "
-              f"stopped_by={out['stopped_by']} safeguard_hit={out['safeguard_hit']} "
+              f"stopped_by={out['stopped_by']} safeguard_hit={out.get('safeguard_hit', False)} "
               f"{time.time() - t0:.0f}s")
 
 
