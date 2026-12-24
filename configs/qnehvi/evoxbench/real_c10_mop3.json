@@ -1,0 +1,69 @@
+{
+  "mode": "real",
+  "benchmark": "evoxbench",
+  "dataset": "C-10/MOP3",
+  "database_path": "data/evoxbench/database",
+  "data_path": "data/evoxbench/data",
+  "budget": 1000,
+  "budgets": [
+    100,
+    1000,
+    5000
+  ],
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29
+  ],
+  "output_root": "results/evoxbench/qnehvi",
+  "objective_names": [
+    "validation_error",
+    "FLOPs"
+  ],
+  "objective_directions": [
+    "min",
+    "min"
+  ],
+  "initial_count": 40,
+  "reference_point": [
+    1.1,
+    1.1
+  ],
+  "checkpoint_frequency": 1,
+  "logging_frequency": 1,
+  "resume_supported": true,
+  "optimizer": {
+    "batch_size": 1,
+    "candidate_pool_size": 1024,
+    "mc_samples": 64,
+    "model_maxiter": 100
+  },
+  "exact_front_path": "results/processed/qnehvi/references/evoxbench_c10_mop3.json"
+}
