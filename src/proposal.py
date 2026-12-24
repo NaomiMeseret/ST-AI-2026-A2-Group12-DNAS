@@ -81,10 +81,33 @@ def process_proposal(
     cache_enabled: bool = True,
     repair_rng: np.random.Generator | None = None,
     repair_fn: RepairFn = repair_connectivity,
+    space=None,
 ) -> ProposalResult:
     """Run one proposal through steps 1-5 and update `counters`."""
     if repair_enabled and not isinstance(repair_rng, np.random.Generator):
         raise ValueError("repair_enabled requires repair_rng (the dedicated repair stream)")
+
+    if space is not None:
+        # Graph spaces may need repair before they satisfy the benchmark limits.
+        arch = x
+        if not space.valid(arch):
+            counters.n_infeasible += 1
+            if not repair_enabled:
+                counters.n_invalid += 1
+                return ProposalResult(Status.INVALID)
+            fixed = space.repair(arch, repair_rng)
+            if fixed is None or not space.valid(fixed):
+                counters.n_invalid += 1
+                counters.n_repair_failed += 1
+                return ProposalResult(Status.REPAIR_FAILED)
+            counters.n_repaired += 1
+            arch = fixed
+        arch = space.normalize(arch)
+        if cache_enabled and evaluator.is_cached(arch):
+            counters.n_duplicates += 1
+            return ProposalResult(Status.DUPLICATE, arch)
+        value = evaluator.evaluate(arch)
+        return ProposalResult(Status.EVALUATED, arch, (float(value[0]), float(value[1])))
 
     # 1. validity
     if not is_valid(x):

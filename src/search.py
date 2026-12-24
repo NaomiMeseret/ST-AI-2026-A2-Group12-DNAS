@@ -206,7 +206,7 @@ def _generation_record(
     }
 
 
-def run_nsga2(config: dict, evaluator, rngs, logger, *, latency_fn=None) -> dict:
+def run_nsga2(config: dict, evaluator, rngs, logger, *, latency_fn=None, space=None) -> dict:
     """Run NSGA-II and return the final population, objectives, and stop data."""
     if isinstance(config, Mapping) and any(
         key in config for key in (
@@ -240,19 +240,19 @@ def run_nsga2(config: dict, evaluator, rngs, logger, *, latency_fn=None) -> dict
 
     revision = _revision()
     counters = ProposalCounters()
-    history = EvaluationHistory()
+    history = space.history() if space else EvaluationHistory()
     # The initial population is shared by every run of a seed and is NOT repaired,
     # so repair-on and repair-off runs start from the same 40 architectures.
-    population = initial_population(rngs.init, cfg["mu"])
+    population = space.initialize(rngs.init, cfg["mu"]) if space else initial_population(rngs.init, cfg["mu"])
     objectives = np.empty((cfg["mu"], 2), dtype=np.float64)
     for row, encoding in enumerate(population):
-        arch: Arch = as_arch(encoding)
-        if not is_valid(arch):
+        arch = encoding if space else as_arch(encoding)
+        if not (space.valid(arch) if space else is_valid(arch)):
             raise RuntimeError("initial_population returned an invalid architecture")
         objectives[row] = evaluator.evaluate(arch)
         history.add(arch, objectives[row])
 
-    initial_indices = [int(i) for i in population_to_indices(population)]
+    initial_indices = [space.describe(x) for x in population] if space else [int(i) for i in population_to_indices(population)]
     logger.log({
         "seed": int(cfg["seed"]),
         "variant": cfg["variant"],
@@ -261,12 +261,13 @@ def run_nsga2(config: dict, evaluator, rngs, logger, *, latency_fn=None) -> dict
         "commit": revision,
         "tested_commit": revision,
         "initial_population": initial_indices,
-        "initial_population_hash": population_hash(population),
+        "initial_population_hash": None if space else population_hash(population),
     })
 
     n_proposals = cfg["mu"]
     generations_completed = 0
-    first = _generation_record(
+    record_fn = space.record if space else _generation_record
+    first = record_fn(
         population, objectives, evaluator, 0, n_proposals,
         counters, False, bool(cfg["genotype_aware_selection"]), 0,
     )
@@ -305,20 +306,22 @@ def run_nsga2(config: dict, evaluator, rngs, logger, *, latency_fn=None) -> dict
             if not pending_children:
                 pair_start = (parent_pair * 2) % len(parent_indices)
                 mate_position = (pair_start + 1) % len(parent_indices)
-                p1 = as_arch(population[parent_indices[pair_start]])
-                p2 = as_arch(population[parent_indices[mate_position]])
-                pending_children.extend(crossover(p1, p2, rngs.variation, pc=cfg["pc"]))
+                p1 = population[parent_indices[pair_start]]
+                p2 = population[parent_indices[mate_position]]
+                cross = space.crossover if space else crossover
+                pending_children.extend(cross(p1, p2, rngs.variation, pc=cfg["pc"]))
                 parent_pair += 1
 
             child = pending_children.pop(0)
-            child = mutate(child, rngs.variation, pm=cfg["pm"], enabled=bool(cfg["mutation_enabled"]))
+            mutation = space.mutate if space else mutate
+            child = mutation(child, rngs.variation, pm=cfg["pm"], enabled=bool(cfg["mutation_enabled"]))
             n_proposals += 1
 
             outcome = process_proposal(
                 child, evaluator, counters,
                 repair_enabled=bool(cfg["repair_enabled"]),
                 cache_enabled=cache_enabled,
-                repair_rng=rngs.repair,
+                repair_rng=rngs.repair, space=space,
             )
             if outcome.status is not Status.EVALUATED:
                 continue
@@ -327,9 +330,9 @@ def run_nsga2(config: dict, evaluator, rngs, logger, *, latency_fn=None) -> dict
             accepted_objectives.append(outcome.objectives)
 
         if accepted:
-            offspring = np.asarray(accepted, dtype=np.int64)
+            offspring = accepted if space else np.asarray(accepted, dtype=np.int64)
             offspring_objectives = np.asarray(accepted_objectives, dtype=np.float64)
-            combined_population = np.vstack((population, offspring))
+            combined_population = list(population) + list(offspring) if space else np.vstack((population, offspring))
             combined_objectives = np.vstack((objectives, offspring_objectives))
         else:
             combined_population = population
@@ -339,19 +342,19 @@ def run_nsga2(config: dict, evaluator, rngs, logger, *, latency_fn=None) -> dict
         survivors = environmental_selection(
             combined_objectives,
             cfg["mu"],
-            X=combined_population,
+            X=None if space else combined_population,
             genotype_aware=bool(cfg["genotype_aware_selection"]),
             diagnostics=selection_diagnostics,
         )
         generation_genotype_changes = selection_diagnostics["genotype_selection_changes"]
         genotype_selection_changes_total += generation_genotype_changes
-        population = combined_population[survivors]
+        population = [combined_population[int(i)] for i in survivors] if space else combined_population[survivors]
         objectives = combined_objectives[survivors]
 
         generation = generations_completed + 1
         if not generation_safeguard:
             generations_completed += 1
-        logger.log(_generation_record(
+        logger.log(record_fn(
             population, objectives, evaluator, generation, n_proposals,
             counters, generation_safeguard,
             bool(cfg["genotype_aware_selection"]), generation_genotype_changes,
