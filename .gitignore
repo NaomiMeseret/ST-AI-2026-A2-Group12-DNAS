@@ -1,5 +1,6 @@
 .venv/
 .venv-nasbench101/
+.venv-nb301/
 __pycache__/
 *.pyc
 .pytest_cache/
@@ -8,17 +9,16 @@ __pycache__/
 data/zc_scores/*.json
 results/processed/c1_dry_run
 results/c1_dry_run
-# NAS-Bench-101 dataset
-data/nasbench101/*.tfrecord
 
-# Keep result summaries and figures versionable; omit bulky raw logs and the
-# full exhaustive objective dumps.
+# NAS-Bench-101 dataset and generated artifacts
+data/nasbench101/*.tfrecord
 results/nasbench101/**/raw/
 results/nasbench101/exhaustive/**/all_objectives.jsonl
+results/nasbench101/[0-9]*/
+results/nasbench101/exhaustive/
 
 # NAS-Bench-301 model files and raw run logs are local artifacts.
 data/nasbench301/*
-.venv-nb301/
 results/nasbench301/raw/
 
 .venv-evoxbench/
@@ -26,3 +26,10 @@ data/evoxbench/database/
 data/evoxbench/data/
 data/evoxbench/*.zip
 results/evoxbench/raw/
+
+# qNEHVI checkpoints, run outputs, and derived initial-observation exports
+results/nasbench101/qnehvi/
+results/nasbench201/qnehvi/
+results/nasbench301/qnehvi/
+results/evoxbench/qnehvi/
+results/processed/qnehvi/
