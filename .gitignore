@@ -1,4 +1,5 @@
 .venv/
+.venv-nasbench101/
 __pycache__/
 *.pyc
 .pytest_cache/
@@ -7,3 +8,11 @@ __pycache__/
 data/zc_scores/*.json
 results/processed/c1_dry_run
 results/c1_dry_run
+
+# NAS-Bench-101 dataset
+data/nasbench101/*.tfrecord
+
+# Keep result summaries and figures versionable; omit bulky raw logs and the
+# full exhaustive objective dumps.
+results/nasbench101/**/raw/
+results/nasbench101/exhaustive/**/all_objectives.jsonl

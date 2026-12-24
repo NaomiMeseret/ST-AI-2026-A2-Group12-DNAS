@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="220">
+    <rect width="680" height="220" fill="white"/>
+    <g font-family="Arial,sans-serif" fill="#263445" font-size="13">
+    <path d="M 95.0 100 H 595.0 M 95.0 80 V 120 M 595.0 80 V 120" stroke="#334155" stroke-width="2"/>
+    <rect x="232.60564422149469" y="70" width="153.96547697466445" height="60" fill="#bfdbfe" stroke="#2563eb"/>
+    <path d="M 295.6477164048522 70 V 130" stroke="#1e40af" stroke-width="3"/>
+    <text x="95" y="155">1.3721</text><text x="595" y="155" text-anchor="end">1.4919</text>
+    <text x="340" y="195" text-anchor="middle" font-size="15">Runtime (seconds) (min–max)</text>
+    </g></svg>

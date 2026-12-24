@@ -1,0 +1,6596 @@
+{
+  "benchmark": "NAS-Bench-101",
+  "dataset": "cifar10",
+  "epochs": 108,
+  "dataset_sha256": "4c39c3936e36a85269881d659e44e61a245babcb72cb374eacacf75d0e5f4fd1",
+  "official_api_environment": {
+    "python": "3.12.3",
+    "platform": "arm64",
+    "packages": {
+      "numpy": "2.5.5",
+      "tensorflow": "2.21.0",
+      "nasbench": "1.0",
+      "protobuf": "7.37.1"
+    },
+    "nasbench_source_revision": "b94247037ee470418a3e56dcb83814e9be83f3a8"
+  },
+  "evaluated_architectures": 423624,
+  "exact_front_objective_vectors": 49,
+  "exact_front_architectures": 50,
+  "objective_definitions": {
+    "f1": "1 - mean of all epoch-108 final_validation_accuracy repeats",
+    "f2": "network_flops from src/benchmarks/nasbench101/flops.py",
+    "minimized": [
+      "f1",
+      "f2"
+    ]
+  },
+  "network": {
+    "resolution": 32,
+    "stem_channels": 128,
+    "stacks": 3,
+    "modules": 3,
+    "classes": 10
+  },
+  "flops_convention": "2 FLOPs per MAC; max-pool comparisons counted",
+  "normalization": {
+    "method": "min-max over all 423624 official unique architectures",
+    "bounds": {
+      "f1_min": 0.04944576819737756,
+      "f1_max": 0.9052483985821406,
+      "f2_min": 88270848.0,
+      "f2_max": 14804772864.0
+    }
+  },
+  "exact_front_scope": "official NAS-Bench-101 unique architecture records with the project's calculated FLOPs convention",
+  "exact_front": [
+    {
+      "enumeration_index": 6448,
+      "official_hash": "03e4c41c19eb90e88f626e32dad3a49c",
+      "api_hash": "03e4c41c19eb90e88f626e32dad3a49c",
+      "project_hash": "f628c5ce596fa3bf003b314f912f4ed9ce6a8eac6aafc81d6bbc7de01d9196b9",
+      "project_canonical_form": {
+        "ops": [
+          "input",
+          "conv1x1-bn-relu",
+          "conv1x1-bn-relu",
+          "conv3x3-bn-relu",
+          "maxpool3x3",
+          "output"
+        ],
+        "adjacency_flat": [
+          0,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "graph": {
+        "matrix": [
+          [
+            0,
+            1,
+            1,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "ops": [
+          "input",
+          "conv3x3-bn-relu",
+          "conv1x1-bn-relu",
+          "conv1x1-bn-relu",
+          "maxpool3x3",
+          "output"
+        ]
+      },
+      "validation_repeats": [
+        0.9320913553237915,
+        0.9310897588729858,
+        0.9327924847602844
+      ],
+      "n_trials": 3,
+      "mean_validation_accuracy": 0.9319911996523539,
+      "f1": 0.06800880034764611,
+      "f2": 518252544.0
+    },
+    {
+      "enumeration_index": 7515,
+      "official_hash": "048832ffd4d64840c7fb33b124933027",
+      "api_hash": "048832ffd4d64840c7fb33b124933027",
+      "project_hash": "dc5851be7acdd9f13849dbc6cf703fed2312397fa9e2f355ff52e529d4ad1ff6",
+      "project_canonical_form": {
+        "ops": [
+          "input",
+          "conv1x1-bn-relu",
+          "conv3x3-bn-relu",
+          "conv3x3-bn-relu",
+          "maxpool3x3",
+          "output"
+        ],
+        "adjacency_flat": [
+          0,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "graph": {
+        "matrix": [
+          [
+            0,
+            1,
+            1,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "ops": [
+          "input",
+          "conv1x1-bn-relu",
+          "maxpool3x3",
+          "conv3x3-bn-relu",
+          "conv3x3-bn-relu",
+          "output"
+        ]
+      },
+      "validation_repeats": [
+        0.9466145634651184,
+        0.9450120329856873,
+        0.9466145634651184
+      ],
+      "n_trials": 3,
+      "mean_validation_accuracy": 0.9460803866386414,
+      "f1": 0.05391961336135864,
+      "f2": 2048452608.0
+    },
+    {
+      "enumeration_index": 8103,
+      "official_hash": "04dd5dd93b8464388397233bbd28dde3",
+      "api_hash": "04dd5dd93b8464388397233bbd28dde3",
+      "project_hash": "6f9060344733d04820571b80e7ed752654bca896c7efc59f9ed3734c4e63f578",
+      "project_canonical_form": {
+        "ops": [
+          "input",
+          "conv1x1-bn-relu",
+          "conv1x1-bn-relu",
+          "conv1x1-bn-relu",
+          "conv3x3-bn-relu",
+          "output"
+        ],
+        "adjacency_flat": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          1,
+          1,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "graph": {
+        "matrix": [
+          [
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "ops": [
+          "input",
+          "conv3x3-bn-relu",
+          "conv1x1-bn-relu",
+          "conv1x1-bn-relu",
+          "conv1x1-bn-relu",
+          "output"
+        ]
+      },
+      "validation_repeats": [
+        0.9186698794364929,
+        0.91796875,
+        0.9169671535491943
+      ],
+      "n_trials": 3,
+      "mean_validation_accuracy": 0.9178685943285624,
+      "f1": 0.08213140567143762,
+      "f2": 309258240.0
+    },
+    {
+      "enumeration_index": 8625,
+      "official_hash": "0528dd8a0169ed16cee58160bebedb60",
+      "api_hash": "0528dd8a0169ed16cee58160bebedb60",
+      "project_hash": "0415cd2428b82a8ead9ccb63dc71a9cb224d911d29ffeb8334d4dd781ec3386a",
+      "project_canonical_form": {
+        "ops": [
+          "input",
+          "conv1x1-bn-relu",
+          "conv1x1-bn-relu",
+          "conv3x3-bn-relu",
+          "conv3x3-bn-relu",
+          "output"
+        ],
+        "adjacency_flat": [
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "graph": {
+        "matrix": [
+          [
+            0,
+            1,
+            0,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "ops": [
+          "input",
+          "conv3x3-bn-relu",
+          "conv3x3-bn-relu",
+          "conv1x1-bn-relu",
+          "conv1x1-bn-relu",
+          "output"
+        ]
+      },
+      "validation_repeats": [
+        0.9320913553237915,
+        0.9333934187889099,
+        0.9327924847602844
+      ],
+      "n_trials": 3,
+      "mean_validation_accuracy": 0.9327590862909952,
+      "f1": 0.06724091370900476,
+      "f2": 535750656.0
+    },
+    {
+      "enumeration_index": 10768,
+      "official_hash": "067345deeff666edbf3a70d8ad61357c",
+      "api_hash": "067345deeff666edbf3a70d8ad61357c",
+      "project_hash": "7b1f88f8a76061f7d58a460399ffa288166cd1701059a4a7c6d696dc956e4b91",
+      "project_canonical_form": {
+        "ops": [
+          "input",
+          "conv1x1-bn-relu",
+          "maxpool3x3",
+          "maxpool3x3",
+          "maxpool3x3",
+          "output"
+        ],
+        "adjacency_flat": [
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "graph": {
+        "matrix": [
+          [
+            0,
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "ops": [
+          "input",
+          "maxpool3x3",
+          "maxpool3x3",
+          "conv1x1-bn-relu",
+          "maxpool3x3",
+          "output"
+        ]
+      },
+      "validation_repeats": [
+        0.8938301205635071,
+        0.8982371687889099,
+        0.8921273946762085
+      ],
+      "n_trials": 3,
+      "mean_validation_accuracy": 0.8947315613428751,
+      "f1": 0.10526843865712487,
+      "f2": 248572800.0
+    },
+    {
+      "enumeration_index": 22572,
+      "official_hash": "0da48e9f9faecf504244c65b82e0ba71",
+      "api_hash": "0da48e9f9faecf504244c65b82e0ba71",
+      "project_hash": "8dde3c72f023c6740e71483a59a6de7dcead42a958926d6b0f5e2980ad8a8761",
+      "project_canonical_form": {
+        "ops": [
+          "input",
+          "conv3x3-bn-relu",
+          "conv3x3-bn-relu",
+          "conv3x3-bn-relu",
+          "conv3x3-bn-relu",
+          "output"
+        ],
+        "adjacency_flat": [
+          0,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "graph": {
+        "matrix": [
+          [
+            0,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "ops": [
+          "input",
+          "conv3x3-bn-relu",
+          "conv3x3-bn-relu",
+          "conv3x3-bn-relu",
+          "conv3x3-bn-relu",
+          "output"
+        ]
+      },
+      "validation_repeats": [
+        0.9487179517745972,
+        0.9511218070983887,
+        0.9518229365348816
+      ],
+      "n_trials": 3,
+      "mean_validation_accuracy": 0.9505542318026224,
+      "f1": 0.04944576819737756,
+      "f2": 12388853760.0
+    },
+    {
+      "enumeration_index": 25572,
+      "official_hash": "0f70a29933a207b7ce41ad3a49c9d42f",
+      "api_hash": "0f70a29933a207b7ce41ad3a49c9d42f",
+      "project_hash": "bc9f1b26d3576e0086823eac55d0a61ac563492570c9d8fe96de878c00d7e6f9",
+      "project_canonical_form": {
+        "ops": [
+          "input",
+          "conv1x1-bn-relu",
+          "conv1x1-bn-relu",
+          "conv3x3-bn-relu",
+          "maxpool3x3",
+          "output"
+        ],
+        "adjacency_flat": [
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "graph": {
+        "matrix": [
+          [
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "ops": [
+          "input",
+          "conv1x1-bn-relu",
+          "maxpool3x3",
+          "conv3x3-bn-relu",
+          "conv1x1-bn-relu",
+          "output"
+        ]
+      },
+      "validation_repeats": [
+        0.9126602411270142,
+        0.9120593070983887,
+        0.9127604365348816
+      ],
+      "n_trials": 3,
+      "mean_validation_accuracy": 0.9124933282534281,
+      "f1": 0.0875066717465719,
+      "f2": 291760128.0
+    },
+    {
+      "enumeration_index": 29976,
+      "official_hash": "121d87dd34bf576e70e6ea09cd193621",
+      "api_hash": "121d87dd34bf576e70e6ea09cd193621",
+      "project_hash": "ca59936ca6fe3afa2b0ba2329a519d42d7320e8effdb44af8071451fb4c30bc6",
+      "project_canonical_form": {
+        "ops": [
+          "input",
+          "maxpool3x3",
+          "maxpool3x3",
+          "maxpool3x3",
+          "maxpool3x3",
+          "output"
+        ],
+        "adjacency_flat": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "graph": {
+        "matrix": [
+          [
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "ops": [
+          "input",
+          "maxpool3x3",
+          "maxpool3x3",
+          "maxpool3x3",
+          "maxpool3x3",
+          "output"
+        ]
+      },
+      "validation_repeats": [
+        0.8440504670143127,
+        0.8417468070983887,
+        0.8498597741127014
+      ],
+      "n_trials": 3,
+      "mean_validation_accuracy": 0.8452190160751343,
+      "f1": 0.15478098392486572,
+      "f2": 88270848.0
+    },
+    {
+      "enumeration_index": 31010,
+      "official_hash": "12bc685d5155e24bcbda1f51139f9110",
+      "api_hash": "12bc685d5155e24bcbda1f51139f9110",
+      "project_hash": "f6618fc369f4a6d6d0c1c60f7f1b7671f85f106fe23c8ad2c866e680a9225f6f",
+      "project_canonical_form": {
+        "ops": [
+          "input",
+          "conv1x1-bn-relu",
+          "conv1x1-bn-relu",
+          "conv1x1-bn-relu",
+          "conv3x3-bn-relu",
+          "maxpool3x3",
+          "output"
+        ],
+        "adjacency_flat": [
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "graph": {
+        "matrix": [
+          [
+            0,
+            1,
+            1,
+            1,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "ops": [
+          "input",
+          "conv3x3-bn-relu",
+          "conv1x1-bn-relu",
+          "conv1x1-bn-relu",
+          "maxpool3x3",
+          "conv1x1-bn-relu",
+          "output"
+        ]
+      },
+      "validation_repeats": [
+        0.9349960088729858,
+        0.9306890964508057,
+        0.9346955418586731
+      ],
+      "n_trials": 3,
+      "mean_validation_accuracy": 0.9334602157274882,
+      "f1": 0.06653978427251184,
+      "f2": 537126912.0
+    },
+    {
+      "enumeration_index": 35925,
+      "official_hash": "15caa225b7c29251a9d7de0922175df5",
+      "api_hash": "15caa225b7c29251a9d7de0922175df5",
+      "project_hash": "967492526ceec6d077ca55ab039a75de28777d499ec215eb78f9f282dbaea3e0",
+      "project_canonical_form": {
+        "ops": [
+          "input",
+          "conv1x1-bn-relu",
+          "maxpool3x3",
+          "maxpool3x3",
+          "maxpool3x3",
+          "output"
+        ],
+        "adjacency_flat": [
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "graph": {
+        "matrix": [
+          [
+            0,
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "ops": [
+          "input",
+          "conv1x1-bn-relu",
+          "maxpool3x3",
+          "maxpool3x3",
+          "maxpool3x3",
+          "output"
+        ]
+      },
+      "validation_repeats": [
+        0.8870192170143127,
+        0.9022436141967773,
+        0.8965344429016113
+      ],
+      "n_trials": 3,
+      "mean_validation_accuracy": 0.8952657580375671,
+      "f1": 0.10473424196243286,
+      "f2": 248803200.0
+    },
+    {
+      "enumeration_index": 47506,
+      "official_hash": "1cd3075dacd68bc6fd43ba6d2870a431",
+      "api_hash": "1cd3075dacd68bc6fd43ba6d2870a431",
+      "project_hash": "629772ded65a048aabd3b86346104f3043ce28f32aefc688cd345b5d87a72c9c",
+      "project_canonical_form": {
+        "ops": [
+          "input",
+          "conv1x1-bn-relu",
+          "conv3x3-bn-relu",
+          "conv3x3-bn-relu",
+          "output"
+        ],
+        "adjacency_flat": [
+          0,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "graph": {
+        "matrix": [
+          [
+            0,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            0,
+            0,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "ops": [
+          "input",
+          "conv1x1-bn-relu",
+          "conv3x3-bn-relu",
+          "conv3x3-bn-relu",
+          "output"
+        ]
+      },
+      "validation_repeats": [
+        0.9448117017745972,
+        0.9457131624221802,
+        0.9486178159713745
+      ],
+      "n_trials": 3,
+      "mean_validation_accuracy": 0.9463808933893839,
+      "f1": 0.053619106610616085,
+      "f2": 6953035776.0
+    },
+    {
+      "enumeration_index": 52345,
+      "official_hash": "1fd6030d82268257156704e7d585e754",
+      "api_hash": "1fd6030d82268257156704e7d585e754",
+      "project_hash": "685caceb39d6abf7992c590bf6e097e6b8feec7d5b3d3e0d013cefeefc480fd6",
+      "project_canonical_form": {
+        "ops": [
+          "input",
+          "conv1x1-bn-relu",
+          "conv1x1-bn-relu",
+          "maxpool3x3",
+          "maxpool3x3",
+          "maxpool3x3",
+          "output"
+        ],
+        "adjacency_flat": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "graph": {
+        "matrix": [
+          [
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            1,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "ops": [
+          "input",
+          "maxpool3x3",
+          "conv1x1-bn-relu",
+          "conv1x1-bn-relu",
+          "maxpool3x3",
+          "maxpool3x3",
+          "output"
+        ]
+      },
+      "validation_repeats": [
+        0.8813101053237915,
+        0.8704928159713745,
+        0.8730969429016113
+      ],
+      "n_trials": 3,
+      "mean_validation_accuracy": 0.8749666213989258,
+      "f1": 0.12503337860107422,
+      "f2": 124643328.0
+    },
+    {
+      "enumeration_index": 67994,
+      "official_hash": "294ae9e12c7e3368209becb38ffeaa54",
+      "api_hash": "294ae9e12c7e3368209becb38ffeaa54",
+      "project_hash": "45e90f03ed4a628d9e2c247fac93fbfe8138035b6aff53eea4508bd497fdfbca",
+      "project_canonical_form": {
+        "ops": [
+          "input",
+          "maxpool3x3",
+          "maxpool3x3",
+          "maxpool3x3",
+          "maxpool3x3",
+          "maxpool3x3",
+          "output"
+        ],
+        "adjacency_flat": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "graph": {
+        "matrix": [
+          [
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            1,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "ops": [
+          "input",
+          "maxpool3x3",
+          "maxpool3x3",
+          "maxpool3x3",
+          "maxpool3x3",
+          "maxpool3x3",
+          "output"
+        ]
+      },
+      "validation_repeats": [
+        0.8445512652397156,
+        0.8492588400840759,
+        0.8491586446762085
+      ],
+      "n_trials": 3,
+      "mean_validation_accuracy": 0.84765625,
+      "f1": 0.15234375,
+      "f2": 89647104.0
+    },
+    {
+      "enumeration_index": 80749,
+      "official_hash": "30fa7acdf80223ecdf5046f676f2ffe9",
+      "api_hash": "30fa7acdf80223ecdf5046f676f2ffe9",
+      "project_hash": "a08475dc779d520b6d0eb0a7cfb07168727ceeb6cc5e1c6347f4f151a938c5dc",
+      "project_canonical_form": {
+        "ops": [
+          "input",
+          "conv1x1-bn-relu",
+          "conv3x3-bn-relu",
+          "conv3x3-bn-relu",
+          "conv3x3-bn-relu",
+          "conv3x3-bn-relu",
+          "output"
+        ],
+        "adjacency_flat": [
+          0,
+          1,
+          0,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "graph": {
+        "matrix": [
+          [
+            0,
+            1,
+            1,
+            1,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "ops": [
+          "input",
+          "conv3x3-bn-relu",
+          "conv3x3-bn-relu",
+          "conv3x3-bn-relu",
+          "conv3x3-bn-relu",
+          "conv1x1-bn-relu",
+          "output"
+        ]
+      },
+      "validation_repeats": [
+        0.9453125,
+        0.9446113705635071,
+        0.9436097741127014
+      ],
+      "n_trials": 3,
+      "mean_validation_accuracy": 0.9445112148920695,
+      "f1": 0.05548878510793054,
+      "f2": 1645485312.0
+    },
+    {
+      "enumeration_index": 82085,
+      "official_hash": "31c5cc0d9233f8280111149c534868b3",
+      "api_hash": "31c5cc0d9233f8280111149c534868b3",
+      "project_hash": "ea6e2aa5cae19a3222ec1d4019ca26b0d2d235d7700bc9fe1b926d90a2061720",
+      "project_canonical_form": {
+        "ops": [
+          "input",
+          "conv3x3-bn-relu",
+          "conv3x3-bn-relu",
+          "conv3x3-bn-relu",
+          "conv3x3-bn-relu",
+          "output"
+        ],
+        "adjacency_flat": [
+          0,
+          0,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "graph": {
+        "matrix": [
+          [
+            0,
+            1,
+            0,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "ops": [
+          "input",
+          "conv3x3-bn-relu",
+          "conv3x3-bn-relu",
+          "conv3x3-bn-relu",
+          "conv3x3-bn-relu",
+          "output"
+        ]
+      },
+      "validation_repeats": [
+        0.9430088400840759,
+        0.9402043223381042,
+        0.9417067170143127
+      ],
+      "n_trials": 3,
+      "mean_validation_accuracy": 0.9416399598121643,
+      "f1": 0.05836004018783569,
+      "f2": 913238016.0
+    },
+    {
+      "enumeration_index": 103017,
+      "official_hash": "3e500e4f17f49693a95844f0db5079d0",
+      "api_hash": "3e500e4f17f49693a95844f0db5079d0",
+      "project_hash": "0f335c5979010616eb55ca159952fc581cab2ac66f238ee401da9053d78e999f",
+      "project_canonical_form": {
+        "ops": [
+          "input",
+          "maxpool3x3",
+          "maxpool3x3",
+          "maxpool3x3",
+          "maxpool3x3",
+          "maxpool3x3",
+          "output"
+        ],
+        "adjacency_flat": [
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "graph": {
+        "matrix": [
+          [
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "ops": [
+          "input",
+          "maxpool3x3",
+          "maxpool3x3",
+          "maxpool3x3",
+          "maxpool3x3",
+          "maxpool3x3",
+          "output"
+        ]
+      },
+      "validation_repeats": [
+        0.8935296535491943,
+        0.897536039352417,
+        0.8900240659713745
+      ],
+      "n_trials": 3,
+      "mean_validation_accuracy": 0.8936965862909952,
+      "f1": 0.10630341370900476,
+      "f2": 240642048.0
+    },
+    {
+      "enumeration_index": 104391,
+      "official_hash": "3f28757d7757be2c9913a0638f765096",
+      "api_hash": "3f28757d7757be2c9913a0638f765096",
+      "project_hash": "0b58fef23d9f366df05cc8ee8d53c4465384a7560feaebb2f55e62150294edd3",
+      "project_canonical_form": {
+        "ops": [
+          "input",
+          "conv1x1-bn-relu",
+          "conv1x1-bn-relu",
+          "conv3x3-bn-relu",
+          "conv3x3-bn-relu",
+          "output"
+        ],
+        "adjacency_flat": [
+          0,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "graph": {
+        "matrix": [
+          [
+            0,
+            1,
+            1,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "ops": [
+          "input",
+          "conv3x3-bn-relu",
+          "conv3x3-bn-relu",
+          "conv1x1-bn-relu",
+          "conv1x1-bn-relu",
+          "output"
+        ]
+      },
+      "validation_repeats": [
+        0.9404046535491943,
+        0.9415063858032227,
+        0.9370993375778198
+      ],
+      "n_trials": 3,
+      "mean_validation_accuracy": 0.9396701256434122,
+      "f1": 0.060329874356587765,
+      "f2": 686745600.0
+    },
+    {
+      "enumeration_index": 107214,
+      "official_hash": "40c7110e6a6fa2178e48e03074a8de12",
+      "api_hash": "40c7110e6a6fa2178e48e03074a8de12",
+      "project_hash": "5737a7ff23f7edf7e3fec58f23e7c155091039ad59a8a08567c97d20f5e602f7",
+      "project_canonical_form": {
+        "ops": [
+          "input",
+          "conv1x1-bn-relu",
+          "conv1x1-bn-relu",
+          "conv3x3-bn-relu",
+          "conv3x3-bn-relu",
+          "output"
+        ],
+        "adjacency_flat": [
+          0,
+          1,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "graph": {
+        "matrix": [
+          [
+            0,
+            1,
+            0,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "ops": [
+          "input",
+          "conv3x3-bn-relu",
+          "conv3x3-bn-relu",
+          "conv1x1-bn-relu",
+          "conv1x1-bn-relu",
+          "output"
+        ]
+      },
+      "validation_repeats": [
+        0.9369992017745972,
+        0.9394030570983887,
+        0.9367988705635071
+      ],
+      "n_trials": 3,
+      "mean_validation_accuracy": 0.9377337098121643,
+      "f1": 0.06226629018783569,
+      "f2": 611248128.0
+    },
+    {
+      "enumeration_index": 134788,
+      "official_hash": "51890f0774a7732fced3b41416d8a870",
+      "api_hash": "51890f0774a7732fced3b41416d8a870",
+      "project_hash": "c1e8a34dbfe6cf66587a12ab83db268cc37033c195cfe32f60e3ec671b1477a8",
+      "project_canonical_form": {
+        "ops": [
+          "input",
+          "conv1x1-bn-relu",
+          "conv1x1-bn-relu",
+          "conv1x1-bn-relu",
+          "conv3x3-bn-relu",
+          "output"
+        ],
+        "adjacency_flat": [
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          1,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "graph": {
+        "matrix": [
+          [
+            0,
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            1,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "ops": [
+          "input",
+          "conv3x3-bn-relu",
+          "conv1x1-bn-relu",
+          "conv1x1-bn-relu",
+          "conv1x1-bn-relu",
+          "output"
+        ]
+      },
+      "validation_repeats": [
+        0.9300881624221802,
+        0.9271835088729858,
+        0.9281851053237915
+      ],
+      "n_trials": 3,
+      "mean_validation_accuracy": 0.9284855922063192,
+      "f1": 0.07151440779368079,
+      "f2": 384755712.0
+    },
+    {
+      "enumeration_index": 141594,
+      "official_hash": "55a4a4de49c8ed7573c33f53245b9487",
+      "api_hash": "55a4a4de49c8ed7573c33f53245b9487",
+      "project_hash": "65deab2078146bf243bf558d389c43d525f3595a5135892241dfb57e8521aed6",
+      "project_canonical_form": {
+        "ops": [
+          "input",
+          "conv1x1-bn-relu",
+          "maxpool3x3",
+          "maxpool3x3",
+          "maxpool3x3",
+          "output"
+        ],
+        "adjacency_flat": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "graph": {
+        "matrix": [
+          [
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "ops": [
+          "input",
+          "maxpool3x3",
+          "conv1x1-bn-relu",
+          "maxpool3x3",
+          "maxpool3x3",
+          "output"
+        ]
+      },
+      "validation_repeats": [
+        0.8679887652397156,
+        0.8706930875778198,
+        0.8691906929016113
+      ],
+      "n_trials": 3,
+      "mean_validation_accuracy": 0.869290848573049,
+      "f1": 0.13070915142695105,
+      "f2": 105768960.0
+    },
+    {
+      "enumeration_index": 146369,
+      "official_hash": "58900a6a2975e84a32b0659a937bd737",
+      "api_hash": "58900a6a2975e84a32b0659a937bd737",
+      "project_hash": "831702f7930450dc5d8eaf1170959018d5ccf61f77aaa605c59774c9788019ee",
+      "project_canonical_form": {
+        "ops": [
+          "input",
+          "conv1x1-bn-relu",
+          "conv1x1-bn-relu",
+          "conv3x3-bn-relu",
+          "conv3x3-bn-relu",
+          "conv3x3-bn-relu",
+          "output"
+        ],
+        "adjacency_flat": [
+          0,
+          1,
+          1,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "graph": {
+        "matrix": [
+          [
+            0,
+            1,
+            1,
+            1,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "ops": [
+          "input",
+          "conv3x3-bn-relu",
+          "conv1x1-bn-relu",
+          "conv1x1-bn-relu",
+          "conv3x3-bn-relu",
+          "conv3x3-bn-relu",
+          "output"
+        ]
+      },
+      "validation_repeats": [
+        0.9408053159713745,
+        0.9416065812110901,
+        0.9408053159713745
+      ],
+      "n_trials": 3,
+      "mean_validation_accuracy": 0.941072404384613,
+      "f1": 0.05892759561538696,
+      "f2": 856614912.0
+    },
+    {
+      "enumeration_index": 151061,
+      "official_hash": "5b5f4e7a43586d1419d108ea1c0bd823",
+      "api_hash": "5b5f4e7a43586d1419d108ea1c0bd823",
+      "project_hash": "63167874b6da8284fa295c813e0dbc6784f1d787a990084511ab3f96bbc1c5d3",
+      "project_canonical_form": {
+        "ops": [
+          "input",
+          "conv1x1-bn-relu",
+          "maxpool3x3",
+          "maxpool3x3",
+          "output"
+        ],
+        "adjacency_flat": [
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          1,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "graph": {
+        "matrix": [
+          [
+            0,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            1,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "ops": [
+          "input",
+          "maxpool3x3",
+          "maxpool3x3",
+          "conv1x1-bn-relu",
+          "output"
+        ]
+      },
+      "validation_repeats": [
+        0.8786057829856873,
+        0.8807091116905212,
+        0.8779046535491943
+      ],
+      "n_trials": 3,
+      "mean_validation_accuracy": 0.8790731827418009,
+      "f1": 0.12092681725819909,
+      "f2": 145244160.0
+    },
+    {
+      "enumeration_index": 153099,
+      "official_hash": "5ca29918c21b05fd63d76e4c6e5ad5f3",
+      "api_hash": "5ca29918c21b05fd63d76e4c6e5ad5f3",
+      "project_hash": "88f0103a73eb9122ab4a3977bb14be5603211f94a9f8d9f95741af5d7c7d879f",
+      "project_canonical_form": {
+        "ops": [
+          "input",
+          "conv1x1-bn-relu",
+          "conv3x3-bn-relu",
+          "maxpool3x3",
+          "maxpool3x3",
+          "output"
+        ],
+        "adjacency_flat": [
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "graph": {
+        "matrix": [
+          [
+            0,
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "ops": [
+          "input",
+          "conv3x3-bn-relu",
+          "conv1x1-bn-relu",
+          "maxpool3x3",
+          "maxpool3x3",
+          "output"
+        ]
+      },
+      "validation_repeats": [
+        0.9201722741127014,
+        0.9283854365348816,
+        0.9201722741127014
+      ],
+      "n_trials": 3,
+      "mean_validation_accuracy": 0.9229099949200948,
+      "f1": 0.07709000507990516,
+      "f2": 349759488.0
+    },
+    {
+      "enumeration_index": 155360,
+      "official_hash": "5e073933bc40e5740a7b1d440c4bec82",
+      "api_hash": "5e073933bc40e5740a7b1d440c4bec82",
+      "project_hash": "8f6e28ace14627449ec22016ffc622d9ef61d2970d927b7e1f6c542db3fd1e20",
+      "project_canonical_form": {
+        "ops": [
+          "input",
+          "conv1x1-bn-relu",
+          "conv1x1-bn-relu",
+          "maxpool3x3",
+          "maxpool3x3",
+          "maxpool3x3",
+          "output"
+        ],
+        "adjacency_flat": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "graph": {
+        "matrix": [
+          [
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            1,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "ops": [
+          "input",
+          "maxpool3x3",
+          "conv1x1-bn-relu",
+          "conv1x1-bn-relu",
+          "maxpool3x3",
+          "maxpool3x3",
+          "output"
+        ]
+      },
+      "validation_repeats": [
+        0.8836137652397156,
+        0.8841145634651184,
+        0.8885216116905212
+      ],
+      "n_trials": 3,
+      "mean_validation_accuracy": 0.8854166467984518,
+      "f1": 0.11458335320154822,
+      "f2": 180720000.0
+    },
+    {
+      "enumeration_index": 167213,
+      "official_hash": "653562c219cc5077dd2d0c31c08ff42e",
+      "api_hash": "653562c219cc5077dd2d0c31c08ff42e",
+      "project_hash": "b949e4f550b344c2414530ac5230e253ddd65ce153368b54ffaa815756487162",
+      "project_canonical_form": {
+        "ops": [
+          "input",
+          "conv1x1-bn-relu",
+          "maxpool3x3",
+          "maxpool3x3",
+          "maxpool3x3",
+          "output"
+        ],
+        "adjacency_flat": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "graph": {
+        "matrix": [
+          [
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            1,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "ops": [
+          "input",
+          "maxpool3x3",
+          "conv1x1-bn-relu",
+          "maxpool3x3",
+          "maxpool3x3",
+          "output"
+        ]
+      },
+      "validation_repeats": [
+        0.8778044581413269,
+        0.883713960647583,
+        0.87890625
+      ],
+      "n_trials": 3,
+      "mean_validation_accuracy": 0.88014155626297,
+      "f1": 0.11985844373703003,
+      "f2": 147686784.0
+    },
+    {
+      "enumeration_index": 169200,
+      "official_hash": "66736627387af5f4a72c64e32d5d7e88",
+      "api_hash": "66736627387af5f4a72c64e32d5d7e88",
+      "project_hash": "db694648c57411727432358c0c34a5eedeb9bb3e3f9bc0ea2c2853b3d9c2a2ed",
+      "project_canonical_form": {
+        "ops": [
+          "input",
+          "conv1x1-bn-relu",
+          "conv1x1-bn-relu",
+          "conv1x1-bn-relu",
+          "conv3x3-bn-relu",
+          "output"
+        ],
+        "adjacency_flat": [
+          0,
+          0,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "graph": {
+        "matrix": [
+          [
+            0,
+            1,
+            1,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "ops": [
+          "input",
+          "conv1x1-bn-relu",
+          "conv1x1-bn-relu",
+          "conv1x1-bn-relu",
+          "conv3x3-bn-relu",
+          "output"
+        ]
+      },
+      "validation_repeats": [
+        0.9311898946762085,
+        0.9318910241127014,
+        0.9328926205635071
+      ],
+      "n_trials": 3,
+      "mean_validation_accuracy": 0.931991179784139,
+      "f1": 0.06800882021586097,
+      "f2": 460253184.0
+    },
+    {
+      "enumeration_index": 170633,
+      "official_hash": "675586769103d3628b7bfe8bb96bdd19",
+      "api_hash": "675586769103d3628b7bfe8bb96bdd19",
+      "project_hash": "b9c7ddd65ce1e22c741d26dd0972b432e64a7d390045d42d41fc847c34145e59",
+      "project_canonical_form": {
+        "ops": [
+          "input",
+          "conv1x1-bn-relu",
+          "maxpool3x3",
+          "maxpool3x3",
+          "maxpool3x3",
+          "maxpool3x3",
+          "output"
+        ],
+        "adjacency_flat": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "graph": {
+        "matrix": [
+          [
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "ops": [
+          "input",
+          "maxpool3x3",
+          "conv1x1-bn-relu",
+          "maxpool3x3",
+          "maxpool3x3",
+          "maxpool3x3",
+          "output"
+        ]
+      },
+      "validation_repeats": [
+        0.8697916865348816,
+        0.871995210647583,
+        0.8661859035491943
+      ],
+      "n_trials": 3,
+      "mean_validation_accuracy": 0.869324266910553,
+      "f1": 0.13067573308944702,
+      "f2": 107145216.0
+    },
+    {
+      "enumeration_index": 181212,
+      "official_hash": "6da8dbfa5b3bc6ba8d8588deec1edd20",
+      "api_hash": "6da8dbfa5b3bc6ba8d8588deec1edd20",
+      "project_hash": "b76c02f5067daaaeeff4bd1fa58202aa5d9fd396257829c5d267ee823a9ca358",
+      "project_canonical_form": {
+        "ops": [
+          "input",
+          "conv1x1-bn-relu",
+          "conv1x1-bn-relu",
+          "conv3x3-bn-relu",
+          "conv3x3-bn-relu",
+          "output"
+        ],
+        "adjacency_flat": [
+          0,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "graph": {
+        "matrix": [
+          [
+            0,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "ops": [
+          "input",
+          "conv1x1-bn-relu",
+          "conv3x3-bn-relu",
+          "conv3x3-bn-relu",
+          "conv1x1-bn-relu",
+          "output"
+        ]
+      },
+      "validation_repeats": [
+        0.9511218070983887,
+        0.9488180875778198,
+        0.9469150900840759
+      ],
+      "n_trials": 3,
+      "mean_validation_accuracy": 0.9489516615867615,
+      "f1": 0.051048338413238525,
+      "f2": 7557015552.0
+    },
+    {
+      "enumeration_index": 184436,
+      "official_hash": "6f9126715bf13c5a8cf4ab4272ad35f0",
+      "api_hash": "6f9126715bf13c5a8cf4ab4272ad35f0",
+      "project_hash": "f96902642bd13fe54b361e362602148c8f64b0a08d30371373ae95ebacf8eb50",
+      "project_canonical_form": {
+        "ops": [
+          "input",
+          "conv1x1-bn-relu",
+          "conv1x1-bn-relu",
+          "conv3x3-bn-relu",
+          "maxpool3x3",
+          "output"
+        ],
+        "adjacency_flat": [
+          0,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "graph": {
+        "matrix": [
+          [
+            0,
+            1,
+            1,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "ops": [
+          "input",
+          "conv3x3-bn-relu",
+          "conv1x1-bn-relu",
+          "conv1x1-bn-relu",
+          "maxpool3x3",
+          "output"
+        ]
+      },
+      "validation_repeats": [
+        0.9289863705635071,
+        0.9361979365348816,
+        0.9307892918586731
+      ],
+      "n_trials": 3,
+      "mean_validation_accuracy": 0.9319911996523539,
+      "f1": 0.06800880034764611,
+      "f2": 518252544.0
+    },
+    {
+      "enumeration_index": 196133,
+      "official_hash": "76ae4afd425747cc5c26042caa0a512c",
+      "api_hash": "76ae4afd425747cc5c26042caa0a512c",
+      "project_hash": "d6fae9ee91e110ef8cfae8e1a638eddb42c6fe8a6719cb89895dc612b331f97a",
+      "project_canonical_form": {
+        "ops": [
+          "input",
+          "conv1x1-bn-relu",
+          "maxpool3x3",
+          "maxpool3x3",
+          "maxpool3x3",
+          "maxpool3x3",
+          "output"
+        ],
+        "adjacency_flat": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "graph": {
+        "matrix": [
+          [
+            0,
+            1,
+            0,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "ops": [
+          "input",
+          "maxpool3x3",
+          "conv1x1-bn-relu",
+          "maxpool3x3",
+          "maxpool3x3",
+          "maxpool3x3",
+          "output"
+        ]
+      },
+      "validation_repeats": [
+        0.8864182829856873,
+        0.8892227411270142,
+        0.8896234035491943
+      ],
+      "n_trials": 3,
+      "mean_validation_accuracy": 0.8884214758872986,
+      "f1": 0.11157852411270142,
+      "f2": 182642688.0
+    },
+    {
+      "enumeration_index": 215372,
+      "official_hash": "8279505053b9eed4e3c01524f04178e9",
+      "api_hash": "8279505053b9eed4e3c01524f04178e9",
+      "project_hash": "1119991bf258229e294e60501538f78ef53c7451c7a0f3ee7dc880202293cc70",
+      "project_canonical_form": {
+        "ops": [
+          "input",
+          "conv1x1-bn-relu",
+          "conv1x1-bn-relu",
+          "maxpool3x3",
+          "maxpool3x3",
+          "output"
+        ],
+        "adjacency_flat": [
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "graph": {
+        "matrix": [
+          [
+            0,
+            1,
+            0,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            1,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "ops": [
+          "input",
+          "maxpool3x3",
+          "maxpool3x3",
+          "conv1x1-bn-relu",
+          "conv1x1-bn-relu",
+          "output"
+        ]
+      },
+      "validation_repeats": [
+        0.893629789352417,
+        0.8898237347602844,
+        0.8933293223381042
+      ],
+      "n_trials": 3,
+      "mean_validation_accuracy": 0.8922609488169352,
+      "f1": 0.10773905118306482,
+      "f2": 198764544.0
+    },
+    {
+      "enumeration_index": 224510,
+      "official_hash": "8809fbaccfe81bc41967e978f43d2519",
+      "api_hash": "8809fbaccfe81bc41967e978f43d2519",
+      "project_hash": "254b422567f5e793b4627d2d3f973e7b126c8ec8c992820c3dec90f6c34fc2d7",
+      "project_canonical_form": {
+        "ops": [
+          "input",
+          "conv1x1-bn-relu",
+          "conv3x3-bn-relu",
+          "conv3x3-bn-relu",
+          "conv3x3-bn-relu",
+          "output"
+        ],
+        "adjacency_flat": [
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "graph": {
+        "matrix": [
+          [
+            0,
+            1,
+            1,
+            1,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            1,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "ops": [
+          "input",
+          "conv3x3-bn-relu",
+          "conv3x3-bn-relu",
+          "conv3x3-bn-relu",
+          "conv1x1-bn-relu",
+          "output"
+        ]
+      },
+      "validation_repeats": [
+        0.9434094429016113,
+        0.9450120329856873,
+        0.9437099099159241
+      ],
+      "n_trials": 3,
+      "mean_validation_accuracy": 0.9440437952677408,
+      "f1": 0.05595620473225915,
+      "f2": 1550299392.0
+    },
+    {
+      "enumeration_index": 230899,
+      "official_hash": "8bcd9f5ae48c46e64c1c9a8c62884dc9",
+      "api_hash": "8bcd9f5ae48c46e64c1c9a8c62884dc9",
+      "project_hash": "2ba2a7e4045e211d2930c17f44746f22e1fd85a48dc5734e0c04a3d22dbb1dc6",
+      "project_canonical_form": {
+        "ops": [
+          "input",
+          "conv1x1-bn-relu",
+          "conv1x1-bn-relu",
+          "conv1x1-bn-relu",
+          "conv3x3-bn-relu",
+          "maxpool3x3",
+          "output"
+        ],
+        "adjacency_flat": [
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "graph": {
+        "matrix": [
+          [
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "ops": [
+          "input",
+          "conv3x3-bn-relu",
+          "conv1x1-bn-relu",
+          "maxpool3x3",
+          "conv1x1-bn-relu",
+          "conv1x1-bn-relu",
+          "output"
+        ]
+      },
+      "validation_repeats": [
+        0.9285857081413269,
+        0.9281851053237915,
+        0.928786039352417
+      ],
+      "n_trials": 3,
+      "mean_validation_accuracy": 0.9285189509391785,
+      "f1": 0.07148104906082153,
+      "f2": 386131968.0
+    },
+    {
+      "enumeration_index": 234125,
+      "official_hash": "8db7d4e4373b7567fc93af7a88cee664",
+      "api_hash": "8db7d4e4373b7567fc93af7a88cee664",
+      "project_hash": "a11518af77b0c749ca177f188fe4a71a5db6b6ac8f161fc3aa478f4910c4d5fd",
+      "project_canonical_form": {
+        "ops": [
+          "input",
+          "conv1x1-bn-relu",
+          "conv1x1-bn-relu",
+          "conv3x3-bn-relu",
+          "maxpool3x3",
+          "output"
+        ],
+        "adjacency_flat": [
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          1,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "graph": {
+        "matrix": [
+          [
+            0,
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            1,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "ops": [
+          "input",
+          "conv3x3-bn-relu",
+          "conv1x1-bn-relu",
+          "maxpool3x3",
+          "conv1x1-bn-relu",
+          "output"
+        ]
+      },
+      "validation_repeats": [
+        0.9356971383094788,
+        0.9329928159713745,
+        0.9358974099159241
+      ],
+      "n_trials": 3,
+      "mean_validation_accuracy": 0.9348624547322592,
+      "f1": 0.06513754526774085,
+      "f2": 583458048.0
+    },
+    {
+      "enumeration_index": 266139,
+      "official_hash": "a12a7f39d1c113cc38c92d0f1d6f0bc5",
+      "api_hash": "a12a7f39d1c113cc38c92d0f1d6f0bc5",
+      "project_hash": "c076655307e80c315be25a6ef7a5981212eac9ce2a34938ada75d4117e2811a4",
+      "project_canonical_form": {
+        "ops": [
+          "input",
+          "conv1x1-bn-relu",
+          "conv3x3-bn-relu",
+          "conv3x3-bn-relu",
+          "conv3x3-bn-relu",
+          "output"
+        ],
+        "adjacency_flat": [
+          0,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "graph": {
+        "matrix": [
+          [
+            0,
+            1,
+            1,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "ops": [
+          "input",
+          "conv3x3-bn-relu",
+          "conv1x1-bn-relu",
+          "conv3x3-bn-relu",
+          "conv3x3-bn-relu",
+          "output"
+        ]
+      },
+      "validation_repeats": [
+        0.9411057829856873,
+        0.9455128312110901,
+        0.9430088400840759
+      ],
+      "n_trials": 3,
+      "mean_validation_accuracy": 0.943209151426951,
+      "f1": 0.056790848573048947,
+      "f2": 1342960896.0
+    },
+    {
+      "enumeration_index": 273823,
+      "official_hash": "a5d3bc50b8ffdf8075ae0441ce5c25ed",
+      "api_hash": "a5d3bc50b8ffdf8075ae0441ce5c25ed",
+      "project_hash": "f1f7430dfadbc9294ece867d96f47e7544b1f20b39fc35a74efde7c742340f25",
+      "project_canonical_form": {
+        "ops": [
+          "input",
+          "conv1x1-bn-relu",
+          "conv1x1-bn-relu",
+          "conv3x3-bn-relu",
+          "conv3x3-bn-relu",
+          "conv3x3-bn-relu",
+          "output"
+        ],
+        "adjacency_flat": [
+          0,
+          0,
+          1,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "graph": {
+        "matrix": [
+          [
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "ops": [
+          "input",
+          "conv3x3-bn-relu",
+          "conv1x1-bn-relu",
+          "conv3x3-bn-relu",
+          "conv3x3-bn-relu",
+          "conv1x1-bn-relu",
+          "output"
+        ]
+      },
+      "validation_repeats": [
+        0.9407051205635071,
+        0.9412059187889099,
+        0.9383012652397156
+      ],
+      "n_trials": 3,
+      "mean_validation_accuracy": 0.9400707681973776,
+      "f1": 0.05992923180262244,
+      "f2": 781117440.0
+    },
+    {
+      "enumeration_index": 277509,
+      "official_hash": "a7f61a6410f5b13825317854de0cc2a5",
+      "api_hash": "a7f61a6410f5b13825317854de0cc2a5",
+      "project_hash": "b0b65df48284f521f9f4f5064daa4ee3f985b6099bf2068d643f6ec3f3203008",
+      "project_canonical_form": {
+        "ops": [
+          "input",
+          "conv1x1-bn-relu",
+          "conv1x1-bn-relu",
+          "conv3x3-bn-relu",
+          "maxpool3x3",
+          "output"
+        ],
+        "adjacency_flat": [
+          0,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "graph": {
+        "matrix": [
+          [
+            0,
+            1,
+            0,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "ops": [
+          "input",
+          "conv3x3-bn-relu",
+          "maxpool3x3",
+          "conv1x1-bn-relu",
+          "conv1x1-bn-relu",
+          "output"
+        ]
+      },
+      "validation_repeats": [
+        0.9345953464508057,
+        0.926682710647583,
+        0.9291867017745972
+      ],
+      "n_trials": 3,
+      "mean_validation_accuracy": 0.9301549196243286,
+      "f1": 0.06984508037567139,
+      "f2": 442755072.0
+    },
+    {
+      "enumeration_index": 307856,
+      "official_hash": "ba445298799a66aeb23797c794bd0e3c",
+      "api_hash": "ba445298799a66aeb23797c794bd0e3c",
+      "project_hash": "895fb9d5f6e259f6d59762f6affa5ea433aa61d5ada3c6d30f15ea900a9a88e0",
+      "project_canonical_form": {
+        "ops": [
+          "input",
+          "conv1x1-bn-relu",
+          "conv1x1-bn-relu",
+          "conv3x3-bn-relu",
+          "maxpool3x3",
+          "output"
+        ],
+        "adjacency_flat": [
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          1,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "graph": {
+        "matrix": [
+          [
+            0,
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            1,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "ops": [
+          "input",
+          "conv1x1-bn-relu",
+          "conv3x3-bn-relu",
+          "conv1x1-bn-relu",
+          "maxpool3x3",
+          "output"
+        ]
+      },
+      "validation_repeats": [
+        0.9302884340286255,
+        0.9273838400840759,
+        0.9259815812110901
+      ],
+      "n_trials": 3,
+      "mean_validation_accuracy": 0.9278846184412638,
+      "f1": 0.0721153815587362,
+      "f2": 367257600.0
+    },
+    {
+      "enumeration_index": 309272,
+      "official_hash": "bb22484c3de93bc030c271c5f2b9ef27",
+      "api_hash": "bb22484c3de93bc030c271c5f2b9ef27",
+      "project_hash": "6a41eac45f6547ff2a8abe08d3a63fa28f3ed09d72504a8ad82ca695d2e53692",
+      "project_canonical_form": {
+        "ops": [
+          "input",
+          "conv1x1-bn-relu",
+          "conv1x1-bn-relu",
+          "conv1x1-bn-relu",
+          "conv1x1-bn-relu",
+          "conv3x3-bn-relu",
+          "output"
+        ],
+        "adjacency_flat": [
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "graph": {
+        "matrix": [
+          [
+            0,
+            1,
+            1,
+            1,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "ops": [
+          "input",
+          "conv3x3-bn-relu",
+          "conv1x1-bn-relu",
+          "conv1x1-bn-relu",
+          "conv1x1-bn-relu",
+          "conv1x1-bn-relu",
+          "output"
+        ]
+      },
+      "validation_repeats": [
+        0.9316906929016113,
+        0.9350961446762085,
+        0.9347956776618958
+      ],
+      "n_trials": 3,
+      "mean_validation_accuracy": 0.9338608384132385,
+      "f1": 0.06613916158676147,
+      "f2": 554625024.0
+    },
+    {
+      "enumeration_index": 316408,
+      "official_hash": "bf6ed4f8f703f31938cde66ceb3b1575",
+      "api_hash": "bf6ed4f8f703f31938cde66ceb3b1575",
+      "project_hash": "7827f7e29b70a6347de6f82ff97e5af0265e12ce19b946984eb57348923cd1f1",
+      "project_canonical_form": {
+        "ops": [
+          "input",
+          "conv3x3-bn-relu",
+          "maxpool3x3",
+          "maxpool3x3",
+          "maxpool3x3",
+          "output"
+        ],
+        "adjacency_flat": [
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "graph": {
+        "matrix": [
+          [
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "ops": [
+          "input",
+          "conv3x3-bn-relu",
+          "maxpool3x3",
+          "maxpool3x3",
+          "maxpool3x3",
+          "output"
+        ]
+      },
+      "validation_repeats": [
+        0.8991386294364929,
+        0.8982371687889099,
+        0.9000400900840759
+      ],
+      "n_trials": 3,
+      "mean_validation_accuracy": 0.8991386294364929,
+      "f1": 0.10086137056350708,
+      "f2": 256763904.0
+    },
+    {
+      "enumeration_index": 334673,
+      "official_hash": "ca5f22d82a8f721f09c2659c812a4053",
+      "api_hash": "ca5f22d82a8f721f09c2659c812a4053",
+      "project_hash": "973e5d30515e91379bb2733955ce67059ac80c2b4e62d841cc1bb5747630da89",
+      "project_canonical_form": {
+        "ops": [
+          "input",
+          "conv1x1-bn-relu",
+          "conv3x3-bn-relu",
+          "conv3x3-bn-relu",
+          "maxpool3x3",
+          "output"
+        ],
+        "adjacency_flat": [
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "graph": {
+        "matrix": [
+          [
+            0,
+            1,
+            0,
+            1,
+            1,
+            1
+          ],
+          [
+            0,
+            0,
+            1,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "ops": [
+          "input",
+          "maxpool3x3",
+          "conv1x1-bn-relu",
+          "conv3x3-bn-relu",
+          "conv3x3-bn-relu",
+          "output"
+        ]
+      },
+      "validation_repeats": [
+        0.9475160241127014,
+        0.9468148946762085,
+        0.9484174847602844
+      ],
+      "n_trials": 3,
+      "mean_validation_accuracy": 0.9475828011830648,
+      "f1": 0.052417198816935184,
+      "f2": 6958540800.0
+    },
+    {
+      "enumeration_index": 342437,
+      "official_hash": "cf0007e5f531e88b6cd0e9b6422d932d",
+      "api_hash": "cf0007e5f531e88b6cd0e9b6422d932d",
+      "project_hash": "168b619a195fdfaa738ae10d8e086c8906b80bcc7985f7f325fcadb54f02a9b7",
+      "project_canonical_form": {
+        "ops": [
+          "input",
+          "conv1x1-bn-relu",
+          "conv3x3-bn-relu",
+          "conv3x3-bn-relu",
+          "conv3x3-bn-relu",
+          "output"
+        ],
+        "adjacency_flat": [
+          0,
+          1,
+          0,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "graph": {
+        "matrix": [
+          [
+            0,
+            1,
+            1,
+            1,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            1,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "ops": [
+          "input",
+          "conv1x1-bn-relu",
+          "conv3x3-bn-relu",
+          "conv3x3-bn-relu",
+          "conv3x3-bn-relu",
+          "output"
+        ]
+      },
+      "validation_repeats": [
+        0.9434094429016113,
+        0.9413061141967773,
+        0.9461137652397156
+      ],
+      "n_trials": 3,
+      "mean_validation_accuracy": 0.9436097741127014,
+      "f1": 0.056390225887298584,
+      "f2": 1542972672.0
+    },
+    {
+      "enumeration_index": 350311,
+      "official_hash": "d3c667ae906e521b998ecca0c910d316",
+      "api_hash": "d3c667ae906e521b998ecca0c910d316",
+      "project_hash": "5de5f7b304738b93edc7c5b83ab511ccdb46c5d0e4ced647fd9d42f3088ef12c",
+      "project_canonical_form": {
+        "ops": [
+          "input",
+          "conv1x1-bn-relu",
+          "conv3x3-bn-relu",
+          "conv3x3-bn-relu",
+          "maxpool3x3",
+          "output"
+        ],
+        "adjacency_flat": [
+          0,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "graph": {
+        "matrix": [
+          [
+            0,
+            1,
+            1,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "ops": [
+          "input",
+          "conv3x3-bn-relu",
+          "conv1x1-bn-relu",
+          "maxpool3x3",
+          "conv3x3-bn-relu",
+          "output"
+        ]
+      },
+      "validation_repeats": [
+        0.9433093070983887,
+        0.942307710647583,
+        0.9417067170143127
+      ],
+      "n_trials": 3,
+      "mean_validation_accuracy": 0.9424412449200948,
+      "f1": 0.057558755079905155,
+      "f2": 1047477504.0
+    },
+    {
+      "enumeration_index": 357354,
+      "official_hash": "d7fc28ca35d25d96c4de30e92c350f1e",
+      "api_hash": "d7fc28ca35d25d96c4de30e92c350f1e",
+      "project_hash": "38823d72b74b07d63e09fbd2ece420fa4df83dfcb4956e7a1dbf7847f3737dcc",
+      "project_canonical_form": {
+        "ops": [
+          "input",
+          "conv1x1-bn-relu",
+          "conv1x1-bn-relu",
+          "conv1x1-bn-relu",
+          "conv3x3-bn-relu",
+          "maxpool3x3",
+          "output"
+        ],
+        "adjacency_flat": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          1,
+          0,
+          1,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "graph": {
+        "matrix": [
+          [
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "ops": [
+          "input",
+          "conv3x3-bn-relu",
+          "conv1x1-bn-relu",
+          "conv1x1-bn-relu",
+          "maxpool3x3",
+          "conv1x1-bn-relu",
+          "output"
+        ]
+      },
+      "validation_repeats": [
+        0.9174679517745972,
+        0.9216746687889099,
+        0.9196714758872986
+      ],
+      "n_trials": 3,
+      "mean_validation_accuracy": 0.9196046988169352,
+      "f1": 0.08039530118306482,
+      "f2": 310634496.0
+    },
+    {
+      "enumeration_index": 361584,
+      "official_hash": "da92003e26bed6cfe5f2f403b9036fc8",
+      "api_hash": "da92003e26bed6cfe5f2f403b9036fc8",
+      "project_hash": "3b57890471a0417c719ec64aa42b45b13b6fe7dfab7e397b325ac22e8c4aabbc",
+      "project_canonical_form": {
+        "ops": [
+          "input",
+          "maxpool3x3",
+          "maxpool3x3",
+          "maxpool3x3",
+          "maxpool3x3",
+          "output"
+        ],
+        "adjacency_flat": [
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "graph": {
+        "matrix": [
+          [
+            0,
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "ops": [
+          "input",
+          "maxpool3x3",
+          "maxpool3x3",
+          "maxpool3x3",
+          "maxpool3x3",
+          "output"
+        ]
+      },
+      "validation_repeats": [
+        0.8877203464508057,
+        0.8803085088729858,
+        0.8851161599159241
+      ],
+      "n_trials": 3,
+      "mean_validation_accuracy": 0.8843816717465719,
+      "f1": 0.1156183282534281,
+      "f2": 163768320.0
+    },
+    {
+      "enumeration_index": 367466,
+      "official_hash": "de2cee1e00616de1b5a0ef9c1598bdf3",
+      "api_hash": "de2cee1e00616de1b5a0ef9c1598bdf3",
+      "project_hash": "e3fa78013a07b2a7d0126517af543e10a50828ed6bb5a187cc4d6cfa4430a932",
+      "project_canonical_form": {
+        "ops": [
+          "input",
+          "conv1x1-bn-relu",
+          "conv3x3-bn-relu",
+          "maxpool3x3",
+          "maxpool3x3",
+          "maxpool3x3",
+          "output"
+        ],
+        "adjacency_flat": [
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "graph": {
+        "matrix": [
+          [
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "ops": [
+          "input",
+          "conv1x1-bn-relu",
+          "conv3x3-bn-relu",
+          "maxpool3x3",
+          "maxpool3x3",
+          "maxpool3x3",
+          "output"
+        ]
+      },
+      "validation_repeats": [
+        0.9087539911270142,
+        0.9095553159713745,
+        0.9087539911270142
+      ],
+      "n_trials": 3,
+      "mean_validation_accuracy": 0.9090210994084676,
+      "f1": 0.09097890059153235,
+      "f2": 275638272.0
+    },
+    {
+      "enumeration_index": 378058,
+      "official_hash": "e4937671a6c3b81631c787aafb7f4b6e",
+      "api_hash": "e4937671a6c3b81631c787aafb7f4b6e",
+      "project_hash": "b53391902b6b847bc34354f4894331a438edc981b90d98d05b6303ea7d830275",
+      "project_canonical_form": {
+        "ops": [
+          "input",
+          "conv1x1-bn-relu",
+          "conv3x3-bn-relu",
+          "conv3x3-bn-relu",
+          "conv3x3-bn-relu",
+          "conv3x3-bn-relu",
+          "output"
+        ],
+        "adjacency_flat": [
+          0,
+          1,
+          0,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "graph": {
+        "matrix": [
+          [
+            0,
+            1,
+            1,
+            1,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "ops": [
+          "input",
+          "conv3x3-bn-relu",
+          "conv3x3-bn-relu",
+          "conv1x1-bn-relu",
+          "conv3x3-bn-relu",
+          "conv3x3-bn-relu",
+          "output"
+        ]
+      },
+      "validation_repeats": [
+        0.9404046535491943,
+        0.9442107081413269,
+        0.9419070482254028
+      ],
+      "n_trials": 3,
+      "mean_validation_accuracy": 0.9421741366386414,
+      "f1": 0.05782586336135864,
+      "f2": 1007609856.0
+    },
+    {
+      "enumeration_index": 387003,
+      "official_hash": "e9f24cdb3df537af05ae163d4c59dcee",
+      "api_hash": "e9f24cdb3df537af05ae163d4c59dcee",
+      "project_hash": "b9efc305cafb7d1606481510838da35f77a6a370731ba0765f712c3cd35ba569",
+      "project_canonical_form": {
+        "ops": [
+          "input",
+          "conv1x1-bn-relu",
+          "conv3x3-bn-relu",
+          "maxpool3x3",
+          "maxpool3x3",
+          "output"
+        ],
+        "adjacency_flat": [
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "graph": {
+        "matrix": [
+          [
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "ops": [
+          "input",
+          "conv3x3-bn-relu",
+          "maxpool3x3",
+          "conv1x1-bn-relu",
+          "maxpool3x3",
+          "output"
+        ]
+      },
+      "validation_repeats": [
+        0.9105569124221802,
+        0.9079527258872986,
+        0.9038461446762085
+      ],
+      "n_trials": 3,
+      "mean_validation_accuracy": 0.9074519276618958,
+      "f1": 0.09254807233810425,
+      "f2": 274262016.0
+    },
+    {
+      "enumeration_index": 395510,
+      "official_hash": "ef1335c58459fc125a27e54cbbe62ac1",
+      "api_hash": "ef1335c58459fc125a27e54cbbe62ac1",
+      "project_hash": "20d86ba8ea168a14aa413d4e618cb33d0a54c4ff8f79116fca666c4361327b1a",
+      "project_canonical_form": {
+        "ops": [
+          "input",
+          "conv1x1-bn-relu",
+          "maxpool3x3",
+          "maxpool3x3",
+          "maxpool3x3",
+          "output"
+        ],
+        "adjacency_flat": [
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "graph": {
+        "matrix": [
+          [
+            0,
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "ops": [
+          "input",
+          "maxpool3x3",
+          "maxpool3x3",
+          "conv1x1-bn-relu",
+          "maxpool3x3",
+          "output"
+        ]
+      },
+      "validation_repeats": [
+        0.8831129670143127,
+        0.8920272588729858,
+        0.8882211446762085
+      ],
+      "n_trials": 3,
+      "mean_validation_accuracy": 0.8877871235211691,
+      "f1": 0.11221287647883094,
+      "f2": 181266432.0
+    },
+    {
+      "enumeration_index": 418326,
+      "official_hash": "fcd0ee95f7ab1b8b7715094e36f53ae8",
+      "api_hash": "fcd0ee95f7ab1b8b7715094e36f53ae8",
+      "project_hash": "c4c11d4688a392233d9e449f1aa0640ac5ae4344fed38a766baa05f21a83a982",
+      "project_canonical_form": {
+        "ops": [
+          "input",
+          "conv1x1-bn-relu",
+          "conv1x1-bn-relu",
+          "maxpool3x3",
+          "maxpool3x3",
+          "output"
+        ],
+        "adjacency_flat": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "graph": {
+        "matrix": [
+          [
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            0,
+            1,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "ops": [
+          "input",
+          "maxpool3x3",
+          "maxpool3x3",
+          "conv1x1-bn-relu",
+          "conv1x1-bn-relu",
+          "output"
+        ]
+      },
+      "validation_repeats": [
+        0.8677884340286255,
+        0.8655849099159241,
+        0.8747996687889099
+      ],
+      "n_trials": 3,
+      "mean_validation_accuracy": 0.8693910042444865,
+      "f1": 0.13060899575551355,
+      "f2": 123267072.0
+    }
+  ]
+}

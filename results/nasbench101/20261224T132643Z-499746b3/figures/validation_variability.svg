@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="220">
+    <rect width="680" height="220" fill="white"/>
+    <g font-family="Arial,sans-serif" fill="#263445" font-size="13">
+    <path d="M 95.0 100 H 595.0 M 95.0 80 V 120 M 595.0 80 V 120" stroke="#334155" stroke-width="2"/>
+    <rect x="467.38090416250884" y="70" width="127.61909583749116" height="60" fill="#bfdbfe" stroke="#2563eb"/>
+    <path d="M 485.0517198404779 70 V 130" stroke="#1e40af" stroke-width="3"/>
+    <text x="95" y="155">0.049446</text><text x="595" y="155" text-anchor="end">0.055823</text>
+    <text x="340" y="195" text-anchor="middle" font-size="15">Best validation error (min–max)</text>
+    </g></svg>
