@@ -1,0 +1,1 @@
+{"mode":"mock","benchmark":"nasbench101","dataset":"cifar10","budget":8,"seeds":[0],"mock_bounds":[[0.0,0.0],[1.0,1000000000.0]],"output_root":"results/nasbench101/qnehvi","optimizer":{"batch_size":2,"candidate_pool_size":32,"mc_samples":16,"model_maxiter":60}}
