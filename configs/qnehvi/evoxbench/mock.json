@@ -1,0 +1,1 @@
+{"mode":"mock","benchmark":"evoxbench","dataset":"C-10/MOP3","budget":8,"seeds":[0],"mock_bounds":[[0.0,0.0],[1.0,100.0]],"output_root":"results/evoxbench/qnehvi","optimizer":{"batch_size":2,"candidate_pool_size":64,"mc_samples":16,"model_maxiter":60}}
