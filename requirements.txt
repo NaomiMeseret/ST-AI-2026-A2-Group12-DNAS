@@ -3,6 +3,9 @@ scipy
 pytest
 torch==2.5.1
 nas-bench-201==2.1
+botorch==0.12.0
+gpytorch==1.13
+linear_operator==0.5.3
 pandas
 matplotlib
 statsmodels
