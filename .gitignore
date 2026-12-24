@@ -20,3 +20,9 @@ results/nasbench101/exhaustive/**/all_objectives.jsonl
 data/nasbench301/*
 .venv-nb301/
 results/nasbench301/raw/
+
+.venv-evoxbench/
+data/evoxbench/database/
+data/evoxbench/data/
+data/evoxbench/*.zip
+results/evoxbench/raw/
