@@ -1,0 +1,21 @@
+{
+  "expected_architectures": 423624,
+  "enumerated_architectures": 423624,
+  "unique_official_hashes": 423624,
+  "unique_project_hashes": 423624,
+  "matching_identities": 423624,
+  "mismatches": 0,
+  "validation_repeat_counts": {
+    "3": 423624
+  },
+  "benchmark_file": "data/nasbench101/nasbench_only108.tfrecord",
+  "dataset_sha256": "4c39c3936e36a85269881d659e44e61a245babcb72cb374eacacf75d0e5f4fd1",
+  "normalization_bounds": {
+    "f1_min": 0.04944576819737756,
+    "f1_max": 0.9052483985821406,
+    "f2_min": 88270848.0,
+    "f2_max": 14804772864.0
+  },
+  "exact_front_objective_vectors": 49,
+  "exact_front_architectures": 50
+}

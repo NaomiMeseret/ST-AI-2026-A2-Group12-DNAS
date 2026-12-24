@@ -1,0 +1,208 @@
+{
+  "method": "HV(run nondominated evaluated points) / HV(exact front)",
+  "normalization": "global min-max bounds over all official architectures",
+  "normalization_bounds": {
+    "f1_min": 0.04944576819737756,
+    "f1_max": 0.9052483985821406,
+    "f2_min": 88270848.0,
+    "f2_max": 14804772864.0
+  },
+  "reference_point_scaled": [
+    1.1,
+    1.1
+  ],
+  "reference_point_source": "docs/protocol.md Section 6, shared analysis.metrics.REF",
+  "exact_front_objective_vectors": 49,
+  "seeds": [
+    {
+      "seed": 0,
+      "n_unique": 1000,
+      "run_front_vectors": 24,
+      "hv_fraction": 0.9950193088076096
+    },
+    {
+      "seed": 1,
+      "n_unique": 1000,
+      "run_front_vectors": 24,
+      "hv_fraction": 0.9957454836078935
+    },
+    {
+      "seed": 2,
+      "n_unique": 1000,
+      "run_front_vectors": 23,
+      "hv_fraction": 0.9942905815669493
+    },
+    {
+      "seed": 3,
+      "n_unique": 1000,
+      "run_front_vectors": 28,
+      "hv_fraction": 0.9954520079604284
+    },
+    {
+      "seed": 4,
+      "n_unique": 1000,
+      "run_front_vectors": 28,
+      "hv_fraction": 0.9964056680258209
+    },
+    {
+      "seed": 5,
+      "n_unique": 1000,
+      "run_front_vectors": 27,
+      "hv_fraction": 0.9955978352698308
+    },
+    {
+      "seed": 6,
+      "n_unique": 1000,
+      "run_front_vectors": 24,
+      "hv_fraction": 0.9943705799490129
+    },
+    {
+      "seed": 7,
+      "n_unique": 1000,
+      "run_front_vectors": 28,
+      "hv_fraction": 0.994327712023919
+    },
+    {
+      "seed": 8,
+      "n_unique": 1000,
+      "run_front_vectors": 28,
+      "hv_fraction": 0.99617158912069
+    },
+    {
+      "seed": 9,
+      "n_unique": 1000,
+      "run_front_vectors": 24,
+      "hv_fraction": 0.9961226550957785
+    },
+    {
+      "seed": 10,
+      "n_unique": 1000,
+      "run_front_vectors": 26,
+      "hv_fraction": 0.9955946845124946
+    },
+    {
+      "seed": 11,
+      "n_unique": 1000,
+      "run_front_vectors": 27,
+      "hv_fraction": 0.9947927757070234
+    },
+    {
+      "seed": 12,
+      "n_unique": 1000,
+      "run_front_vectors": 27,
+      "hv_fraction": 0.9956301484042112
+    },
+    {
+      "seed": 13,
+      "n_unique": 1000,
+      "run_front_vectors": 24,
+      "hv_fraction": 0.9955423112020222
+    },
+    {
+      "seed": 14,
+      "n_unique": 1000,
+      "run_front_vectors": 28,
+      "hv_fraction": 0.9938184925447862
+    },
+    {
+      "seed": 15,
+      "n_unique": 1000,
+      "run_front_vectors": 28,
+      "hv_fraction": 0.9966189053676531
+    },
+    {
+      "seed": 16,
+      "n_unique": 1000,
+      "run_front_vectors": 24,
+      "hv_fraction": 0.9944774604882921
+    },
+    {
+      "seed": 17,
+      "n_unique": 1000,
+      "run_front_vectors": 29,
+      "hv_fraction": 0.9974788965077477
+    },
+    {
+      "seed": 18,
+      "n_unique": 1000,
+      "run_front_vectors": 28,
+      "hv_fraction": 0.9947324571793296
+    },
+    {
+      "seed": 19,
+      "n_unique": 1000,
+      "run_front_vectors": 27,
+      "hv_fraction": 0.9950860371606896
+    },
+    {
+      "seed": 20,
+      "n_unique": 1000,
+      "run_front_vectors": 25,
+      "hv_fraction": 0.9949243485781497
+    },
+    {
+      "seed": 21,
+      "n_unique": 1000,
+      "run_front_vectors": 28,
+      "hv_fraction": 0.9973636355330446
+    },
+    {
+      "seed": 22,
+      "n_unique": 1000,
+      "run_front_vectors": 24,
+      "hv_fraction": 0.9960526020336529
+    },
+    {
+      "seed": 23,
+      "n_unique": 1000,
+      "run_front_vectors": 26,
+      "hv_fraction": 0.9964388957681739
+    },
+    {
+      "seed": 24,
+      "n_unique": 1000,
+      "run_front_vectors": 27,
+      "hv_fraction": 0.994974994756933
+    },
+    {
+      "seed": 25,
+      "n_unique": 1000,
+      "run_front_vectors": 28,
+      "hv_fraction": 0.9972378336034239
+    },
+    {
+      "seed": 26,
+      "n_unique": 1000,
+      "run_front_vectors": 24,
+      "hv_fraction": 0.9947085037408813
+    },
+    {
+      "seed": 27,
+      "n_unique": 1000,
+      "run_front_vectors": 28,
+      "hv_fraction": 0.9963159880448308
+    },
+    {
+      "seed": 28,
+      "n_unique": 1000,
+      "run_front_vectors": 20,
+      "hv_fraction": 0.9945036901507517
+    },
+    {
+      "seed": 29,
+      "n_unique": 1000,
+      "run_front_vectors": 28,
+      "hv_fraction": 0.9935168319800048
+    }
+  ],
+  "aggregate": {
+    "n": 30,
+    "mean": 0.9954437638230677,
+    "std": 0.0010308050060816485,
+    "median": 0.9954971595812253,
+    "q1": 0.9947144921004933,
+    "q3": 0.9961593556144621,
+    "min": 0.9935168319800048,
+    "max": 0.9974788965077477
+  }
+}
