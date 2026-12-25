@@ -70,7 +70,7 @@ of the agreed formulation.
 
 ## Configurations and execution
 
-The five strict files in `configs/phase3/constraint_comparison/` contain CDP
+The five strict files in `configs/constraint_comparison/` contain CDP
 and the four penalties. The five relaxed files are retained for future use
 and marked excluded from the current experiment. The runner rejects relaxed
 execution. The strict files share seeds
@@ -85,7 +85,7 @@ Audit without running a search
 ```bash
 ./.venv/bin/python -m experiments.prepare_constraint_comparison
 ./.venv/bin/python -m experiments.run_constraint_comparison \
-  --config configs/phase3/constraint_comparison/strict_cdp.json
+  --config configs/constraint_comparison/strict_cdp.json
 ./.venv/bin/python -m pytest -q tests/test_constraint_comparison.py tests/test_search_phase3.py
 ```
 
