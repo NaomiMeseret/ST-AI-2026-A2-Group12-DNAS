@@ -63,6 +63,7 @@ class ProposalResult:
     status: Status
     arch: Arch | None = None
     objectives: tuple[float, float] | None = None
+    reused: bool = False
 
     @property
     def evaluated(self) -> bool:
@@ -83,6 +84,7 @@ def process_proposal(
     repair_fn: RepairFn = repair_connectivity,
     space=None,
     spec=None,
+    reuse_cached: bool = False,
 ) -> ProposalResult:
     """Run one proposal through steps 1-5 and update `counters`."""
     if repair_enabled and not isinstance(repair_rng, np.random.Generator):
@@ -149,7 +151,13 @@ def process_proposal(
             return ProposalResult(Status.INFEASIBLE)
 
     # 5. cache check (only when caching is on)
-    if cache_enabled and evaluator.is_cached(arch):
+    if reuse_cached and not callable(getattr(evaluator, "is_archived", None)):
+        raise TypeError("reuse_cached requires an evaluator with a pure is_archived query")
+    if cache_enabled and reuse_cached and evaluator.is_archived(arch):
+        counters.n_duplicates += 1
+        value = evaluator.evaluate(arch)
+        return ProposalResult(Status.EVALUATED, arch, (float(value[0]), float(value[1])), True)
+    if cache_enabled and not reuse_cached and evaluator.is_cached(arch):
         counters.n_duplicates += 1
         return ProposalResult(Status.DUPLICATE, arch)
 

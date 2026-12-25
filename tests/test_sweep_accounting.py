@@ -41,11 +41,53 @@ def test_sweep_dry_run_builds_valid_configs_and_maps_nsga2_variant(capsys):
     assert build_config("nasbench201", "nsga2", 100, 0)["budget_unit"] == "canonical_class"
 
 
-@pytest.mark.parametrize("budget,seeds", [(99, [0]), (100, [-1]), (1000, [30])])
+@pytest.mark.parametrize("budget,seeds", [(99, [0]), (100, [-1]), (1000, [0, 0])])
 def test_sweep_rejects_invalid_budget_or_seed(budget, seeds):
     with pytest.raises(ValueError):
         sweep_main(["--benchmark", "nasbench201", "--method", "nsga2",
                     "--budget", str(budget), "--seeds", *map(str, seeds), "--dry-run"])
+
+
+def test_tuning_seed_range_is_accepted_in_dry_run(capsys):
+    assert sweep_main(["--benchmark", "nasbench201", "--method", "rea",
+                       "--budget", "100", "--seeds", "100", "101", "102", "103", "104",
+                       "--dry-run"]) == 0
+    assert '"seeds": [' in capsys.readouterr().out
+
+
+def test_sweep_refuses_existing_output_before_benchmark_loading(tmp_path):
+    target = (tmp_path / "nasbench201/cifar10/rea/budget_100/seed_00.jsonl")
+    target.parent.mkdir(parents=True)
+    target.write_text("historical run\n")
+    with pytest.raises(FileExistsError, match="refusing to overwrite"):
+        sweep_main(["--benchmark", "nasbench201", "--method", "rea",
+                    "--budget", "100", "--seeds", "0", "--output", str(tmp_path),
+                    "--benchmark-file", str(tmp_path / "missing.pth")])
+    assert target.read_text() == "historical run\n"
+
+
+def test_baseline_tuning_overrides_and_labels_are_validated():
+    rea_cfg = build_config("nasbench201", "rea", 1000, 100,
+                           tournament=5, run_label="tournament_5")
+    assert rea_cfg["mu"] == 40 and rea_cfg["max_unique"] == 1000
+    assert rea_cfg["tournament"] == 5 and rea_cfg["pm"] == pytest.approx(1 / 6)
+    assert rea_cfg["run_label"] == "tournament_5"
+    moead_cfg = build_config("nasbench201", "moead", 1000, 104,
+                             neighbourhood=10, pc=0.8)
+    assert moead_cfg["n_weights"] == 40 and moead_cfg["neighbourhood"] == 10
+    assert moead_cfg["pc"] == pytest.approx(0.8)
+    with pytest.raises(ValueError, match="run-label"):
+        sweep_main(["--benchmark", "nasbench201", "--method", "rea", "--budget", "100",
+                    "--seeds", "0", "--run-label", "../escape", "--dry-run"])
+
+
+def test_selected_tuning_configuration_is_applied_to_dry_run(tmp_path, capsys):
+    selected = tmp_path / "selected.json"
+    selected.write_text(json.dumps({"rea": {"status": "complete", "tournament": 20}}))
+    assert sweep_main(["--benchmark", "nasbench201", "--method", "rea", "--budget", "1000",
+                       "--seeds", "0", "--selected-configurations", str(selected), "--dry-run"]) == 0
+    plan = json.loads(capsys.readouterr().out)
+    assert plan["runs"][0]["tournament"] == 20
 
 
 def test_zc_rank_dry_run_preserves_dataset_selection(capsys):

@@ -20,20 +20,26 @@ class _DryEvaluator:
     def is_cached(self, x):
         return self._real.is_cached(x)
 
+    def is_archived(self, x):
+        return self._real.is_archived(x)
+
     def evaluate(self, x):          # never reaches the benchmark
         return (0.0, 0.0)
 
 
-def shared_process_fn(*, repair_enabled, cache_enabled, repair_rng, counters: ProposalCounters):
+def shared_process_fn(*, repair_enabled, cache_enabled, repair_rng, counters: ProposalCounters,
+                      reuse_cached=False):
     def process(child, evaluator):
         out = process_proposal(
             child, _DryEvaluator(evaluator), counters,
             repair_enabled=repair_enabled, cache_enabled=cache_enabled, repair_rng=repair_rng,
+            reuse_cached=reuse_cached,
         )
         if out.status is Status.EVALUATED:
             return "accepted", out.arch
         return out.status.value, None   # "invalid", "duplicate" or "repair_failed"
     process.counters = counters
+    process.reuse_cached = reuse_cached
     return process
 
 

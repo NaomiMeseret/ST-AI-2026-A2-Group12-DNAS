@@ -90,6 +90,17 @@ def class_budget_adapter(evaluator, config: Mapping, *, spec=None):
     )
 
 
+def phase3_class_budget(config: Mapping) -> bool:
+    """Opt in to Phase 3 accounting; legacy configs retain their old rules."""
+    return config.get("budget_unit") == "canonical_class"
+
+
+def evaluated_architecture(evaluator, arch):
+    """Return the actual lookup identity when a class wrapper is in use."""
+    lookup = getattr(evaluator, "lookup_architecture", None)
+    return lookup(arch) if callable(lookup) else arch
+
+
 def archive_log_fields(evaluator) -> dict:
     """Return and validate wrapper counters when a baseline uses the archive."""
     counters = getattr(evaluator, "counters", None)
