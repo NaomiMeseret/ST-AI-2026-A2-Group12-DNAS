@@ -18,7 +18,7 @@ class NASBench301Adapter:
     @property
     def run_metadata(self):
         return {"validation_accuracy_source": "NAS-Bench-301 surrogate-predicted validation accuracy",
-                "flops_source": "project-calculated FLOPs", "test_accuracy_used": False,
+                "flops_source": "project-calculated FLOPs", "test_split_used": False,
                 "evaluator_metadata": getattr(self.evaluator, "run_metadata", None)}
 
     def key(self, candidate):
