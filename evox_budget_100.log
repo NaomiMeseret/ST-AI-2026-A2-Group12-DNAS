@@ -1,0 +1,33 @@
+Auto Configuration Succeed!, Using database C:\Users\mahle\ST-AI-2026-A2-Group12-DNAS-phase3\data\evoxbench\database.
+Configuration Succeed!
+Auto Configuration Succeed!, Using database C:\Users\mahle\ST-AI-2026-A2-Group12-DNAS-phase3\data\evoxbench\database.
+seed=0 unique=100 stopped_by=max_unique log=results\evoxbench\raw\nsga2_budget_100\seed_00.jsonl
+seed=1 unique=100 stopped_by=max_unique log=results\evoxbench\raw\nsga2_budget_100\seed_01.jsonl
+seed=2 unique=100 stopped_by=max_unique log=results\evoxbench\raw\nsga2_budget_100\seed_02.jsonl
+seed=3 unique=100 stopped_by=max_unique log=results\evoxbench\raw\nsga2_budget_100\seed_03.jsonl
+seed=4 unique=100 stopped_by=max_unique log=results\evoxbench\raw\nsga2_budget_100\seed_04.jsonl
+seed=5 unique=100 stopped_by=max_unique log=results\evoxbench\raw\nsga2_budget_100\seed_05.jsonl
+seed=6 unique=100 stopped_by=max_unique log=results\evoxbench\raw\nsga2_budget_100\seed_06.jsonl
+seed=7 unique=100 stopped_by=max_unique log=results\evoxbench\raw\nsga2_budget_100\seed_07.jsonl
+seed=8 unique=100 stopped_by=max_unique log=results\evoxbench\raw\nsga2_budget_100\seed_08.jsonl
+seed=9 unique=100 stopped_by=max_unique log=results\evoxbench\raw\nsga2_budget_100\seed_09.jsonl
+seed=10 unique=100 stopped_by=max_unique log=results\evoxbench\raw\nsga2_budget_100\seed_10.jsonl
+seed=11 unique=100 stopped_by=max_unique log=results\evoxbench\raw\nsga2_budget_100\seed_11.jsonl
+seed=12 unique=100 stopped_by=max_unique log=results\evoxbench\raw\nsga2_budget_100\seed_12.jsonl
+seed=13 unique=100 stopped_by=max_unique log=results\evoxbench\raw\nsga2_budget_100\seed_13.jsonl
+seed=14 unique=100 stopped_by=max_unique log=results\evoxbench\raw\nsga2_budget_100\seed_14.jsonl
+seed=15 unique=100 stopped_by=max_unique log=results\evoxbench\raw\nsga2_budget_100\seed_15.jsonl
+seed=16 unique=100 stopped_by=max_unique log=results\evoxbench\raw\nsga2_budget_100\seed_16.jsonl
+seed=17 unique=100 stopped_by=max_unique log=results\evoxbench\raw\nsga2_budget_100\seed_17.jsonl
+seed=18 unique=100 stopped_by=max_unique log=results\evoxbench\raw\nsga2_budget_100\seed_18.jsonl
+seed=19 unique=100 stopped_by=max_unique log=results\evoxbench\raw\nsga2_budget_100\seed_19.jsonl
+seed=20 unique=100 stopped_by=max_unique log=results\evoxbench\raw\nsga2_budget_100\seed_20.jsonl
+seed=21 unique=100 stopped_by=max_unique log=results\evoxbench\raw\nsga2_budget_100\seed_21.jsonl
+seed=22 unique=100 stopped_by=max_unique log=results\evoxbench\raw\nsga2_budget_100\seed_22.jsonl
+seed=23 unique=100 stopped_by=max_unique log=results\evoxbench\raw\nsga2_budget_100\seed_23.jsonl
+seed=24 unique=100 stopped_by=max_unique log=results\evoxbench\raw\nsga2_budget_100\seed_24.jsonl
+seed=25 unique=100 stopped_by=max_unique log=results\evoxbench\raw\nsga2_budget_100\seed_25.jsonl
+seed=26 unique=100 stopped_by=max_unique log=results\evoxbench\raw\nsga2_budget_100\seed_26.jsonl
+seed=27 unique=100 stopped_by=max_unique log=results\evoxbench\raw\nsga2_budget_100\seed_27.jsonl
+seed=28 unique=100 stopped_by=max_unique log=results\evoxbench\raw\nsga2_budget_100\seed_28.jsonl
+seed=29 unique=100 stopped_by=max_unique log=results\evoxbench\raw\nsga2_budget_100\seed_29.jsonl

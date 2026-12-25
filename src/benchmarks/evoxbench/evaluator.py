@@ -73,10 +73,9 @@ def load_official_benchmark(
     target = factory_spec or os.environ.get("EVOXBENCH_FACTORY", "evoxbench.test_suites:c10mop")
     try:
         factory = _load_factory(target)
-        parameters = inspect.signature(factory).parameters
-        if "normalized_objectives" in parameters:
-            return factory(3, normalized_objectives=False)
-        return factory(3)
+        benchmark = factory(3)
+        benchmark.normalized_objectives = False
+        return benchmark
     except Exception as exc:
         raise EvoXBenchError(
             f"Could not construct C-10/MOP3 using {target!r}; verify the v1.0.5 package factory path"
@@ -138,8 +137,6 @@ class EvoXEvaluator:
         kwargs = {}
         if "true_eval" in parameters or accepts_kwargs:
             kwargs["true_eval"] = self._true_eval
-        if "normalized_objectives" in parameters or accepts_kwargs:
-            kwargs["normalized_objectives"] = False
         seed = seed_for(self._seed_base, arch, trial)
         # The false path picks one validation repeat at random. Repeating it
         # under stable seeds gives a deterministic sample mean. Preserve the
