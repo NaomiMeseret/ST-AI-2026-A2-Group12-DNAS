@@ -117,7 +117,8 @@ def run_seed(config: dict, seed: int, model_dir: str | None, output: Path, *, su
                             break
                         if len(children) >= lam or proposals >= int(cfg["max_proposals"]):
                             break
-                    if len(children) >= lam or proposals >= int(cfg["max_proposals"]):
+                    if (len(children) >= lam or proposals >= int(cfg["max_proposals"])
+                            or evaluator.n_unique() >= int(cfg["max_unique"])):
                         break
                 if evaluator.n_unique() >= int(cfg["max_unique"]):
                     stopped_by = "max_unique"

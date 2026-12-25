@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="430">
+<rect width="100%" height="100%" fill="white"/>
+<g font-family="Arial,sans-serif" fill="#263445">
+<text x="360" y="26" text-anchor="middle" font-size="17">nsga2_budget_100: best validation error (complete; 30/30 seeds)</text>
+<path d="M 80 65 V 350 H 650" fill="none" stroke="#334155"/>
+<polyline points="80.00,131.74 365.00,243.37 650.00,243.37" fill="none" stroke="#2563eb" stroke-width="1.1" opacity=".7"/>
+<polyline points="80.00,126.30 365.00,204.32 650.00,210.78" fill="none" stroke="#0f766e" stroke-width="1.1" opacity=".7"/>
+<polyline points="80.00,151.28 365.00,321.89 650.00,321.89" fill="none" stroke="#9333ea" stroke-width="1.1" opacity=".7"/>
+<polyline points="80.00,100.07 365.00,113.60 650.00,164.01" fill="none" stroke="#c2410c" stroke-width="1.1" opacity=".7"/>
+<polyline points="80.00,104.39 365.00,153.58 650.00,193.64" fill="none" stroke="#be123c" stroke-width="1.1" opacity=".7"/>
+<polyline points="80.00,190.54 365.00,190.54 650.00,212.87" fill="none" stroke="#4d7c0f" stroke-width="1.1" opacity=".7"/>
+<polyline points="80.00,166.85 365.00,227.78 650.00,227.78" fill="none" stroke="#2563eb" stroke-width="1.1" opacity=".7"/>
+<polyline points="80.00,147.76 365.00,245.34 650.00,245.34" fill="none" stroke="#0f766e" stroke-width="1.1" opacity=".7"/>
+<polyline points="80.00,65.00 365.00,206.86 650.00,211.04" fill="none" stroke="#9333ea" stroke-width="1.1" opacity=".7"/>
+<polyline points="80.00,77.68 365.00,87.68 650.00,87.68" fill="none" stroke="#c2410c" stroke-width="1.1" opacity=".7"/>
+<polyline points="80.00,177.52 365.00,185.27 650.00,185.27" fill="none" stroke="#be123c" stroke-width="1.1" opacity=".7"/>
+<polyline points="80.00,88.11 365.00,183.04 650.00,183.04" fill="none" stroke="#4d7c0f" stroke-width="1.1" opacity=".7"/>
+<polyline points="80.00,119.85 365.00,119.85 650.00,128.07" fill="none" stroke="#2563eb" stroke-width="1.1" opacity=".7"/>
+<polyline points="80.00,172.87 365.00,189.46 650.00,230.44" fill="none" stroke="#0f766e" stroke-width="1.1" opacity=".7"/>
+<polyline points="80.00,88.59 365.00,110.98 650.00,179.05" fill="none" stroke="#9333ea" stroke-width="1.1" opacity=".7"/>
+<polyline points="80.00,253.92 365.00,253.92 650.00,253.92" fill="none" stroke="#c2410c" stroke-width="1.1" opacity=".7"/>
+<polyline points="80.00,156.33 365.00,278.62 650.00,278.62" fill="none" stroke="#be123c" stroke-width="1.1" opacity=".7"/>
+<polyline points="80.00,201.43 365.00,262.64 650.00,262.64" fill="none" stroke="#4d7c0f" stroke-width="1.1" opacity=".7"/>
+<polyline points="80.00,186.13 365.00,186.13 650.00,186.13" fill="none" stroke="#2563eb" stroke-width="1.1" opacity=".7"/>
+<polyline points="80.00,195.92 365.00,240.59 650.00,240.59" fill="none" stroke="#0f766e" stroke-width="1.1" opacity=".7"/>
+<polyline points="80.00,181.32 365.00,181.32 650.00,181.32" fill="none" stroke="#9333ea" stroke-width="1.1" opacity=".7"/>
+<polyline points="80.00,181.86 365.00,269.66 650.00,305.43" fill="none" stroke="#c2410c" stroke-width="1.1" opacity=".7"/>
+<polyline points="80.00,119.56 365.00,129.76 650.00,129.76" fill="none" stroke="#be123c" stroke-width="1.1" opacity=".7"/>
+<polyline points="80.00,173.56 365.00,238.59 650.00,240.08" fill="none" stroke="#4d7c0f" stroke-width="1.1" opacity=".7"/>
+<polyline points="80.00,212.61 365.00,212.61 650.00,212.61" fill="none" stroke="#2563eb" stroke-width="1.1" opacity=".7"/>
+<polyline points="80.00,130.94 365.00,211.11 650.00,307.99" fill="none" stroke="#0f766e" stroke-width="1.1" opacity=".7"/>
+<polyline points="80.00,224.21 365.00,224.30 650.00,224.30" fill="none" stroke="#9333ea" stroke-width="1.1" opacity=".7"/>
+<polyline points="80.00,280.45 365.00,350.00 650.00,350.00" fill="none" stroke="#c2410c" stroke-width="1.1" opacity=".7"/>
+<polyline points="80.00,158.79 365.00,158.79 650.00,167.39" fill="none" stroke="#be123c" stroke-width="1.1" opacity=".7"/>
+<polyline points="80.00,112.32 365.00,234.61 650.00,234.61" fill="none" stroke="#4d7c0f" stroke-width="1.1" opacity=".7"/>
+<text x="365" y="400" text-anchor="middle" font-size="14">Generation</text>
+<text transform="translate(20 210) rotate(-90)" text-anchor="middle" font-size="14">Validation error</text>
+<text x="72" y="350" text-anchor="end" font-size="11">0.0534</text>
+<text x="72" y="72" text-anchor="end" font-size="11">0.06188</text>
+</g></svg>
