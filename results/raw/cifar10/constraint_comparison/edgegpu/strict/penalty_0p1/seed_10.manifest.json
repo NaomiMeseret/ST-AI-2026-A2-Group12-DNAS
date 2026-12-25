@@ -1,0 +1,25 @@
+{
+  "config_sha256": "82f1760bd24d02c050b34387f708d5d952af03ee0b97a218eac294181247b729",
+  "benchmark_sha256": "2317a7dc911654322f4f932730a821cf38ecc5b5f1adde0aff26ff6b3f736666",
+  "benchmark_file": "NAS-Bench-201-v1_1-096897.pth",
+  "benchmark_version": "NAS-Bench-201 v1.1",
+  "dataset": "cifar10-valid",
+  "fidelity": "12",
+  "latency": {
+    "source": "HW-NAS-Bench-v1_0.pickle",
+    "sha256": "57f92c2d7b88814fa337d00f4597c8ca30d507c5a855c18d6fac57e5ad872700",
+    "dataset": "cifar10",
+    "device": "edgegpu",
+    "unit": "ms",
+    "architecture_count": 15625,
+    "mapping": "exact arch_str match to HW config; project indices reordered",
+    "aggregation": "published scalar; repeat details NR"
+  },
+  "commit": "330e42691957ced26a8a4a2a6723aa5d6a7c1233",
+  "working_tree_dirty": true,
+  "seed": 10,
+  "artifacts_sha256": {
+    "run": "8a47141b378cbae378d0e669e6391435e881af76ef40aeaea574298b299f85e9",
+    "evaluations": "568541c1e336668fbac6a2e4710ecf567131fb34492bc6f472a7926728548488"
+  }
+}
