@@ -1,8 +1,7 @@
 """Internal categorical encoding for the five NATS size decisions.
 
-Each internal gene is the ordinal index of one of the eight published channel
-choices. [verify] the EvoXBench v1.0.5 problem accepts channel widths; the package
-adapter converts indices to widths at the boundary.
+Each internal gene is an ordinal index in 0..7. EvoXBench v1.0.5 C-10/MOP3
+accepts these categorical indices directly; `decode` is for readable widths.
 """
 from __future__ import annotations
 

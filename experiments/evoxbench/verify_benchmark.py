@@ -47,7 +47,7 @@ def verify(benchmark=None, *, database_path=DEFAULT_DATABASE_PATH, data_path=DEF
         raw = info["raw_objective_values"]
         raw_values.append(raw)
         selected_values.append(objectives)
-        raw_error = raw[0] / 100.0 if raw[0] > 1.0 else raw[0]
+        raw_error = raw[0] / 100.0
         expected = (raw_error, raw[2] / flops_divisor)
         order_matches &= len(objectives) == 2 and objectives == expected
 
@@ -57,9 +57,7 @@ def verify(benchmark=None, *, database_path=DEFAULT_DATABASE_PATH, data_path=DEF
     deterministic = repeated_first == repeated_second
     values = np.asarray(raw_values, dtype=float)
     val = values[:, 0]
-    if np.min(val) >= 0 and np.max(val) <= 1:
-        error_scale = "fraction"
-    elif np.min(val) >= 0 and np.max(val) <= 100:
+    if np.min(val) >= 0 and np.max(val) <= 100 and np.max(val) > 1:
         error_scale = "percent"
     else:
         error_scale = "unknown"
@@ -79,10 +77,10 @@ def verify(benchmark=None, *, database_path=DEFAULT_DATABASE_PATH, data_path=DEF
             "loads": True,
             "finite_three_objectives": bool(np.isfinite(values).all() and values.shape == (n, 3)),
             "objective_order_and_parameter_exclusion": bool(order_matches),
-            "validation_error_range_recorded": error_scale != "unknown",
-            "official_flops_unit_confirmed": "[verify" not in OFFICIAL_FLOPS_UNIT,
-            # NATS prediction error samples can be noisy across calls. Record the
-            # observed behavior instead of requiring deterministic raw queries.
+            "validation_error_is_percent": error_scale == "percent",
+            "normalized_objectives_disabled": info.get("normalized_objectives") is False,
+            "test_split_disabled": info.get("true_eval") is False,
+            "official_flops_unit_confirmed": OFFICIAL_FLOPS_UNIT == "millions" and flops_divisor == 1.0,
             "deterministic_when_requeried": deterministic,
             "uncached_call_accounting": evaluator.n_calls() == n + 1,
         },
@@ -101,8 +99,16 @@ def verify(benchmark=None, *, database_path=DEFAULT_DATABASE_PATH, data_path=DEF
         "objective_examples": [[float(a), float(b)] for a, b in selected_values[:3]],
         "deterministic_repeat_observed": deterministic,
         "metadata_sample": evaluator.info(encodings[0]),
-        "status": "verified" if (package_version == BENCHMARK_VERSION and order_matches
-                                    and error_scale != "unknown" and "[verify" not in OFFICIAL_FLOPS_UNIT)
+        "status": "verified" if all((
+            package_version == BENCHMARK_VERSION,
+            order_matches,
+            error_scale == "percent",
+            info.get("normalized_objectives") is False,
+            info.get("true_eval") is False,
+            OFFICIAL_FLOPS_UNIT == "millions",
+            flops_divisor == 1.0,
+            deterministic,
+        ))
         else "needs_review",
     }
 

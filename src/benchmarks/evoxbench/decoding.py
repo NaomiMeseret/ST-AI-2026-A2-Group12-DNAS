@@ -1,7 +1,7 @@
-"""Convert internal NATS-size choice indices to published channel widths.
+"""Convert NATS-size indices to display widths and back.
 
-The internal representation is five categorical indices. [verify] EvoXBench's
-package boundary uses the corresponding channel-width values in this exact order.
+The EvoXBench v1.0.5 problem boundary accepts the internal categorical indices;
+these helpers are for displaying and round-tripping the corresponding widths.
 """
 from __future__ import annotations
 

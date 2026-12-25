@@ -2,10 +2,10 @@
 
 ## Status
 
-EvoXBench v1.0.5 and its official database/data archives are not installed in
-this workspace. A local install attempt was blocked by the network policy. The
-source package and data-dependent parts below are marked **[verify]** for Mahi.
-Do not run a full experiment until `verify_benchmark.py` passes.
+Mahi inspected the v1.0.5 package and reported the runtime contract below. This
+workspace still has no EvoXBench package or database/data archives, so the real
+package smoke test has not been reproduced here. Do not run a full experiment
+until `verify_benchmark.py` passes in the configured environment.
 
 ## Verified task definition
 
@@ -18,26 +18,23 @@ error. The project uses the two-objective variant
 vector. Describe it in the paper as a two-objective variant derived from the
 official three-objective C-10/MOP3 task.
 
-The NATS search-space paper identifies the 32,768-architecture NATS size space
-as five channel choices from `{8, 16, 24, 32, 40, 48, 56, 64}`. This matches
-the dimension and cardinality reported for C-10/MOP3. The internal encoding in
-this adapter is five categorical indices from 0 through 7, decoded to those
-channel widths. **[verify]** Confirm that the EvoXBench v1.0.5 C-10/MOP3
-package boundary accepts this decoded representation and the stated cardinality.
-NATS size is distinct from NATS topology. The NATS topology space matches the
-NAS-Bench-201 architecture space; C-10/MOP3's reported cardinality instead
-matches NATS size, so this task should not be described as the NB201 space.
-Confirm the package's actual C-10/MOP3 space class before finalizing that claim.
+The reported C-10/MOP3 space is NATS size: five categorical indices in `0..7`
+(the channel choices are `{8, 16, 24, 32, 40, 48, 56, 64}`), for 32,768
+configurations. The official factory is `c10mop(3)` and takes these indices,
+not decoded widths. The package returns raw objectives when
+`normalized_objectives=False`: error in percent, parameters in millions, and
+FLOPs in millions. The project minimizes `(validation_error, FLOPs)`, converts
+error to a fraction, excludes parameters, and uses a FLOPs divisor of 1.0.
+`true_eval=True` uses test accuracy and is not allowed for search. With
+`true_eval=False`, the package randomly selects a validation repeat; the
+adapter seeds Python and NumPy per architecture/repeat and can average a
+configured number of seeded samples. The default is one sample so one unique
+architecture still means one backend evaluation.
 
-**[verify]** The official output units, objective normalization, evaluator
-signature, `true_eval` behavior, repeat-selection behavior, and deterministic
-behavior must be recorded from the installed package and local database before
-the benchmark is considered fully integrated. Preserve the three returned
-objective values in metadata even though only columns 0 and 2 are optimized.
-The project adapter accepts `--flops-divisor` to convert official FLOPs into
-the scale returned by NB201's `get_compute_costs(dataset)["flops"]`. The
-default divisor is provisional; determine it from package output before
-running any experiments. Raw values remain in evaluator metadata.
+These details are Mahi's installed-package findings. The real runtime verifier
+must still pass locally before the integration is treated as complete. Keep
+NATS size distinct from NATS topology and do not describe C-10/MOP3 as the
+NAS-Bench-201 space.
 
 ## Mahi: environment and data setup
 
@@ -128,48 +125,32 @@ database, data, archives, and raw run logs.
 
 ## Verification commands
 
-After package and data setup, first confirm the installed package version,
-factory path, accepted input shape and values, output columns/units, and the
-meaning of `true_eval` from the installed v1.0.5 source. The adapter's default
-factory is provisional. Then run:
+After package and data setup, run the runtime verifier against the installed
+v1.0.5 package and local database:
 
 ```powershell
 python experiments\evoxbench\verify_benchmark.py
 ```
 
-It should write `results/evoxbench/benchmark_verification.json`. The check must
-record EvoXBench version, configured data paths, task identity, observed input
-encoding, output shape and units, objective order, all three raw objectives,
-prediction-error split/source, `true_eval` behavior, and determinism. It should
-also compare 20 distinct architectures against direct official package results.
-The default lazy factory path is **[verify]**. If the installed package exposes
-the task elsewhere, pass the verified import path:
+It should write `results/evoxbench/benchmark_verification.json`. It records the
+installed version, configured paths, task, input encoding, output shape and
+units, objective order, raw objectives, validation split, and repeat behavior.
+The default factory is `evoxbench.test_suites.c10mop(3)` and the adapter uses
+the reported raw units with a FLOPs divisor of 1.0. Do not run full experiments
+until this check passes against the local package and data.
+
+Mahi owns production database loading and all full experiments. Once the
+runtime verifier passes, launch the agreed configuration through the
+benchmark-local runner:
 
 ```powershell
-python experiments\evoxbench\verify_benchmark.py --factory package.module:Factory
+python experiments\evoxbench\run_experiment.py --config configs\evoxbench\nsga2_budget_100.json
+python experiments\evoxbench\run_experiment.py --config configs\evoxbench\nsga2_main.json
+python experiments\evoxbench\run_experiment.py --config configs\evoxbench\nsga2_budget_5000.json
 ```
 
-If official FLOPs are reported in a different scale from NB201, pass the
-verified conversion, for example `--flops-divisor 1000000` only if the
-installed package confirms raw FLOPs and the project scale is millions. Do
-not treat the output as final until the factory path, units, and database-backed
-behavior have been checked against EvoXBench 1.0.5. The verifier exits with a
-nonzero status while any required unit remains `[verify]`.
-
-Mahi owns production database loading and all full experiments. After the
-package factory and FLOPs unit have been verified, update the corresponding
-`[verify]` constants in `src/benchmarks/evoxbench/config.py`, then launch the
-agreed configuration through the benchmark-local runner:
-
-```powershell
-python experiments\evoxbench\run_experiment.py --config configs\evoxbench\nsga2_budget_100.json --factory package.module:Factory --flops-divisor VERIFIED_DIVISOR
-python experiments\evoxbench\run_experiment.py --config configs\evoxbench\nsga2_main.json --factory package.module:Factory --flops-divisor VERIFIED_DIVISOR
-python experiments\evoxbench\run_experiment.py --config configs\evoxbench\nsga2_budget_5000.json --factory package.module:Factory --flops-divisor VERIFIED_DIVISOR
-```
-
-Replace the factory and divisor with the values established from the installed
-package. Run one config with `--seed 0` as a smoke check first. Remove `--seed`
-to run all 30 configured seeds for that config. Each seed writes a new JSONL file under the configured
+Run one config with `--seed 0` as a smoke check first. Remove `--seed` to run
+all 30 configured seeds for that config. Each seed writes a new JSONL file under the configured
 `results/evoxbench/raw/` directory, and existing files are not overwritten.
 The 100, 1,000 and 5,000 configurations use the exact unique-architecture
 budget and shared two-objective selection helpers. The common `src/search.py`
@@ -209,13 +190,13 @@ saved evaluations; it does not claim an exact front or hypervolume.
 |---|---|
 | C-10/MOP3 has five NATS variables and three objectives | Verified from the published EvoXBench task table |
 | `f^e` is validation error | Verified from the published formal objective definition |
-| C-10/MOP3 is NATS size space, exact package encoding and cardinality | [verify] against EvoXBench v1.0.5 |
-| Prediction error, parameter and FLOPs output units/order at runtime | [verify] against package and data |
-| `true_eval`, noise/repeats, single/batch call accounting | [verify] against package and data |
-| Official FLOPs scale matches project NB201 `get_compute_costs()['flops']` | [verify] using direct values; divisor is configurable |
-| Official package/data load, objective and deterministic checks | Pending Mahi setup and verifier run |
+| C-10/MOP3 is NATS size space, with five indices in `0..7` | Reported by Mahi; local runtime verifier pending |
+| Prediction error, parameter and FLOPs output units/order | Reported by Mahi as percent, millions and millions; local runtime verifier pending |
+| `true_eval=False` validation repeat selection and seeded behavior | Reported by Mahi; local runtime verifier pending |
+| Official FLOPs scale and project divisor | Reported by Mahi as millions and 1.0; local runtime verifier pending |
+| Official package/data load and deterministic checks | Pending Mahi setup and verifier run |
 | Full project suite before implementation | 1043 passed, 6 failed, 7 skipped, 98 subtests; failures were NAS101 wrapper/reporting issues, one fairness import check, and revision-config census |
 | Full project suite after EvoXBench integration | 1073 passed, 6 failed, 7 skipped, 98 subtests in 421.86s; the same six baseline failures remain (four NAS101 integration, fairness import check, config census) |
 | NB301 tests before and after | Prior run: 74 passed, 1 skipped both times. The NB301 test directory is absent in this checkout, so a fresh rerun was unavailable |
-| EvoXBench local fake-backed suite | 30 passed, including runner and analysis checks; no official package/data available for integration smoke test |
+| EvoXBench local fake-backed suite | 37 passed for the evaluator; no official package/data available for integration smoke test |
 | Deliberate contract break checks | Crossover swap, reversed objective order, parameter leakage, and cache-accounting breaks were all detected by the tests |

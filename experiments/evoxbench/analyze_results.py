@@ -136,7 +136,7 @@ def analyze(config_dir: Path | None = None, results_root: Path | None = None) ->
         expected = [int(seed) for seed in config.get("seeds", [config.get("seed", 0)])]
         by_seed = {path.stem: read_run(path) for path in raw_dir.glob("seed_*.jsonl")} if raw_dir.exists() else {}
         complete_runs, all_points, local = [], [], []
-        flops_unit = "[verify]"
+        flops_unit = "MFLOPs"
         for seed in expected:
             run = by_seed.get(f"seed_{seed:02d}")
             final = (run or {}).get("final") or {}
