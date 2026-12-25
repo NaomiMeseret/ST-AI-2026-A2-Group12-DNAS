@@ -17,10 +17,12 @@ from src.proposal import ProposalCounters, Status, budget_used, n_calls, process
 from src.representation import SPACE_SIZE, from_index
 from src.runlog import EvaluationHistory, revision
 
-from .common import check_interfaces, validated_baseline_config
+from .common import archive_log_fields, check_interfaces, validated_baseline_config
 
 
-def run_zc_rank(config, evaluator, rngs, logger, scores) -> dict:
+def run_zc_rank(config, evaluator, rngs, logger, scores, *, spec=None) -> dict:
+    if spec is not None and spec.name != "nasbench201":
+        raise ValueError("ZC-Rank is supported only where a matching official NB201 score table exists")
     cfg = validated_baseline_config(config, "zc_rank", extra={"n_scored": 5000})
     check_interfaces(cfg, evaluator, rngs, logger)
     scores = np.asarray(scores, dtype=float)
@@ -70,5 +72,6 @@ def run_zc_rank(config, evaluator, rngs, logger, scores) -> dict:
         **counters.as_dict(),
         "history": history.as_dict(),
     }
+    result.update(archive_log_fields(evaluator))
     logger.log(result)
     return result

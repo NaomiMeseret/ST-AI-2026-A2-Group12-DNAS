@@ -206,8 +206,20 @@ def _generation_record(
     }
 
 
-def run_nsga2(config: dict, evaluator, rngs, logger, *, latency_fn=None, space=None) -> dict:
+def _archive_fields(evaluator) -> dict:
+    counters = getattr(evaluator, "counters", None)
+    if not callable(counters):
+        return {}
+    check = getattr(evaluator, "check_identities", None)
+    if callable(check):
+        check()
+    return {"archive": counters()}
+
+
+def run_nsga2(config: dict, evaluator, rngs, logger, *, latency_fn=None, space=None, spec=None) -> dict:
     """Run NSGA-II and return the final population, objectives, and stop data."""
+    if space is not None and spec is not None:
+        raise ValueError("space and spec are mutually exclusive")
     if isinstance(config, Mapping) and any(
         key in config for key in (
             "hash_dedup", "class_wrapper", "cdp_enabled", "moaco_enabled",
@@ -217,9 +229,15 @@ def run_nsga2(config: dict, evaluator, rngs, logger, *, latency_fn=None, space=N
             "mopso_velocity_limit", "randinject_enabled",
         )
     ):
+        if spec is not None and spec.name != "nasbench201":
+            raise ValueError("Phase 3 NSGA-II options are currently supported only for NAS-Bench-201")
+        if space is not None:
+            raise ValueError("Phase 3 NSGA-II options do not support graph BenchmarkSpace")
         return _run_nsga2_phase3(
             config, evaluator, rngs, logger, latency_fn=latency_fn
         )
+    if space is None and spec is not None and spec.name != "nasbench201":
+        return _run_nsga2_spec(config, evaluator, rngs, logger, spec)
     cfg = _validated_config(config)
     if not all(hasattr(evaluator, name) for name in ("evaluate", "is_cached", "n_unique", "n_trials")):
         raise TypeError("evaluator does not implement the required interface")
@@ -249,8 +267,10 @@ def run_nsga2(config: dict, evaluator, rngs, logger, *, latency_fn=None, space=N
         arch = encoding if space else as_arch(encoding)
         if not (space.valid(arch) if space else is_valid(arch)):
             raise RuntimeError("initial_population returned an invalid architecture")
+        calls_before = n_calls(evaluator)
         objectives[row] = evaluator.evaluate(arch)
-        history.add(arch, objectives[row])
+        if n_calls(evaluator) > calls_before:
+            history.add(arch, objectives[row])
 
     initial_indices = [space.describe(x) for x in population] if space else [int(i) for i in population_to_indices(population)]
     logger.log({
@@ -371,7 +391,7 @@ def run_nsga2(config: dict, evaluator, rngs, logger, *, latency_fn=None, space=N
 
     if stopped_by is None:
         stopped_by = "max_generations"
-    logger.log({
+    final_record = {
         "achieved_unique": int(evaluator.n_unique()),
         "stopped_by": stopped_by,
         "total_proposals": n_proposals,
@@ -379,8 +399,10 @@ def run_nsga2(config: dict, evaluator, rngs, logger, *, latency_fn=None, space=N
         **counters.as_dict(),
         "genotype_selection_changes": genotype_selection_changes_total,
         "history": history.as_dict(),
-    })
-    return {
+    }
+    final_record.update(_archive_fields(evaluator))
+    logger.log(final_record)
+    result = {
         "population": population,
         "objectives": objectives,
         "achieved_unique": int(evaluator.n_unique()),
@@ -393,6 +415,143 @@ def run_nsga2(config: dict, evaluator, rngs, logger, *, latency_fn=None, space=N
         "generations_completed": generations_completed,
         "safeguard_hit": safeguard_hit,
     }
+    result.update(_archive_fields(evaluator))
+    return result
+
+
+def _run_nsga2_spec(config, evaluator, rngs, logger, spec, *,
+                    method="nsga2", exploitation_enabled=False) -> dict:
+    """Shared NSGA-II loop for benchmark specs with non-NB201 encodings.
+
+    The historical NB201 path above remains untouched so its random stream and
+    logs stay frozen. The generic path uses only spec callbacks and exact
+    encoding identity unless a benchmark has separately verified class hashes.
+    """
+    cfg = _validated_config(config)
+    if cfg["genotype_aware_selection"]:
+        raise ValueError("genotype-aware selection is currently supported only for NAS-Bench-201")
+    if not all(hasattr(evaluator, name) for name in ("evaluate", "is_cached", "n_unique", "n_trials")):
+        raise TypeError("evaluator does not implement the required interface")
+    validate_cache_mode(evaluator, cfg["cache_enabled"])
+    if evaluator.n_unique() != 0:
+        raise ValueError("run_nsga2 requires an evaluator with no prior evaluations")
+    if cfg["repair_enabled"] and getattr(rngs, "repair", None) is None:
+        raise TypeError("repair_enabled requires rngs.repair (use make_rngs)")
+
+    counters, history = ProposalCounters(), EvaluationHistory(spec)
+    population = np.asarray(spec.initial_population(rngs.init, cfg["mu"]), dtype=np.int64)
+    if population.shape != (cfg["mu"], *spec.shape):
+        raise ValueError(f"{spec.name} initial_population returned shape {population.shape}")
+    objectives = np.empty((cfg["mu"], 2), dtype=np.float64)
+    for i, row in enumerate(population):
+        arch = spec.as_arch(row)
+        calls_before = n_calls(evaluator)
+        value = evaluator.evaluate(arch)
+        objectives[i] = value
+        if n_calls(evaluator) > calls_before:
+            history.add(arch, value)
+
+    rev = _revision()
+    logger.log({"seed": int(cfg["seed"]), "variant": cfg["variant"], "benchmark": spec.name,
+                "method": method, "exploitation_enabled": bool(exploitation_enabled),
+                "config": dict(cfg), "commit": rev, "tested_commit": rev,
+                "initial_population": [list(map(int, row)) for row in population]})
+    n_proposals = cfg["mu"]
+    generations = 0
+    stopped_by = None
+    max_stop = "max_unique" if cfg["cache_enabled"] else "max_calls"
+    while stopped_by is None:
+        if budget_used(evaluator, cfg["cache_enabled"]) >= cfg["max_unique"]:
+            stopped_by = max_stop
+            break
+        if generations >= cfg["max_generations"]:
+            stopped_by = "max_generations"
+            break
+        rank, crowd = rank_and_crowding(objectives)
+        parents = tournament_select(rank, crowd, cfg["lam"], rngs.selection)
+        accepted, accepted_f = [], []
+        pending, pair_no = [], 0
+        while len(accepted) < cfg["lam"]:
+            if budget_used(evaluator, cfg["cache_enabled"]) >= cfg["max_unique"]:
+                stopped_by = max_stop
+                break
+            if n_proposals >= cfg["max_proposals"]:
+                stopped_by = "safeguard"
+                break
+            if not pending:
+                a = (pair_no * 2) % len(parents)
+                b = (a + 1) % len(parents)
+                pending.extend(spec.crossover(population[parents[a]], population[parents[b]],
+                                              rngs.variation, cfg["pc"]))
+                pair_no += 1
+            use_model = (exploitation_enabled and rngs.variation.random() < 0.25
+                         and len(history) >= 2)
+            if use_model:
+                hist_obj = np.column_stack((history.f1, history.f2))
+                front = fast_non_dominated_sort(hist_obj)[0]
+                front_bits = np.asarray([spec.encode_bits(history.encoding[i]) for i in front], dtype=float)
+                proposed_bits, cursor = [], 0
+                for allowed in spec.codec_domains:
+                    width = len(allowed)
+                    weights = front_bits[:, cursor:cursor + width].sum(axis=0) + 1.0
+                    weights /= weights.sum()
+                    chosen = int(rngs.variation.choice(width, p=weights))
+                    group = np.zeros(width, dtype=np.int8)
+                    group[chosen] = 1
+                    proposed_bits.extend(group)
+                    cursor += width
+                child = spec.decode_bits(np.asarray(proposed_bits))
+            else:
+                child = spec.mutate(pending.pop(0), rngs.variation, cfg["pm"],
+                                    bool(cfg["mutation_enabled"]))
+            n_proposals += 1
+            outcome = process_proposal(child, evaluator, counters,
+                repair_enabled=bool(cfg["repair_enabled"]), cache_enabled=bool(cfg["cache_enabled"]),
+                repair_rng=rngs.repair, spec=spec)
+            if outcome.status is Status.EVALUATED:
+                history.add(outcome.arch, outcome.objectives)
+                accepted.append(outcome.arch)
+                accepted_f.append(outcome.objectives)
+        if accepted:
+            combined = np.concatenate((population, np.asarray(accepted, dtype=np.int64)), axis=0)
+            combined_f = np.vstack((objectives, np.asarray(accepted_f, dtype=np.float64)))
+        else:
+            combined, combined_f = population, objectives
+        survivors = environmental_selection(combined_f, cfg["mu"])
+        population, objectives = combined[survivors], combined_f[survivors]
+        generations += 1
+        logger.log({"generation": generations, "benchmark": spec.name, "method": method,
+                    "population": [list(map(int, row)) for row in population],
+                    "n_unique": int(evaluator.n_unique()), "n_calls": n_calls(evaluator),
+                    "total_proposals": n_proposals, **counters.as_dict()})
+        if stopped_by is None and n_proposals >= cfg["max_proposals"]:
+            stopped_by = "safeguard"
+    result = {"population": population, "objectives": objectives,
+              "achieved_unique": int(evaluator.n_unique()), "stopped_by": stopped_by,
+              "total_proposals": n_proposals, "n_calls": n_calls(evaluator),
+              **counters.as_dict(), "history": history.as_dict(),
+              "method": method, "exploitation_enabled": bool(exploitation_enabled),
+              "generations_completed": generations, "safeguard_hit": stopped_by == "safeguard"}
+    result.update(_archive_fields(evaluator))
+    logger.log(result)
+    return result
+
+
+def run_nsga_net_lite(config, evaluator, rngs, logger, *, spec, exploitation_enabled=True) -> dict:
+    """Run the project's explicitly simplified NSGA-Net-inspired baseline.
+
+    It keeps the common NSGA-II population, operators, proposal accounting and
+    budget. With exploitation enabled, one in four proposals is sampled from a
+    smoothed per-gene categorical model fitted to the evaluated nondominated
+    history. It is not a reproduction of NSGA-Net's Bayesian Network method.
+    """
+    if spec is None:
+        raise ValueError("nsga_net_lite requires an explicit BenchmarkSpec")
+    if not isinstance(exploitation_enabled, bool):
+        raise ValueError("exploitation_enabled must be a boolean")
+    return _run_nsga2_spec(config, evaluator, rngs, logger, spec,
+                           method="nsga_net_lite",
+                           exploitation_enabled=exploitation_enabled)
 
 
 """Phase 3 NSGA-II-Repair loop using the existing Phase 2 operators and Naomi's CDP API.

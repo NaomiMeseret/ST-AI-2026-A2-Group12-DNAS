@@ -38,6 +38,7 @@ from src.representation import (
     population_to_indices,
 )
 
+
 _DEFAULTS = {
     "variant": "moead",
     "n_weights": 40,
@@ -166,6 +167,7 @@ def run_moead(
     rngs,
     logger,
     process_fn: Callable | None = None,
+    *, spec=None,
 ) -> dict:
     """Run MOEA/D and return the final population, objectives and stop data.
 
@@ -175,6 +177,8 @@ def run_moead(
     (status, arch) like ``process_proposal``; statuses other than
     "accepted", "invalid" and "duplicate" are counted as rejected.
     """
+    if spec is not None and spec.name != "nasbench201":
+        raise ValueError("MOEA/D is currently supported only for NAS-Bench-201")
     cfg = validated_config(config)
     if not all(hasattr(evaluator, name) for name in ("evaluate", "is_cached", "n_unique")):
         raise TypeError("evaluator does not implement the required interface")
@@ -211,12 +215,13 @@ def run_moead(
     # Same initial population as NSGA-II for the same seed (init stream only).
     population = initial_population(rngs.init, n)
     objectives = np.empty((n, 2), dtype=np.float64)
+    history: list[tuple[Arch, float, float]] = []
     for row, encoding in enumerate(population):
-        objectives[row] = evaluator.evaluate(as_arch(encoding))
-
-    history: list[tuple[Arch, float, float]] = [
-        (as_arch(x), float(f[0]), float(f[1])) for x, f in zip(population, objectives)
-    ]
+        arch = as_arch(encoding)
+        calls_before = n_calls(evaluator)
+        objectives[row] = evaluator.evaluate(arch)
+        if n_calls(evaluator) > calls_before:
+            history.append((arch, float(objectives[row, 0]), float(objectives[row, 1])))
     ideal = objectives.min(axis=0).copy()
     upper = objectives.max(axis=0).copy()
 
@@ -323,11 +328,18 @@ def run_moead(
         "n_rejected_other": n_rejected_other,
         "n_replacements": n_replacements,
         "generations_completed": generations_completed,
+        "history": history,
     }
     if counters_in_final is True:
         final.update(counters.as_dict())
     elif counters_in_final is not False and counters_in_final is not None:
         final.update(counters_in_final.as_dict())
+    archive_counters = getattr(evaluator, "counters", None)
+    if callable(archive_counters):
+        check = getattr(evaluator, "check_identities", None)
+        if callable(check):
+            check()
+        final["archive"] = archive_counters()
     logger.log(dict(final))
     return {
         **final,

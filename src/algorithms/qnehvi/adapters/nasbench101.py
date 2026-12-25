@@ -17,7 +17,7 @@ class NASBench101Adapter:
     def run_metadata(self):
         return {"validation_accuracy_source": "official epoch-108 validation repeats; arithmetic mean",
                 "flops_source": "project-calculated network FLOPs", "validation_split": "validation",
-                "test_accuracy_used": False, "worker_environment": getattr(self.evaluator, "environment", {})}
+                "test_split_used": False, "worker_environment": getattr(self.evaluator, "environment", {})}
 
     def __init__(self, evaluator):
         self.evaluator = evaluator

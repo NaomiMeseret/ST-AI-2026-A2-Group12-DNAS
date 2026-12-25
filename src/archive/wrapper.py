@@ -62,7 +62,7 @@ class ArchiveEntry:
 class ClassBudgetWrapper:
     def __init__(self, base, budget: int, *, mode: str = "class",
                  representative_rule: str = "min_encoding", max_raw_proposals: int | None = None,
-                 space=None):
+                 space=None, spec=None, cache_enabled: bool = True):
         if mode not in ("class", "encoding"):
             raise ValueError("mode must be 'class' or 'encoding'")
         if representative_rule not in REPRESENTATIVE_RULES:
@@ -71,8 +71,15 @@ class ClassBudgetWrapper:
             raise ValueError("budget must be a positive integer")
         if max_raw_proposals is not None and (not isinstance(max_raw_proposals, int) or max_raw_proposals < 1):
             raise ValueError("max_raw_proposals must be a positive integer or None")
+        if not isinstance(cache_enabled, bool):
+            raise ValueError("cache_enabled must be a boolean")
+        if space is not None and spec is not None:
+            raise ValueError("space and spec are mutually exclusive")
+        if spec is not None and mode == "class" and not spec.class_hash_verified:
+            raise ValueError(f"mode='class' requires a verified canonical hash for {spec.name}; use mode='encoding'")
         self._base, self.budget, self.mode = base, budget, mode
         self.space = space
+        self.spec, self._cache_enabled = spec, cache_enabled
         self.representative_rule, self.max_raw = representative_rule, max_raw_proposals
         self._records: dict = {}          # key -> record
         self._architectures: dict = {}    # key -> architecture actually looked up
@@ -80,6 +87,7 @@ class ClassBudgetWrapper:
         self._order: list = []            # charged keys in order
         self.raw_proposals = self.repeated_proposals = self.cache_hits = 0
         self.equivalent_reevaluations = self.failed_mutations = self.benchmark_calls = 0
+        self.cache_off_relookups = self.proxy_calls = 0
         self.refused_at_budget = 0
         self.refused_at_raw_cap = 0
         self.other_rejections = 0
@@ -89,14 +97,27 @@ class ClassBudgetWrapper:
 
     # ---- keys -------------------------------------------------------------
     def key(self, x):
-        arch = self.space.normalize(x) if self.space else as_arch(x)
-        return (self.space.key(arch) if self.space else canonical_hash(arch)) if self.mode == "class" else arch
+        arch = self._as_arch(x)
+        if self.mode != "class":
+            return arch
+        if self.space is not None:
+            return self.space.key(arch)
+        if self.spec is not None:
+            return self.spec.key(arch)
+        return canonical_hash(arch)
 
     def _lookup_arch(self, x):
-        arch = self.space.normalize(x) if self.space else as_arch(x)
-        if self.space:
+        arch = self._as_arch(x)
+        if self.space is not None:
             return arch
+        if self.spec is not None:
+            return self.spec.representative(arch) if self.mode == "class" else arch
         return canonical_representative(arch) if self.mode == "class" else arch
+
+    def _as_arch(self, x):
+        if self.space is not None:
+            return self.space.normalize(x)
+        return as_arch(x) if self.spec is None else self.spec.as_arch(x)
 
     def is_archived(self, x) -> bool:
         """Pure query: counts nothing."""
@@ -106,7 +127,11 @@ class ClassBudgetWrapper:
         return set(self._classes_seen)
 
     def class_archived(self, x) -> bool:
-        return (self.space.key(x) if self.space else canonical_hash(as_arch(x))) in self._classes_seen
+        if self.space is not None:
+            return self.space.key(x) in self._classes_seen
+        arch = self._as_arch(x)
+        key = canonical_hash(arch) if self.spec is None else self.spec.key(arch)
+        return key in self._classes_seen
 
     # ---- counting entry point ----------------------------------------------
     def _count_raw(self):
@@ -127,29 +152,45 @@ class ClassBudgetWrapper:
 
     def _resolve(self, x) -> Lookup:
         key = self.key(x)
-        if key in self._records:
+        if key in self._records and self._cache_enabled:
             self.repeated_proposals += 1
             self.cache_hits += 1
             return Lookup(self._records[key], False, True, self._lookup_arch(x))
-        if len(self._order) >= self.budget:                  # enforced before the lookup
+        spent = self.proxy_calls if not self._cache_enabled else len(self._order)
+        if spent >= self.budget:                             # enforced before the lookup
             self.refused_at_budget += 1
             raise BudgetExhausted(f"budget {self.budget} reached")
         arch = self._lookup_arch(x)
-        h = self.space.key(arch) if self.space else canonical_hash(arch)
-        if self.mode == "encoding" and h in self._classes_seen:
+        h = (self.space.key(arch) if self.space is not None else
+             self.spec.key(arch) if self.spec is not None else canonical_hash(arch))
+        was_seen = key in self._records
+        if was_seen:
+            self.repeated_proposals += 1
+            self.cache_off_relookups += 1
+        if (self.mode == "encoding" and h in self._classes_seen
+                and (self.space is not None or self.spec is None or self.spec.class_hash_verified)):
             self.equivalent_reevaluations += 1
-        value = self._base.evaluate(arch)
+        self.proxy_calls += 1
         self.benchmark_calls += 1
+        try:
+            value = self._base.evaluate(arch)
+        except Exception:
+            # A failed attempted lookup is still a proxy call and raw proposal,
+            # but it does not create a unique evaluated archive entry.
+            if not was_seen:
+                self.other_rejections += 1
+            raise
         rec = (float(value[0]), float(value[1]))
-        self._records[key] = rec
-        self._architectures[key] = arch
+        self._records.setdefault(key, rec)
+        self._architectures.setdefault(key, arch)
         self._classes_seen.add(h)
-        self._order.append(key)
-        return Lookup(rec, True, False, arch)
+        if key not in self._order:
+            self._order.append(key)
+        return Lookup(rec, True, was_seen, arch)
 
     # ---- evaluator-compatible interface ---------------------------------------
     def is_cached(self, x) -> bool:
-        if self.key(x) in self._records:
+        if self._cache_enabled and self.key(x) in self._records:
             if self._precounted_proposals:
                 self._precounted_proposals -= 1
             else:
@@ -173,7 +214,7 @@ class ClassBudgetWrapper:
         return len(self._order)
 
     def n_calls(self) -> int:
-        return self.benchmark_calls
+        return self.proxy_calls
 
     @property
     def entries(self) -> tuple[ArchiveEntry, ...]:
@@ -185,8 +226,8 @@ class ClassBudgetWrapper:
 
     @property
     def cache_enabled(self) -> bool:
-        """The wrapper always serves archived keys without another lookup."""
-        return True
+        """Whether repeated keys are served from the archive without a lookup."""
+        return self._cache_enabled
 
     def record_mutation_attempt(self, x) -> bool:
         """Count one MutateActiveEdge candidate; return True if its class is seen.
@@ -196,7 +237,7 @@ class ClassBudgetWrapper:
         proposal, not one operator attempt plus another wrapper request.
         """
         self._count_raw()
-        if self.is_archived(x):
+        if self._cache_enabled and self.is_archived(x):
             self.repeated_proposals += 1
             self.cache_hits += 1
             return True
@@ -208,11 +249,6 @@ class ClassBudgetWrapper:
         if self._precounted_proposals:
             self._precounted_proposals -= 1
             self.other_rejections += 1
-
-    @property
-    def cache_enabled(self) -> bool:
-        """The wrapper always serves archived keys without another lookup."""
-        return True
 
     # ---- logging ------------------------------------------------------------
     def log_failed_mutation(self, **info):
@@ -231,6 +267,8 @@ class ClassBudgetWrapper:
             "other_rejections": self.other_rejections,
             "failed_mutations": self.failed_mutations,
             "benchmark_calls": self.benchmark_calls,
+            "proxy_calls": self.proxy_calls,
+            "cache_off_relookups": self.cache_off_relookups,
             "budget": self.budget,
             "mode": self.mode,
             "raw_cap_hit": self.raw_cap_hit,
@@ -241,5 +279,13 @@ class ClassBudgetWrapper:
         assert c["raw_proposals"] == (c["unique_evaluations"] + c["repeated_proposals"]
                                       + c["refused_at_budget"] + c["refused_at_raw_cap"]
                                       + c["other_rejections"]), c
-        assert c["unique_evaluations"] == c["benchmark_calls"] <= self.budget, c
-        assert c["cache_hits"] == c["repeated_proposals"], c
+        charged = c["proxy_calls"] if not self._cache_enabled else c["unique_evaluations"]
+        assert charged <= self.budget, c
+        assert c["benchmark_calls"] == c["proxy_calls"], c
+        assert c["unique_evaluations"] <= c["proxy_calls"], c
+        assert c["cache_hits"] == c["repeated_proposals"] - c["cache_off_relookups"], c
+
+
+def check_identities(wrapper: ClassBudgetWrapper) -> None:
+    """Public accounting assertion shared by benchmark-specific tests."""
+    wrapper.check_identities()
