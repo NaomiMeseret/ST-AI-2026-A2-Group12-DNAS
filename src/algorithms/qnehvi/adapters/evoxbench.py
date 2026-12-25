@@ -19,7 +19,7 @@ class EvoXBenchAdapter:
     @property
     def run_metadata(self):
         return {"validation_accuracy_source": "EvoXBench NATS cifar10_valid hp90, mean of validation repeats",
-                "flops_source": "EvoXBench NATS cost cifar10 hp90", "test_accuracy_used": False,
+                "flops_source": "EvoXBench NATS cost cifar10 hp90", "test_split_used": False,
                 "fidelity": 90, "objective_directions": ["min", "min"],
                 "objective_variant": "prediction error and FLOPs; parameters excluded",
                 "evaluator_metadata": {k: v for k, v in self.evaluator.run_metadata.items()
