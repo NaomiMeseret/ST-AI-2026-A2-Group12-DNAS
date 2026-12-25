@@ -65,7 +65,7 @@ def check_interfaces(cfg: dict, evaluator, rngs, logger) -> None:
         raise TypeError("logger must provide log(record_dict)")
 
 
-def class_budget_adapter(evaluator, config: Mapping):
+def class_budget_adapter(evaluator, config: Mapping, *, spec=None):
     """Put a Phase 3 baseline evaluator behind the shared class archive.
 
     Baseline proposal and selection rules stay in their runners. This adapter
@@ -79,13 +79,14 @@ def class_budget_adapter(evaluator, config: Mapping):
     budget = config.get("max_unique", BASELINE_DEFAULTS["max_unique"])
     max_raw = config.get("max_proposals", BASELINE_DEFAULTS["max_proposals"])
 
+    mode = "class" if spec is None or spec.class_hash_verified else "encoding"
     if isinstance(evaluator, ClassBudgetWrapper):
-        if (evaluator.mode != "class" or evaluator.budget != budget
+        if (evaluator.mode != mode or evaluator.budget != budget
                 or evaluator.max_raw != max_raw):
             raise ValueError("supplied class wrapper mode/budget/raw cap does not match config")
         return evaluator
     return ClassBudgetWrapper(
-        evaluator, int(budget), mode="class", max_raw_proposals=int(max_raw)
+        evaluator, int(budget), mode=mode, max_raw_proposals=int(max_raw), spec=spec
     )
 
 
@@ -100,8 +101,15 @@ def archive_log_fields(evaluator) -> dict:
     return {"archive": counters()}
 
 
-def header_record(cfg: dict, population: np.ndarray) -> dict:
+def header_record(cfg: dict, population: np.ndarray, spec=None) -> dict:
     rev = revision()
+    if spec is not None:
+        return {
+            "seed": int(cfg["seed"]), "variant": cfg["variant"],
+            "benchmark": spec.name, "config": dict(cfg),
+            "commit": rev, "tested_commit": rev,
+            "initial_population": [list(map(int, row)) for row in population],
+        }
     return {
         "seed": int(cfg["seed"]),
         "variant": cfg["variant"],
