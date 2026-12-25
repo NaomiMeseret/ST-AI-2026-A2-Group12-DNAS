@@ -35,6 +35,7 @@ from src.representation import (
     is_valid,
     population_hash,
     population_to_indices,
+    to_index,
 )
 from src.operators import crossover, mutate
 from src.operators.moaco import (
@@ -222,7 +223,7 @@ def run_nsga2(config: dict, evaluator, rngs, logger, *, latency_fn=None, space=N
         raise ValueError("space and spec are mutually exclusive")
     if isinstance(config, Mapping) and any(
         key in config for key in (
-            "hash_dedup", "class_wrapper", "cdp_enabled", "moaco_enabled",
+            "hash_dedup", "class_wrapper", "cdp_enabled", "constraint_method", "moaco_enabled",
             "moaco_alpha", "moaco_beta", "moaco_tau0", "moaco_rho",
             "moaco_tau_min", "moaco_gamma", "mopso_enabled",
             "mopso_inertia", "mopso_cognitive", "mopso_social",
@@ -568,7 +569,10 @@ def _violations(population: np.ndarray, latency_fn: LatencyFn | None, cap: float
         return np.zeros(len(population), dtype=float)
     result = np.empty(len(population), dtype=float)
     for i, row in enumerate(population):
-        latency = float(latency_fn(as_arch(row)))
+        try:
+            latency = float(latency_fn(as_arch(row)))
+        except (TypeError, ValueError) as exc:
+            raise ValueError("latency_fn must return finite, non-negative latency") from exc
         if not np.isfinite(latency) or latency < 0:
             raise ValueError("latency_fn must return finite, non-negative latency")
         result[i] = max(0.0, latency - float(cap))
@@ -610,14 +614,42 @@ def _run_nsga2_phase3(
     cdp_enabled = config.get("cdp_enabled", False)
     if not isinstance(cdp_enabled, bool):
         raise ValueError("cdp_enabled must be a boolean")
+    method = config.get("constraint_method", "cdp" if cdp_enabled else "none")
+    if method not in ("none", "cdp", "static_penalty") or (method == "cdp") != cdp_enabled:
+        raise ValueError("constraint_method must agree with cdp_enabled")
     cap = config.get("latency_cap")
-    if cdp_enabled:
+    if method != "none":
         if latency_fn is None:
-            raise ValueError("cdp_enabled requires latency_fn")
+            raise ValueError(f"{method} requires latency_fn")
         if isinstance(cap, bool) or not isinstance(cap, (int, float, np.number)) or not np.isfinite(cap) or cap < 0:
-            raise ValueError("cdp_enabled requires a finite non-negative latency_cap")
+            raise ValueError(f"{method} requires a finite non-negative latency_cap")
+        if "constraint_method" in config and cap <= 0:
+            raise ValueError("constraint_method requires a positive latency_cap")
     elif latency_fn is not None:
         raise ValueError("latency_fn is only used when cdp_enabled is true")
+    if method == "static_penalty":
+        from src.selection.static_penalty import penalized_objectives
+        penalized_objectives(np.empty((0, 2)), np.empty(0), cap, config.get("penalty_weight"))
+
+    def selection_values(values, violations):
+        if method == "static_penalty":
+            return penalized_objectives(values, violations, cap, config["penalty_weight"])
+        return values
+
+    constraint_history = []
+
+    def record_constraint(arch, values, violation):
+        if method != "none" and "constraint_method" in config:
+            record = {
+                "index": int(to_index(arch)), "f1": float(values[0]), "f2": float(values[1]),
+                "latency": float(latency_fn(arch)), "violation": float(violation),
+                "cv_norm": float(violation / cap) if cap > 0 else None,
+                "feasible": bool(violation == 0),
+            }
+            if method == "static_penalty":
+                penalized = selection_values(np.asarray([values]), np.asarray([violation]))[0]
+                record.update(f1_pen=float(penalized[0]), f2_pen=float(penalized[1]))
+            constraint_history.append(record)
 
     moaco_enabled = config.get("moaco_enabled", False)
     if not isinstance(moaco_enabled, bool):
@@ -715,10 +747,11 @@ def _run_nsga2_phase3(
     if flags.hash_dedup:
         population = np.asarray([canonical_representative(row) for row in population], dtype=np.int64)
     objectives = np.asarray([evaluator.evaluate(as_arch(row)) for row in population], dtype=float)
-    violation_values = _violations(population, latency_fn if cdp_enabled else None, cap)
+    violation_values = _violations(population, latency_fn if method != "none" else None, cap)
     history = EvaluationHistory()
-    for row, value in zip(population, objectives):
+    for row, value, violation in zip(population, objectives, violation_values):
         history.add(as_arch(row), value)
+        record_constraint(as_arch(row), value, violation)
 
     run_revision = revision()
     component = None
@@ -753,6 +786,8 @@ def _run_nsga2_phase3(
         "initial_population": [int(i) for i in population_to_indices(population)],
         "initial_population_hash": population_hash(population),
     }
+    if "constraint_method" in config:
+        header.update(constraint_method=method, penalty_weight=config.get("penalty_weight"))
     if moaco_enabled:
         header["moaco"] = {
             **moaco_cfg, "pheromones": component.pheromones.tolist(),
@@ -779,7 +814,7 @@ def _run_nsga2_phase3(
 
     initial_fronts = (
         constrained_non_dominated_sort(objectives, violation_values)[0]
-        if cdp_enabled else fast_non_dominated_sort(objectives)
+        if cdp_enabled else fast_non_dominated_sort(selection_values(objectives, violation_values))
     )
     initial_front = initial_fronts[0] if initial_fronts else np.empty(0, dtype=np.int64)
     initial_record = {
@@ -799,7 +834,7 @@ def _run_nsga2_phase3(
 
     while stopped_by is None:
         _, rank, crowd = _select(
-            objectives, violation_values, len(population), cdp_enabled, population
+            selection_values(objectives, violation_values), violation_values, len(population), cdp_enabled, population
         )
         nsga2_proposals = cfg["lam"] - n_component
         # Preserve the existing MOACO tournament stream; the other component
@@ -922,12 +957,13 @@ def _run_nsga2_phase3(
                 canonical_representative(result.arch) if flags.hash_dedup else result.arch
             )
             accepted_violation = _violations(
-                np.asarray([accepted_arch]), latency_fn if cdp_enabled else None, cap
+                np.asarray([accepted_arch]), latency_fn if method != "none" else None, cap
             )[0]
             accepted.append(accepted_arch)
             accepted_objectives.append(result.objectives)
             accepted_violations.append(accepted_violation)
             history.add(result.arch, result.objectives)
+            record_constraint(result.arch, result.objectives, accepted_violation)
             if mopso_enabled:
                 if component_proposal is not None:
                     accepted_proposal = component.after_evaluation(
@@ -951,7 +987,7 @@ def _run_nsga2_phase3(
         if mopso_enabled:
             combined_particle_states = list(particle_states) + accepted_particle_states
         survivors, ranks, crowding = _select(
-            combined_objectives, combined_violations, cfg["mu"], cdp_enabled, combined_population
+            selection_values(combined_objectives, combined_violations), combined_violations, cfg["mu"], cdp_enabled, combined_population
         )
         population = combined_population[survivors]
         objectives = combined_objectives[survivors]
@@ -965,7 +1001,7 @@ def _run_nsga2_phase3(
             fronts, _ = constrained_non_dominated_sort(objectives, violation_values)
             first_front = fronts[0]
         else:
-            fronts = fast_non_dominated_sort(objectives)
+            fronts = fast_non_dominated_sort(selection_values(objectives, violation_values))
             first_front = fronts[0] if fronts else np.empty(0, dtype=np.int64)
         record = {
             "generation": generations_completed,
@@ -1009,6 +1045,8 @@ def _run_nsga2_phase3(
         **counters.as_dict(), "history": history.as_dict(),
         "generations_completed": generations_completed,
     }
+    if method != "none" and "constraint_method" in config:
+        final["constraint_history"] = constraint_history
     if callable(archive_counts):
         final["archive"] = archive_counts()
         evaluator.check_identities()
