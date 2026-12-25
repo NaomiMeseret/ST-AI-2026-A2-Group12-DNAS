@@ -17,7 +17,7 @@ class NASBench201Adapter:
     @property
     def run_metadata(self):
         return {"validation_accuracy_source": "NAS-Bench-201 API x-valid, hp=12, is_random=False",
-                "flops_source": "get_compute_costs(dataset)['flops']", "test_accuracy_used": False}
+                "flops_source": "get_compute_costs(dataset)['flops']", "test_split_used": False}
 
     def key(self, candidate):
         return ",".join(map(str, as_arch(candidate)))
