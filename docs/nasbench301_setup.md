@@ -11,6 +11,10 @@ The evaluator uses the same ordered objectives as the other project benchmarks:
 
 `NB301Evaluator.evaluate(x)` returns exactly `(validation_error, flops_millions)`. NAS-Bench-201's evaluator directly returns the benchmark API's `get_compute_costs(...)["flops"]` value; project docs and run logs identify that value in MFLOPs. NB301 therefore divides its own raw MAC count by 1,000,000 so objective scales agree.
 
+## Hypervolume comparison
+
+The result analyzer computes exact 2-D hypervolume without needing the exact Pareto front. It uses the fixed reference point `(0.10 validation-error fraction, 250 MFLOPs)` and divides the dominated area by the reference rectangle area to report a normalized fraction. This point is above the objective values in the currently available NB301 runs. Keep it identical across methods, seeds, and budgets. If a candidate is outside the point, the analyzer raises an error so the reference is not silently changed or the candidate silently discarded. The present result set includes NSGA-II at budgets 100 and 1,000; it does not yet provide an algorithm-versus-algorithm comparison. Add the other methods' complete runs under the same budgets before making that comparison.
+
 ## FLOPs convention
 
 **One multiply-accumulate (MAC) counts as one FLOP.** Input is a CIFAR-10 image at 32x32. The counted model has 8 DARTS cells, 32 initial channels, a stem multiplier of 3, reductions at layers `layers // 3` and `2 * layers // 3`, and a final classifier. Conv2d and Linear operations are counted. BatchNorm, ReLU, pooling, additions, concatenation, global average-pooling arithmetic, and the auxiliary head are excluded.
