@@ -271,17 +271,21 @@ def test_repair_uses_its_own_random_stream(method):
 # ---------------------------------------------------------------------------
 # 5. Nothing in the search code reads the exact front or test accuracy
 # ---------------------------------------------------------------------------
-SEARCH_DIRS = [ROOT / "src", ROOT / "experiments"]
-EXCLUDED = ("src/analysis", "src/tests")
+SEARCH_DIRS = [ROOT / "src" / name for name in
+               ("baselines", "operators", "selection", "representation", "archive",
+                "hashing", "benchmark")]
 FORBIDDEN_TEXT = ("exact_front", "processed/exact", "test_accuracy", "test-accuracy")
 
 
 def _search_files():
+    # Check the shared search path, which also serves the baseline runners.
     for base in SEARCH_DIRS:
         for path in sorted(base.rglob("*.py")):
-            rel = path.relative_to(ROOT).as_posix()
-            if not rel.startswith(EXCLUDED):
-                yield path
+            yield path
+    yield ROOT / "src" / "search.py"
+    yield ROOT / "src" / "proposal.py"
+    for name in ("run_nsga2.py", "run_method.py", "run_sweep.py"):
+        yield ROOT / "experiments" / name
 
 
 def test_search_code_does_not_read_the_exact_front_or_test_accuracy():

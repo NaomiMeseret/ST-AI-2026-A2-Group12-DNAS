@@ -219,7 +219,7 @@ def test_module_does_not_use_the_exact_front_or_benchmark_bounds():
     assert all(
         name.split(".")[0] in {"__future__", "collections", "numpy"}
         or name.startswith(("src.operators", "src.proposal", "src.representation", "src.search",
-                            "src.baselines.moead_shared"))
+                            "src.baselines.moead_shared", "common"))
         for name in imported
     ), imported
     # No file access and no exact-front data in the code.

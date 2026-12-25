@@ -10,6 +10,8 @@ import argparse
 import json
 import math
 from pathlib import Path
+import re
+import time
 
 from src.representation import make_rngs
 from src.runlog import write_evaluation_sidecar
@@ -26,15 +28,23 @@ def _parser():
     parser.add_argument("--output", type=Path, default=Path("results/sweeps"))
     parser.add_argument("--benchmark-file", type=Path, default=Path("data/NAS-Bench-201-v1_1-096897.pth"))
     parser.add_argument("--model-dir", type=Path)
+    parser.add_argument("--run-label", help="configuration label inserted below the method output directory")
+    parser.add_argument("--tournament", type=int, help="REA tournament size override")
+    parser.add_argument("--neighbourhood", type=int, help="MOEA/D neighbourhood size override")
+    parser.add_argument("--pc", type=float, help="MOEA/D crossover probability override")
+    parser.add_argument("--selected-configurations", type=Path,
+                        help="apply the saved REA/MOEA-D tuning selection")
     return parser
 
 
 def _validate(benchmark, method, budget, seeds, dataset="cifar10"):
     if budget not in (100, 1000, 5000):
         raise ValueError("budget must be one of 100, 1000, or 5000")
-    if not seeds or any(isinstance(seed, bool) or not isinstance(seed, int) or not 0 <= seed <= 29
+    if not seeds or any(isinstance(seed, bool) or not isinstance(seed, int) or seed < 0
                         for seed in seeds):
-        raise ValueError("seeds must be integers in 0..29")
+        raise ValueError("seeds must be non-negative integers")
+    if len(set(seeds)) != len(seeds):
+        raise ValueError("seeds must not contain duplicates")
     if method == "moead" and benchmark != "nasbench201":
         raise ValueError("MOEA/D is currently supported only for NAS-Bench-201")
     if method == "zc_rank" and benchmark != "nasbench201":
@@ -43,7 +53,8 @@ def _validate(benchmark, method, budget, seeds, dataset="cifar10"):
         raise ValueError(f"{benchmark} currently supports only the CIFAR-10 task")
 
 
-def build_config(benchmark, method, budget, seed, dataset="cifar10"):
+def build_config(benchmark, method, budget, seed, dataset="cifar10", *,
+                 tournament=None, neighbourhood=None, pc=None, run_label=None):
     """Build and validate one concrete method config without loading data."""
     _validate(benchmark, method, budget, [seed], dataset)
     default_pm = {"nasbench201": 1 / 6, "nasbench301": 1 / 8, "evoxbench": 1 / 5}[benchmark]
@@ -61,6 +72,15 @@ def build_config(benchmark, method, budget, seed, dataset="cifar10"):
         "mutation_enabled": True, "genotype_aware_selection": False,
         "repair_enabled": benchmark == "nasbench201", "cache_enabled": True,
     }
+    if method == "rea" and tournament is not None:
+        config["tournament"] = tournament
+    if method == "moead":
+        if neighbourhood is not None:
+            config["neighbourhood"] = neighbourhood
+        if pc is not None:
+            config["pc"] = pc
+    if run_label is not None:
+        config["run_label"] = run_label
     if method == "zc_rank":
         config["n_scored"] = 10_000 if budget == 5000 else 5_000
 
@@ -84,14 +104,53 @@ def build_config(benchmark, method, budget, seed, dataset="cifar10"):
 
 def main(argv=None):
     args = _parser().parse_args(argv)
+    if args.selected_configurations is not None:
+        if args.method not in ("rea", "moead"):
+            raise ValueError("--selected-configurations is only valid for REA or MOEA/D")
+        selected = json.loads(args.selected_configurations.read_text(encoding="utf-8"))
+        choice = selected.get(args.method, {})
+        if choice.get("status") != "complete":
+            raise ValueError(f"no complete selected tuning configuration for {args.method}")
+        if args.method == "rea":
+            args.tournament = int(choice["tournament"])
+        else:
+            args.neighbourhood = int(choice["neighbourhood"])
+            args.pc = float(choice["pc"])
     _validate(args.benchmark, args.method, args.budget, args.seeds, args.dataset)
+    if args.run_label is not None and not re.fullmatch(r"[A-Za-z0-9_-]+", args.run_label):
+        raise ValueError("run-label may contain only letters, digits, underscore, and hyphen")
+    if args.method != "rea" and args.tournament is not None:
+        raise ValueError("--tournament is only valid for REA")
+    if args.method != "moead" and (args.neighbourhood is not None or args.pc is not None):
+        raise ValueError("--neighbourhood and --pc are only valid for MOEA/D")
+    if args.method == "rea" and args.tournament is not None and args.tournament < 1:
+        raise ValueError("REA tournament must be positive")
+    if args.method == "moead" and args.neighbourhood is not None and not 2 <= args.neighbourhood <= 40:
+        raise ValueError("MOEA/D neighbourhood must be between 2 and 40")
+    if args.pc is not None and not 0 <= args.pc <= 1:
+        raise ValueError("MOEA/D pc must be in [0, 1]")
     plan = {"benchmark": args.benchmark, "method": args.method, "budget": args.budget,
             "dataset": args.dataset, "seeds": args.seeds, "output": str(args.output),
-            "runs": [build_config(args.benchmark, args.method, args.budget, seed, args.dataset)
+            "run_label": args.run_label,
+            "runs": [build_config(args.benchmark, args.method, args.budget, seed, args.dataset,
+                                  tournament=args.tournament, neighbourhood=args.neighbourhood, pc=args.pc,
+                                  run_label=args.run_label)
                      for seed in args.seeds]}
     if args.dry_run:
         print(json.dumps(plan, indent=2))
         return 0
+
+    # Preflight every artifact before benchmark construction or run startup.
+    # A sweep must never replace a completed log, sidecar, or partial run.
+    for seed in args.seeds:
+        method_dir = args.output / args.benchmark / args.dataset / args.method
+        if args.run_label:
+            method_dir /= args.run_label
+        target = method_dir / f"budget_{args.budget}" / f"seed_{seed:02d}.jsonl"
+        sidecar = target.with_name(target.stem + ".evals.jsonl")
+        for artifact in (target, target.with_name(target.name + ".part"), sidecar):
+            if artifact.exists():
+                raise FileExistsError(f"refusing to overwrite existing run artifact: {artifact}")
 
     if args.benchmark == "nasbench201":
         from src.benchmarks.spec import nb201_spec
@@ -110,7 +169,9 @@ def main(argv=None):
         spec = evoxbench_spec()
 
     for seed in args.seeds:
-        config = build_config(args.benchmark, args.method, args.budget, seed, args.dataset)
+        config = build_config(args.benchmark, args.method, args.budget, seed, args.dataset,
+                              tournament=args.tournament, neighbourhood=args.neighbourhood, pc=args.pc,
+                              run_label=args.run_label)
         if args.benchmark == "nasbench201":
             dataset_name = {"cifar10": "cifar10-valid", "cifar100": "cifar100",
                             "ImageNet16-120": "ImageNet16-120"}[args.dataset]
@@ -130,13 +191,16 @@ def main(argv=None):
             max_raw_proposals=config["max_proposals"], cache_enabled=True,
         )
         logger = None
-        target = (args.output / args.benchmark / args.dataset / args.method /
-                  f"budget_{args.budget}" / f"seed_{seed:02d}.jsonl")
+        method_dir = args.output / args.benchmark / args.dataset / args.method
+        if args.run_label:
+            method_dir /= args.run_label
+        target = method_dir / f"budget_{args.budget}" / f"seed_{seed:02d}.jsonl"
         complete = False
         try:
             from experiments.run_nsga2 import JsonlLogger
             logger = JsonlLogger(target)
             rngs = make_rngs(seed)
+            started = time.perf_counter()
             if args.method == "nsga2":
                 from src.search import run_nsga2
                 result = run_nsga2(config, evaluator, rngs, logger, spec=spec)
@@ -165,6 +229,7 @@ def main(argv=None):
                 config["variant"] = "zc_rank"
                 scores = load_zc_scores(args.dataset, "nwot")
                 result = run_zc_rank(config, evaluator, rngs, logger, scores, spec=spec)
+            logger.log({"runner_runtime_seconds": time.perf_counter() - started})
             write_evaluation_sidecar(target.with_name(target.stem + ".evals.jsonl"), result["history"])
             complete = True
         finally:

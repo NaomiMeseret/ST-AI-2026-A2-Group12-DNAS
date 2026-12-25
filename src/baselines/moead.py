@@ -37,6 +37,7 @@ from src.representation import (
     population_hash,
     population_to_indices,
 )
+from .common import class_budget_adapter, evaluated_architecture, phase3_class_budget
 
 
 _DEFAULTS = {
@@ -180,6 +181,9 @@ def run_moead(
     if spec is not None and spec.name != "nasbench201":
         raise ValueError("MOEA/D is currently supported only for NAS-Bench-201")
     cfg = validated_config(config)
+    class_budget = phase3_class_budget(cfg)
+    if class_budget:
+        evaluator = class_budget_adapter(evaluator, cfg, spec=spec)
     if not all(hasattr(evaluator, name) for name in ("evaluate", "is_cached", "n_unique")):
         raise TypeError("evaluator does not implement the required interface")
     validate_cache_mode(evaluator, cfg["cache_enabled"])
@@ -202,9 +206,12 @@ def run_moead(
             cache_enabled=cfg["cache_enabled"],
             repair_rng=getattr(rngs, "repair", None),
             counters=counters,
+            reuse_cached=class_budget,
         )
         counters_in_final = True
     else:
+        if class_budget and not getattr(process_fn, "reuse_cached", False):
+            raise ValueError("Phase 3 MOEA/D requires a cache-reusing shared process function")
         process = process_fn
         counters_in_final = getattr(process_fn, "counters", None)
 
@@ -221,7 +228,8 @@ def run_moead(
         calls_before = n_calls(evaluator)
         objectives[row] = evaluator.evaluate(arch)
         if n_calls(evaluator) > calls_before:
-            history.append((arch, float(objectives[row, 0]), float(objectives[row, 1])))
+            history.append((evaluated_architecture(evaluator, arch) if class_budget else arch,
+                            float(objectives[row, 0]), float(objectives[row, 1])))
     ideal = objectives.min(axis=0).copy()
     upper = objectives.max(axis=0).copy()
 
@@ -249,7 +257,7 @@ def run_moead(
     stopped_by = None
     if budget_used(evaluator, cfg["cache_enabled"]) >= cfg["max_unique"]:
         stopped_by = "max_unique" if cfg["cache_enabled"] else "max_calls"
-    elif cfg["max_generations"] == 0:
+    elif not class_budget and cfg["max_generations"] == 0:
         stopped_by = "max_generations"
 
     while stopped_by is None:
@@ -286,8 +294,11 @@ def run_moead(
                 break
 
             updated += 1
+            calls_before = n_calls(evaluator)
             value = np.asarray(evaluator.evaluate(accepted_arch), dtype=np.float64)
-            history.append((accepted_arch, float(value[0]), float(value[1])))
+            if n_calls(evaluator) > calls_before:
+                history.append((evaluated_architecture(evaluator, accepted_arch) if class_budget else accepted_arch,
+                                float(value[0]), float(value[1])))
             ideal = np.minimum(ideal, value)
             upper = np.maximum(upper, value)
 
@@ -313,7 +324,7 @@ def run_moead(
         if stopped_by is None:
             if budget_used(evaluator, cfg["cache_enabled"]) >= cfg["max_unique"]:
                 stopped_by = "max_unique" if cfg["cache_enabled"] else "max_calls"
-            elif generations_completed >= cfg["max_generations"]:
+            elif not class_budget and generations_completed >= cfg["max_generations"]:
                 stopped_by = "max_generations"
             elif n_proposals >= cfg["max_proposals"]:
                 stopped_by = "safeguard"

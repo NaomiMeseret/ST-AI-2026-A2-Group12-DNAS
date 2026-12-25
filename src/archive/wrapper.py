@@ -114,6 +114,10 @@ class ClassBudgetWrapper:
             return self.spec.representative(arch) if self.mode == "class" else arch
         return canonical_representative(arch) if self.mode == "class" else arch
 
+    def lookup_architecture(self, x):
+        """Architecture whose benchmark record is used for this proposal."""
+        return self._lookup_arch(x)
+
     def _as_arch(self, x):
         if self.space is not None:
             return self.space.normalize(x)

@@ -25,6 +25,51 @@ For every wrapper run, `check_identities(wrapper)` checks:
 
 and validates proxy calls, cache hits, and the applicable budget. Cache-off repeats remain distinct calls even though the archive retains one identity entry per encoding.
 
+## Phase 3 baseline accounting
+
+REA and MOEA/D opt into canonical-class accounting with
+`budget_unit="canonical_class"`. The sweep sets this for NAS-Bench-201.
+For the legacy method runner, use `--phase3-class-budget` with REA or
+MOEA/D. Without the opt-in, the historical method behavior is retained.
+
+The class wrapper evaluates the representative once and returns its stored
+record on a repeated class. In the Phase 3 baseline path, REA still appends
+the proposed child and removes the oldest member. MOEA/D still applies its
+neighbourhood replacement rule. Reuse does not add an evaluation-history
+entry or charge the unique-class budget. The wrapper reports cache hits and
+benchmark calls separately. The proposal safeguard remains active. MOEA/D
+continues to the class budget or safeguard in this mode, since repeated
+classes can consume generations without consuming the budget.
+
+The Phase 2 path retains its duplicate-rejection and stopping rules. Its
+saved unique-encoding results are not Phase 3 class-budget results.
+
+For the NAS-Bench-201 baseline tuning grid, `run_sweep.py` accepts nonnegative
+unique seed IDs, including the reserved tuning seeds 100–104. REA supports a
+tournament-size override; MOEA/D supports neighborhood-size and crossover
+probability overrides. `--run-label` keeps each candidate configuration in a
+separate output directory. Before loading the benchmark, the runner refuses
+to replace an existing run log, partial log, or evaluation sidecar. Smoke
+runs use 100 canonical classes, tuning runs use 1,000, and main comparison
+runs use 1,000. No result is considered tuned until the five tuning seeds
+complete and the saved exact-front analysis selects a configuration.
+
+Configuration selection is based only on the five tuning seeds (100–104) at
+1,000 unique canonical classes. First, retain configurations that completed
+all five seeds at that budget. Among those, choose the highest median
+normalized HV. Configurations whose median HV is within 0.001 absolute HV
+fraction of the highest median are practically tied; among them choose the
+lowest median IGD. If median IGD is equal, prefer the simpler setting: lower
+REA tournament size, or for MOEA/D, lower neighborhood size and then lower
+crossover probability. The 0.001 value is a practical selection tolerance,
+not a statistical significance threshold. Five tuning seeds do not establish
+statistical superiority. Fix this rule before inspecting tuning outcomes.
+Report every grid configuration, including unselected and incomplete ones,
+with its median HV, median IGD, runtime, and completion status. For an
+incomplete configuration, report metric medians over its completed seeds and
+runtime over available runs, clearly marked incomplete; it is never eligible
+for selection.
+
 ## Encoding and feasibility
 
 Encoding shape, legal gene values, benchmark-specific feasibility, repair, and class-hash status are owned by each spec. Generic code must not assume six genes, base 5, an NB201 connectivity graph, or genotype-aware selection. Genotype-aware selection is currently NB201-only. MOEA/D is also currently exposed as NB201-only because its specialized implementation has not been adapted to other encoding shapes.

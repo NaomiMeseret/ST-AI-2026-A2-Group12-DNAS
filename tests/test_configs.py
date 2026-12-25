@@ -1,4 +1,4 @@
-"""T12: the 28 revision configs match docs/protocol.md (owner: Meklit).
+"""The 28 core revision configs match docs/protocol.md.
 
 Run set: 9 methods x 3 datasets + NSGA-II-Diversity on CIFAR-10 = 28 configs,
 30 seeds each = 840 runs. These tests read configs/revision/ only; they need
@@ -18,6 +18,7 @@ SEEDS = list(range(30))
 METHODS = ("nsga2_repair", "nsga2_no_repair", "nsga2_mutation_off", "nsga2_crossover_off",
            "nsga2_cache_off", "random_search", "rea", "moead", "zc_rank")
 EXPECTED = [(d, m) for d in DATASETS for m in METHODS] + [("cifar10", "nsga2_diversity")]
+ADDITIONAL_EXPERIMENTS = [("cifar10", "nsga2_latency")]
 
 # variant name written in each config (NSGA-II ties it to the switches)
 VARIANT = {"nsga2_repair": "main", "nsga2_no_repair": "no_repair",
@@ -40,10 +41,21 @@ def all_configs():
     return {(d, m): load(d, m) for d, m in EXPECTED}
 
 
-def test_exactly_the_28_configs_exist():
+def test_revision_config_inventory_includes_core_and_latency_extension():
     found = sorted(p.relative_to(REVISION).as_posix() for p in REVISION.rglob("*.json"))
-    assert found == sorted(f"{d}/{m}.json" for d, m in EXPECTED)
-    assert len(found) == 28
+    expected = EXPECTED + ADDITIONAL_EXPERIMENTS
+    assert found == sorted(f"{d}/{m}.json" for d, m in expected)
+    assert len(EXPECTED) == 28
+    assert len(ADDITIONAL_EXPERIMENTS) == 1
+    assert len(found) == 29
+
+
+def test_latency_config_is_separate_from_the_840_run_core_inventory():
+    cfg = load(*ADDITIONAL_EXPERIMENTS[0])
+    assert cfg["output_dir"] == "results/raw/cifar10/nsga2_latency_cdp"
+    assert cfg["cdp_enabled"] is True
+    assert cfg["latency_cap"] > 0
+    assert all((REVISION / d / f"{m}.json").exists() for d, m in EXPECTED)
 
 
 def test_28_configs_times_30_seeds_is_840_runs():
