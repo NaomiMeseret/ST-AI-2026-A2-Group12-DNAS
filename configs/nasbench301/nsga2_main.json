@@ -2,6 +2,7 @@
   "benchmark": "nasbench301",
   "benchmark_version": "1.0",
   "dataset": "cifar10",
+  "objectives": ["validation_error", "flops"],
   "surrogate": "xgb_v1.0",
   "variant": "main",
   "seeds": [
