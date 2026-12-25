@@ -33,7 +33,7 @@ def validate(root, baseline_root, initial_root, exact_front, *, seeds=range(30),
             raise ValueError(f"seed {seed}: incorrect objective order")
         if result.get("reference_point") != [1.1, 1.1] or not np.array_equal(result["normalization_bounds"], expected_bounds):
             raise ValueError(f"seed {seed}: inconsistent normalization or reference")
-        if result.get("execution_metadata", {}).get("mode") != "real" or result.get("run_metadata", {}).get("test_accuracy_used") is not False:
+        if result.get("execution_metadata", {}).get("mode") != "real" or result.get("run_metadata", {}).get("test_split_used") is not False:
             raise ValueError(f"seed {seed}: missing real-run or validation-only provenance")
         rows = result["records"]
         if len(rows) != budget or result["counters"]["n_unique"] != budget or checkpoint["records"] != rows:
