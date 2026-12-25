@@ -61,7 +61,8 @@ class ArchiveEntry:
 
 class ClassBudgetWrapper:
     def __init__(self, base, budget: int, *, mode: str = "class",
-                 representative_rule: str = "min_encoding", max_raw_proposals: int | None = None):
+                 representative_rule: str = "min_encoding", max_raw_proposals: int | None = None,
+                 space=None):
         if mode not in ("class", "encoding"):
             raise ValueError("mode must be 'class' or 'encoding'")
         if representative_rule not in REPRESENTATIVE_RULES:
@@ -71,6 +72,7 @@ class ClassBudgetWrapper:
         if max_raw_proposals is not None and (not isinstance(max_raw_proposals, int) or max_raw_proposals < 1):
             raise ValueError("max_raw_proposals must be a positive integer or None")
         self._base, self.budget, self.mode = base, budget, mode
+        self.space = space
         self.representative_rule, self.max_raw = representative_rule, max_raw_proposals
         self._records: dict = {}          # key -> record
         self._architectures: dict = {}    # key -> architecture actually looked up
@@ -87,11 +89,13 @@ class ClassBudgetWrapper:
 
     # ---- keys -------------------------------------------------------------
     def key(self, x):
-        arch = as_arch(x)
-        return canonical_hash(arch) if self.mode == "class" else arch
+        arch = self.space.normalize(x) if self.space else as_arch(x)
+        return (self.space.key(arch) if self.space else canonical_hash(arch)) if self.mode == "class" else arch
 
     def _lookup_arch(self, x):
-        arch = as_arch(x)
+        arch = self.space.normalize(x) if self.space else as_arch(x)
+        if self.space:
+            return arch
         return canonical_representative(arch) if self.mode == "class" else arch
 
     def is_archived(self, x) -> bool:
@@ -102,7 +106,7 @@ class ClassBudgetWrapper:
         return set(self._classes_seen)
 
     def class_archived(self, x) -> bool:
-        return canonical_hash(as_arch(x)) in self._classes_seen
+        return (self.space.key(x) if self.space else canonical_hash(as_arch(x))) in self._classes_seen
 
     # ---- counting entry point ----------------------------------------------
     def _count_raw(self):
@@ -131,7 +135,7 @@ class ClassBudgetWrapper:
             self.refused_at_budget += 1
             raise BudgetExhausted(f"budget {self.budget} reached")
         arch = self._lookup_arch(x)
-        h = canonical_hash(arch)
+        h = self.space.key(arch) if self.space else canonical_hash(arch)
         if self.mode == "encoding" and h in self._classes_seen:
             self.equivalent_reevaluations += 1
         value = self._base.evaluate(arch)
