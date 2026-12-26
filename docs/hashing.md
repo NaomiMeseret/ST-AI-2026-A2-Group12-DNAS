@@ -61,3 +61,15 @@ leave all edges pointing forward). It shares no code with the fast version. Prop
 idempotence, hash(representative(x)) = hash(x), invariance under permitted relabelling,
 invariance to labels on removed edges, the no-path class, the case where 1->2 survives,
 a single surviving node, and the all-none cell.
+
+## Controlled HashOn/HashOff comparison
+
+`experiments/hash_comparison/` provides a matched CIFAR-10 comparison. Both
+arms use the same persisted 40 initial encodings per seed and standard
+random-reset mutation. HashOff retains exact-encoding cache keys; HashOn uses
+canonical-class keys and the `min_encoding` representative. This choice is
+necessary because equivalent encodings can have different stored benchmark
+objective records. The experiment logs exact encoding duplicates,
+canonical-equivalence detections, cache hits, distinct graph evaluations,
+unique budget entries, and benchmark calls separately. See
+`experiments/hash_comparison/README.md` for the commands and output contract.
