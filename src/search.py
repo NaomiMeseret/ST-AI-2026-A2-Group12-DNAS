@@ -217,7 +217,8 @@ def _archive_fields(evaluator) -> dict:
     return {"archive": counters()}
 
 
-def run_nsga2(config: dict, evaluator, rngs, logger, *, latency_fn=None, space=None, spec=None) -> dict:
+def run_nsga2(config: dict, evaluator, rngs, logger, *, latency_fn=None, space=None, spec=None,
+              initial_population_override=None) -> dict:
     """Run NSGA-II and return the final population, objectives, and stop data."""
     if space is not None and spec is not None:
         raise ValueError("space and spec are mutually exclusive")
@@ -235,8 +236,11 @@ def run_nsga2(config: dict, evaluator, rngs, logger, *, latency_fn=None, space=N
         if space is not None:
             raise ValueError("Phase 3 NSGA-II options do not support graph BenchmarkSpace")
         return _run_nsga2_phase3(
-            config, evaluator, rngs, logger, latency_fn=latency_fn
+            config, evaluator, rngs, logger, latency_fn=latency_fn,
+            initial_population_override=initial_population_override,
         )
+    if initial_population_override is not None:
+        raise ValueError("initial_population_override requires the Phase 3 search path")
     if space is None and spec is not None and spec.name != "nasbench201":
         return _run_nsga2_spec(config, evaluator, rngs, logger, spec)
     cfg = _validated_config(config)
@@ -599,6 +603,7 @@ def _run_nsga2_phase3(
     logger,
     *,
     latency_fn: LatencyFn | None = None,
+    initial_population_override=None,
 ) -> dict:
     """Run NSGA-II-Repair with optional canonical classes and latency CDP.
 
@@ -611,6 +616,14 @@ def _run_nsga2_phase3(
         raise ValueError("config must be a mapping")
     cfg = _validated_config(config)
     flags = HashFlags.from_config(dict(config))
+    mutation_operator = config.get("mutation_operator", "active_edge" if flags.hash_dedup else "standard")
+    if mutation_operator not in ("standard", "active_edge"):
+        raise ValueError("mutation_operator must be 'standard' or 'active_edge'")
+    if mutation_operator == "active_edge" and not flags.hash_dedup:
+        raise ValueError("active_edge mutation requires hash_dedup=True")
+    retain_proposal_encoding = config.get("retain_proposal_encoding", False)
+    if not isinstance(retain_proposal_encoding, bool):
+        raise ValueError("retain_proposal_encoding must be a boolean")
     cdp_enabled = config.get("cdp_enabled", False)
     if not isinstance(cdp_enabled, bool):
         raise ValueError("cdp_enabled must be a boolean")
@@ -743,9 +756,17 @@ def _run_nsga2_phase3(
     if not callable(getattr(logger, "log", None)):
         raise TypeError("logger must provide log(record_dict)")
 
-    population = initial_population_classes(rngs.init, cfg["mu"], hash_dedup=flags.hash_dedup)
-    if flags.hash_dedup:
-        population = np.asarray([canonical_representative(row) for row in population], dtype=np.int64)
+    if initial_population_override is None:
+        population = initial_population_classes(rngs.init, cfg["mu"], hash_dedup=flags.hash_dedup)
+        if flags.hash_dedup:
+            population = np.asarray([canonical_representative(row) for row in population], dtype=np.int64)
+    else:
+        population = np.asarray(initial_population_override)
+        if population.shape != (cfg["mu"], 6) or not np.issubdtype(population.dtype, np.integer):
+            raise ValueError(f"initial_population_override must be an integer matrix of shape ({cfg['mu']}, 6)")
+        population = population.astype(np.int64, copy=True)
+        if not all(is_valid(row) for row in population):
+            raise ValueError("initial_population_override contains an invalid architecture")
     objectives = np.asarray([evaluator.evaluate(as_arch(row)) for row in population], dtype=float)
     violation_values = _violations(population, latency_fn if method != "none" else None, cap)
     history = EvaluationHistory()
@@ -779,6 +800,8 @@ def _run_nsga2_phase3(
         "seed": int(cfg["seed"]), "variant": cfg["variant"],
         "config": dict(config), "commit": run_revision, "tested_commit": run_revision,
         "hash_dedup": flags.hash_dedup, "class_wrapper": flags.class_wrapper,
+        "mutation_operator": mutation_operator,
+        "retain_proposal_encoding": retain_proposal_encoding,
         "cdp_enabled": cdp_enabled, "latency_cap": cap,
         "component": component.name if component is not None else "none",
         "component_proposal_count": n_component,
@@ -908,7 +931,7 @@ def _run_nsga2_phase3(
             fallback_proposal = 0
             if is_component_slot:
                 pass
-            elif flags.hash_dedup and cfg["mutation_enabled"]:
+            elif mutation_operator == "active_edge" and cfg["mutation_enabled"]:
                 attempt_limit = min(int(config.get("mutate_attempt_limit", 10)),
                                     cfg["max_proposals"] - n_proposals)
                 if attempt_limit < 1:
@@ -920,12 +943,10 @@ def _run_nsga2_phase3(
                         attempt_limit=attempt_limit,
                     )
                 except AllClassesEvaluated:
-                    stopped_by = "all_classes_evaluated"
-                    stop_generation = True
+                    stopped_by, stop_generation = "all_classes_evaluated", True
                     break
                 except ProposalCapReached:
-                    stopped_by = "safeguard"
-                    stop_generation = True
+                    stopped_by, stop_generation = "safeguard", True
                     break
                 child = outcome.arch
                 mutation_attempts = outcome.attempts
@@ -954,7 +975,8 @@ def _run_nsga2_phase3(
                     discard()
                 continue
             accepted_arch = (
-                canonical_representative(result.arch) if flags.hash_dedup else result.arch
+                canonical_representative(result.arch)
+                if flags.hash_dedup and not retain_proposal_encoding else result.arch
             )
             accepted_violation = _violations(
                 np.asarray([accepted_arch]), latency_fn if method != "none" else None, cap
