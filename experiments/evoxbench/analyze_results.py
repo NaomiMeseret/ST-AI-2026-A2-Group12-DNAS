@@ -4,11 +4,13 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import math
 from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[2]
 COLORS = ("#2563eb", "#0f766e", "#9333ea", "#c2410c", "#be123c", "#4d7c0f")
+HV_REFERENCE_POINT = (0.25, 300.0)  # validation-error fraction, MFLOPs
 
 
 def read_run(path: Path) -> dict:
@@ -36,6 +38,81 @@ def read_run(path: Path) -> dict:
 def pareto(points: list[tuple[float, float]]) -> list[tuple[float, float]]:
     unique = sorted(set(points))
     return [p for p in unique if not any(q[0] <= p[0] and q[1] <= p[1] and q != p for q in unique)]
+
+
+def hypervolume_fraction(points: list[tuple[float, float]]) -> float:
+    """Exact 2-D minimization HV normalized by the fixed reference rectangle."""
+    if not points:
+        return 0.0
+    ref_error, ref_flops = HV_REFERENCE_POINT
+    front = pareto(points)
+    for error, flops in points:
+        if not (math.isfinite(error) and math.isfinite(flops)) or error < 0 or flops < 0:
+            raise ValueError(f"invalid EvoXBench objective point for hypervolume: {(error, flops)}")
+        if error >= ref_error or flops >= ref_flops:
+            raise ValueError(
+                f"point {(error, flops)} is not strictly better than fixed EvoXBench HV reference "
+                f"{HV_REFERENCE_POINT}; review the comparison protocol"
+            )
+    area, previous_flops = 0.0, ref_flops
+    for error, flops in front:
+        area += (ref_error - error) * (previous_flops - flops)
+        previous_flops = flops
+    return area / (ref_error * ref_flops)
+
+
+def _quantile(values: list[float], fraction: float) -> float:
+    ordered = sorted(values)
+    position = (len(ordered) - 1) * fraction
+    low = int(position)
+    high = min(low + 1, len(ordered) - 1)
+    return ordered[low] + (ordered[high] - ordered[low]) * (position - low)
+
+
+def hypervolume_boxplot_svg(path: Path, summaries: list[dict]) -> None:
+    """Write horizontal min–max box plots for complete seeds in each budget."""
+    groups = [("nsga2_budget_100", "100 unique"),
+              ("nsga2_main", "1,000 unique")]
+    values = {name: [float(row["hypervolume_fraction"]) for row in summaries
+                     if row["config"] == name and row["status"] == "complete"]
+              for name, _ in groups}
+    all_values = [value for group in values.values() for value in group]
+    if not all_values:
+        return
+    data_min, data_max = min(all_values), max(all_values)
+    span = max(data_max - data_min, 0.01)
+    x_min, x_max = max(0.0, data_min - 0.12 * span), min(1.0, data_max + 0.12 * span)
+    if x_max <= x_min:
+        x_max = x_min + 0.01
+    left, right = 205.0, 745.0
+    def xmap(value: float) -> float:
+        return left + (right - left) * (value - x_min) / (x_max - x_min)
+    content = ['<svg xmlns="http://www.w3.org/2000/svg" width="860" height="350">',
+               '<rect width="100%" height="100%" fill="white"/>',
+               '<g font-family="Arial,sans-serif" fill="#263445">',
+               '<text x="430" y="30" text-anchor="middle" font-size="18">EvoXBench hypervolume fraction across seeds (min–max)</text>']
+    for (name, label), y in zip(groups, (120, 225)):
+        group = values[name]
+        content.append(f'<text x="190" y="{y + 5}" text-anchor="end" font-size="14">{label}</text>')
+        if not group:
+            content.append(f'<text x="{(left + right) / 2:.1f}" y="{y + 5}" text-anchor="middle" font-size="13" fill="#64748b">no completed runs</text>')
+            continue
+        low, q1, median, q3, high = (min(group), _quantile(group, 0.25), _quantile(group, 0.5),
+                                     _quantile(group, 0.75), max(group))
+        xlow, xq1, xmed, xq3, xhigh = map(xmap, (low, q1, median, q3, high))
+        content.append(f'<path d="M {xlow:.2f} {y} H {xq1:.2f} M {xq3:.2f} {y} H {xhigh:.2f}" stroke="#27364b" stroke-width="1.5"/>')
+        content.append(f'<path d="M {xlow:.2f} {y - 13} V {y + 13} M {xhigh:.2f} {y - 13} V {y + 13}" stroke="#27364b" stroke-width="1.5"/>')
+        content.append(f'<rect x="{xq1:.2f}" y="{y - 22}" width="{max(1.0, xq3 - xq1):.2f}" height="44" fill="#b9d2ff" stroke="#4c84ff" stroke-width="1.5"/>')
+        content.append(f'<path d="M {xmed:.2f} {y - 22} V {y + 22}" stroke="#244fa8" stroke-width="3"/>')
+        content.append(f'<text x="{xlow:.2f}" y="{y + 43}" text-anchor="middle" font-size="11">{low:.5f}</text>')
+        content.append(f'<text x="{xhigh:.2f}" y="{y + 43}" text-anchor="middle" font-size="11">{high:.5f}</text>')
+        content.append(f'<text x="{right}" y="{y + 5}" text-anchor="end" font-size="10" fill="#52657f">n={len(group)}</text>')
+    content += [f'<text x="{left}" y="320" font-size="11">{x_min:.5f}</text>',
+                f'<text x="{right}" y="320" text-anchor="end" font-size="11">{x_max:.5f}</text>',
+                '<text x="475" y="340" text-anchor="middle" font-size="13">Normalized hypervolume (reference rectangle fraction)</text>',
+                '</g></svg>']
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("\n".join(content), encoding="utf-8")
 
 
 def write_csv(path: Path, rows: list[dict], fields: list[str]) -> None:
@@ -127,7 +204,9 @@ def analyze(config_dir: Path | None = None, results_root: Path | None = None) ->
     report = ["# EvoXBench C-10/MOP3 experimental results", "",
               "Project objectives: validation error (minimize), then FLOPs (minimize).",
               "This is a two-objective variant derived from the official three-objective task.",
-              "The plotted Pareto sets are best-known among saved evaluations; no exact front or hypervolume is claimed.", ""]
+              "The plotted Pareto sets are best-known among saved evaluations; no exact front is claimed.",
+              f"Normalized hypervolume uses the fixed reference point (validation error={HV_REFERENCE_POINT[0]}, FLOPs={HV_REFERENCE_POINT[1]} MFLOPs) and is divided by the reference rectangle area.",
+              "The same reference point is used for every seed and budget; it is not a fraction of an exact Pareto front.", ""]
 
     for config_path in sorted(config_dir.glob("*.json")):
         config = json.loads(config_path.read_text(encoding="utf-8"))
@@ -174,6 +253,9 @@ def analyze(config_dir: Path | None = None, results_root: Path | None = None) ->
                        "pareto_architectures": len(front_points),
                        "best_validation_error": min((p[0] for p in points), default=""),
                        "best_flops": min((p[1] for p in points), default=""),
+                       "hv_reference_error": HV_REFERENCE_POINT[0],
+                       "hv_reference_flops": HV_REFERENCE_POINT[1],
+                       "hypervolume_fraction": hypervolume_fraction(points) if status == "complete" else "",
                        "source": _source_path(run["path"], ROOT) if run else ""}
             if run and run["parse_error"]:
                 summary["source"] += f" ({run['parse_error']})"
@@ -185,14 +267,21 @@ def analyze(config_dir: Path | None = None, results_root: Path | None = None) ->
         n_missing = sum(row["status"] == "missing" for row in local)
         n_over = sum(row["status"] == "budget_exceeded" for row in local)
         completed_counts = [int(row["achieved_unique"]) for row in local if row["status"] == "complete"]
+        hv_values = [float(row["hypervolume_fraction"]) for row in local if row["status"] == "complete"]
+        hv_mean = sum(hv_values) / len(hv_values) if hv_values else ""
+        hv_sd = (math.sqrt(sum((value - hv_mean) ** 2 for value in hv_values) / (len(hv_values) - 1))
+                 if len(hv_values) > 1 else (0.0 if hv_values else ""))
         aggregates.append({"config": name, "expected_seeds": len(expected),
                            "complete_seeds": n_complete, "partial_seeds": n_partial,
                            "missing_seeds": n_missing, "cap_exceeded_seeds": n_over,
-                           "mean_unique_complete": sum(completed_counts) / n_complete if n_complete else ""})
+                           "mean_unique_complete": sum(completed_counts) / n_complete if n_complete else "",
+                           "mean_hypervolume_fraction": hv_mean, "std_hypervolume_fraction": hv_sd})
         report += [f"## `{name}`", "",
                    f"- Seeds: {n_complete}/{len(expected)} complete, {n_partial} partial, {n_missing} missing, {n_over} over budget.",
                    f"- Unique-architecture budget: {config['max_unique']}; configured population: {config['mu']}.",
                    f"- FLOPs unit recorded in logs: `{flops_unit}`."]
+        if hv_values:
+            report.append(f"- Normalized hypervolume: mean={hv_mean:.6f}, sample SD={hv_sd:.6f} across {len(hv_values)} complete seeds.")
         if n_complete != len(expected) or n_over:
             report.append("- Status: **incomplete or budget-noncompliant**.")
         else:
@@ -208,18 +297,23 @@ def analyze(config_dir: Path | None = None, results_root: Path | None = None) ->
             convergence_svg(figure_dir / f"{name}_flops_convergence.svg", complete_runs,
                             f"{name}: best FLOPs ({suffix})", 1, f"FLOPs ({flops_unit})")
 
+    hypervolume_boxplot_svg(results_root / "figures/evoxbench_hypervolume_boxplot.svg", summaries)
+
     write_csv(results_root / "processed/per_seed_results.csv", summaries,
               ["config", "seed", "status", "target_unique", "achieved_unique", "cap_exceeded",
                "generations", "proposals", "stopped_by", "pareto_architectures",
-               "best_validation_error", "best_flops", "source"])
+               "best_validation_error", "best_flops", "hv_reference_error", "hv_reference_flops",
+               "hypervolume_fraction", "source"])
     write_csv(results_root / "processed/aggregate_metrics.csv", aggregates,
               ["config", "expected_seeds", "complete_seeds", "partial_seeds", "missing_seeds",
-               "cap_exceeded_seeds", "mean_unique_complete"])
+               "cap_exceeded_seeds", "mean_unique_complete", "mean_hypervolume_fraction",
+               "std_hypervolume_fraction"])
     write_csv(results_root / "processed/evaluation_history.csv", evaluations,
               ["config", "seed", "evaluation", "validation_error", "flops", "encoding"])
     write_csv(results_root / "processed/pareto_solutions.csv", fronts,
               ["config", "seed", "evaluation", "validation_error", "flops", "encoding"])
     report += ["## Artifacts", "", "Processed tables are in `processed/`; SVG figures are in `figures/`.",
+               "`figures/evoxbench_hypervolume_boxplot.svg` shows per-seed hypervolume distributions by budget.",
                "A final report requires all agreed seeds and configurations to finish within budget."]
     report_path = results_root / "report/EvoXBench_Experimental_Report.md"
     report_path.parent.mkdir(parents=True, exist_ok=True)

@@ -7,7 +7,7 @@ Every benchmark run minimizes the same two study objectives, in this order:
 1. Validation error, expressed as a fraction in `[0, 1]`.
 2. FLOPs, expressed in the project-comparable scale documented by that benchmark adapter.
 
-Each evaluator returns exactly `(validation_error, flops)`. It must return finite values, use the benchmark's validation fidelity, and must not use test accuracy for search or selection. A benchmark adapter is responsible for documented unit conversion before returning the tuple. The EvoXBench FLOPs conversion remains blocked on runtime confirmation in `src/benchmarks/evoxbench/config.py`; its runs must not be described as comparable until that is resolved.
+Each evaluator returns exactly `(validation_error, flops)`. It must return finite values, use the benchmark's validation fidelity, and must not use test accuracy for search or selection. A benchmark adapter is responsible for documented unit conversion before returning the tuple. Mahi's EvoXBench v1.0.5 verification record, `results/evoxbench/benchmark_verification.json`, confirms raw outputs, validation split, million-scale FLOPs, and divisor 1.0; the adapter expresses the FLOPs objective in MFLOPs.
 
 ## `BenchmarkSpec`
 

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="350">
+<rect width="100%" height="100%" fill="white"/>
+<g font-family="Arial,sans-serif" fill="#263445">
+<text x="430" y="30" text-anchor="middle" font-size="18">EvoXBench hypervolume fraction across seeds (min–max)</text>
+<text x="190" y="125" text-anchor="end" font-size="14">100 unique</text>
+<path d="M 257.26 120 H 370.09 M 463.82 120 H 548.08" stroke="#27364b" stroke-width="1.5"/>
+<path d="M 257.26 107 V 133 M 548.08 107 V 133" stroke="#27364b" stroke-width="1.5"/>
+<rect x="370.09" y="98" width="93.73" height="44" fill="#b9d2ff" stroke="#4c84ff" stroke-width="1.5"/>
+<path d="M 415.71 98 V 142" stroke="#244fa8" stroke-width="3"/>
+<text x="257.26" y="163" text-anchor="middle" font-size="11">0.53975</text>
+<text x="548.08" y="163" text-anchor="middle" font-size="11">0.56664</text>
+<text x="745.0" y="125" text-anchor="end" font-size="10" fill="#52657f">n=30</text>
+<text x="190" y="230" text-anchor="end" font-size="14">1,000 unique</text>
+<path d="M 601.78 225 H 664.03 M 676.45 225 H 692.74" stroke="#27364b" stroke-width="1.5"/>
+<path d="M 601.78 212 V 238 M 692.74 212 V 238" stroke="#27364b" stroke-width="1.5"/>
+<rect x="664.03" y="203" width="12.42" height="44" fill="#b9d2ff" stroke="#4c84ff" stroke-width="1.5"/>
+<path d="M 671.85 203 V 247" stroke="#244fa8" stroke-width="3"/>
+<text x="601.78" y="268" text-anchor="middle" font-size="11">0.57160</text>
+<text x="692.74" y="268" text-anchor="middle" font-size="11">0.58001</text>
+<text x="745.0" y="230" text-anchor="end" font-size="10" fill="#52657f">n=30</text>
+<text x="205.0" y="320" font-size="11">0.53492</text>
+<text x="745.0" y="320" text-anchor="end" font-size="11">0.58484</text>
+<text x="475" y="340" text-anchor="middle" font-size="13">Normalized hypervolume (reference rectangle fraction)</text>
+</g></svg>
