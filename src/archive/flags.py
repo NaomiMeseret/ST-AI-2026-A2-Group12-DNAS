@@ -1,8 +1,8 @@
 """The two Phase 3 switches.
 
-hash_dedup     False: classes are not used; operators behave exactly like Phase 2.
-               True : the wrapper keys the archive by canonical class, initialization
-                      draws distinct classes, mutation is MutateActiveEdge.
+hash_dedup     False: the wrapper keys the archive by exact encoding.
+               True : the wrapper keys the archive by canonical class. The search
+                      defaults to MutateActiveEdge unless configured otherwise.
 class_wrapper  False: the optimizer talks to the evaluator directly (Phase 2).
                True : every lookup goes through ClassBudgetWrapper (needed by baselines).
                With hash_dedup False the wrapper runs in encoding mode (HashOff).
