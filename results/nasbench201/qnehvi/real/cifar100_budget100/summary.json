@@ -1,0 +1,697 @@
+{
+  "benchmark": "nasbench201",
+  "dataset": "cifar100",
+  "mode": "real",
+  "runs": [
+    {
+      "seed": 0,
+      "status": "complete",
+      "result": "results\\nasbench201\\qnehvi\\real\\cifar100_budget100\\seed_00\\result.json",
+      "checkpoint": "results\\nasbench201\\qnehvi\\real\\cifar100_budget100\\seed_00\\checkpoint.json",
+      "counters": {
+        "n_calls": 60,
+        "n_unique": 100,
+        "n_cache_hits": 0,
+        "n_proposals": 61440,
+        "n_duplicates": 266,
+        "n_invalid": 0,
+        "n_model_fits": 60,
+        "n_acquisition_evaluations": 61174
+      },
+      "runtime": {
+        "benchmark_evaluation_seconds": 0.13402520027011633,
+        "surrogate_fit_seconds": 30.701161000411958,
+        "acquisition_selection_seconds": 22.191124699776992,
+        "candidate_generation_seconds": 1.0003033001557924,
+        "total_seconds": 55.50199550000252
+      }
+    },
+    {
+      "seed": 1,
+      "status": "complete",
+      "result": "results\\nasbench201\\qnehvi\\real\\cifar100_budget100\\seed_01\\result.json",
+      "checkpoint": "results\\nasbench201\\qnehvi\\real\\cifar100_budget100\\seed_01\\checkpoint.json",
+      "counters": {
+        "n_calls": 60,
+        "n_unique": 100,
+        "n_cache_hits": 0,
+        "n_proposals": 61440,
+        "n_duplicates": 281,
+        "n_invalid": 0,
+        "n_model_fits": 60,
+        "n_acquisition_evaluations": 61159
+      },
+      "runtime": {
+        "benchmark_evaluation_seconds": 0.1065691999392584,
+        "surrogate_fit_seconds": 29.775305699906312,
+        "acquisition_selection_seconds": 19.551219000015408,
+        "candidate_generation_seconds": 0.9191452999948524,
+        "total_seconds": 51.56257250002818
+      }
+    },
+    {
+      "seed": 2,
+      "status": "complete",
+      "result": "results\\nasbench201\\qnehvi\\real\\cifar100_budget100\\seed_02\\result.json",
+      "checkpoint": "results\\nasbench201\\qnehvi\\real\\cifar100_budget100\\seed_02\\checkpoint.json",
+      "counters": {
+        "n_calls": 60,
+        "n_unique": 100,
+        "n_cache_hits": 0,
+        "n_proposals": 61440,
+        "n_duplicates": 275,
+        "n_invalid": 0,
+        "n_model_fits": 60,
+        "n_acquisition_evaluations": 61165
+      },
+      "runtime": {
+        "benchmark_evaluation_seconds": 0.1403272000607103,
+        "surrogate_fit_seconds": 32.58366060000844,
+        "acquisition_selection_seconds": 20.766970199591015,
+        "candidate_generation_seconds": 0.921164300350938,
+        "total_seconds": 55.761569699971005
+      }
+    },
+    {
+      "seed": 3,
+      "status": "complete",
+      "result": "results\\nasbench201\\qnehvi\\real\\cifar100_budget100\\seed_03\\result.json",
+      "checkpoint": "results\\nasbench201\\qnehvi\\real\\cifar100_budget100\\seed_03\\checkpoint.json",
+      "counters": {
+        "n_calls": 60,
+        "n_unique": 100,
+        "n_cache_hits": 0,
+        "n_proposals": 61440,
+        "n_duplicates": 272,
+        "n_invalid": 0,
+        "n_model_fits": 60,
+        "n_acquisition_evaluations": 61168
+      },
+      "runtime": {
+        "benchmark_evaluation_seconds": 0.10246520006330684,
+        "surrogate_fit_seconds": 32.487077000085264,
+        "acquisition_selection_seconds": 21.602923200291116,
+        "candidate_generation_seconds": 0.9697279998799786,
+        "total_seconds": 56.56424849998439
+      }
+    },
+    {
+      "seed": 4,
+      "status": "complete",
+      "result": "results\\nasbench201\\qnehvi\\real\\cifar100_budget100\\seed_04\\result.json",
+      "checkpoint": "results\\nasbench201\\qnehvi\\real\\cifar100_budget100\\seed_04\\checkpoint.json",
+      "counters": {
+        "n_calls": 60,
+        "n_unique": 100,
+        "n_cache_hits": 0,
+        "n_proposals": 61440,
+        "n_duplicates": 276,
+        "n_invalid": 0,
+        "n_model_fits": 60,
+        "n_acquisition_evaluations": 61164
+      },
+      "runtime": {
+        "benchmark_evaluation_seconds": 0.07929200009675696,
+        "surrogate_fit_seconds": 18.26635589968646,
+        "acquisition_selection_seconds": 15.974901299690828,
+        "candidate_generation_seconds": 0.5459498999989592,
+        "total_seconds": 35.70192010002211
+      }
+    },
+    {
+      "seed": 5,
+      "status": "complete",
+      "result": "results\\nasbench201\\qnehvi\\real\\cifar100_budget100\\seed_05\\result.json",
+      "checkpoint": "results\\nasbench201\\qnehvi\\real\\cifar100_budget100\\seed_05\\checkpoint.json",
+      "counters": {
+        "n_calls": 60,
+        "n_unique": 100,
+        "n_cache_hits": 0,
+        "n_proposals": 61440,
+        "n_duplicates": 277,
+        "n_invalid": 0,
+        "n_model_fits": 60,
+        "n_acquisition_evaluations": 61163
+      },
+      "runtime": {
+        "benchmark_evaluation_seconds": 0.07115300017176196,
+        "surrogate_fit_seconds": 18.765260100073647,
+        "acquisition_selection_seconds": 13.753237200144213,
+        "candidate_generation_seconds": 0.5390342999016866,
+        "total_seconds": 33.934500400035176
+      }
+    },
+    {
+      "seed": 6,
+      "status": "complete",
+      "result": "results\\nasbench201\\qnehvi\\real\\cifar100_budget100\\seed_06\\result.json",
+      "checkpoint": "results\\nasbench201\\qnehvi\\real\\cifar100_budget100\\seed_06\\checkpoint.json",
+      "counters": {
+        "n_calls": 60,
+        "n_unique": 100,
+        "n_cache_hits": 0,
+        "n_proposals": 61440,
+        "n_duplicates": 259,
+        "n_invalid": 0,
+        "n_model_fits": 60,
+        "n_acquisition_evaluations": 61181
+      },
+      "runtime": {
+        "benchmark_evaluation_seconds": 0.07794359978288412,
+        "surrogate_fit_seconds": 17.321534299931955,
+        "acquisition_selection_seconds": 14.281129999959376,
+        "candidate_generation_seconds": 0.5567594000021927,
+        "total_seconds": 33.083228199975565
+      }
+    },
+    {
+      "seed": 7,
+      "status": "complete",
+      "result": "results\\nasbench201\\qnehvi\\real\\cifar100_budget100\\seed_07\\result.json",
+      "checkpoint": "results\\nasbench201\\qnehvi\\real\\cifar100_budget100\\seed_07\\checkpoint.json",
+      "counters": {
+        "n_calls": 60,
+        "n_unique": 100,
+        "n_cache_hits": 0,
+        "n_proposals": 61440,
+        "n_duplicates": 264,
+        "n_invalid": 0,
+        "n_model_fits": 60,
+        "n_acquisition_evaluations": 61176
+      },
+      "runtime": {
+        "benchmark_evaluation_seconds": 0.06982449983479455,
+        "surrogate_fit_seconds": 19.06498180044582,
+        "acquisition_selection_seconds": 13.120304799813312,
+        "candidate_generation_seconds": 0.5827384999138303,
+        "total_seconds": 33.70472440001322
+      }
+    },
+    {
+      "seed": 8,
+      "status": "complete",
+      "result": "results\\nasbench201\\qnehvi\\real\\cifar100_budget100\\seed_08\\result.json",
+      "checkpoint": "results\\nasbench201\\qnehvi\\real\\cifar100_budget100\\seed_08\\checkpoint.json",
+      "counters": {
+        "n_calls": 60,
+        "n_unique": 100,
+        "n_cache_hits": 0,
+        "n_proposals": 61440,
+        "n_duplicates": 263,
+        "n_invalid": 0,
+        "n_model_fits": 60,
+        "n_acquisition_evaluations": 61177
+      },
+      "runtime": {
+        "benchmark_evaluation_seconds": 0.05532299994956702,
+        "surrogate_fit_seconds": 18.766510299697984,
+        "acquisition_selection_seconds": 12.55038789997343,
+        "candidate_generation_seconds": 0.5575294999289326,
+        "total_seconds": 32.76122679997934
+      }
+    },
+    {
+      "seed": 9,
+      "status": "complete",
+      "result": "results\\nasbench201\\qnehvi\\real\\cifar100_budget100\\seed_09\\result.json",
+      "checkpoint": "results\\nasbench201\\qnehvi\\real\\cifar100_budget100\\seed_09\\checkpoint.json",
+      "counters": {
+        "n_calls": 60,
+        "n_unique": 100,
+        "n_cache_hits": 0,
+        "n_proposals": 61440,
+        "n_duplicates": 291,
+        "n_invalid": 0,
+        "n_model_fits": 60,
+        "n_acquisition_evaluations": 61149
+      },
+      "runtime": {
+        "benchmark_evaluation_seconds": 0.07213259988930076,
+        "surrogate_fit_seconds": 19.9676471001585,
+        "acquisition_selection_seconds": 13.483306300302502,
+        "candidate_generation_seconds": 0.5676325000822544,
+        "total_seconds": 34.94099620002089
+      }
+    },
+    {
+      "seed": 10,
+      "status": "complete",
+      "result": "results\\nasbench201\\qnehvi\\real\\cifar100_budget100\\seed_10\\result.json",
+      "checkpoint": "results\\nasbench201\\qnehvi\\real\\cifar100_budget100\\seed_10\\checkpoint.json",
+      "counters": {
+        "n_calls": 60,
+        "n_unique": 100,
+        "n_cache_hits": 0,
+        "n_proposals": 61440,
+        "n_duplicates": 306,
+        "n_invalid": 0,
+        "n_model_fits": 60,
+        "n_acquisition_evaluations": 61134
+      },
+      "runtime": {
+        "benchmark_evaluation_seconds": 0.061996799835469574,
+        "surrogate_fit_seconds": 21.278045099810697,
+        "acquisition_selection_seconds": 13.86509120016126,
+        "candidate_generation_seconds": 0.566723900148645,
+        "total_seconds": 36.60288040002342
+      }
+    },
+    {
+      "seed": 11,
+      "status": "complete",
+      "result": "results\\nasbench201\\qnehvi\\real\\cifar100_budget100\\seed_11\\result.json",
+      "checkpoint": "results\\nasbench201\\qnehvi\\real\\cifar100_budget100\\seed_11\\checkpoint.json",
+      "counters": {
+        "n_calls": 60,
+        "n_unique": 100,
+        "n_cache_hits": 0,
+        "n_proposals": 61440,
+        "n_duplicates": 270,
+        "n_invalid": 0,
+        "n_model_fits": 60,
+        "n_acquisition_evaluations": 61170
+      },
+      "runtime": {
+        "benchmark_evaluation_seconds": 0.06826970016118139,
+        "surrogate_fit_seconds": 20.367063399986364,
+        "acquisition_selection_seconds": 14.66569540015189,
+        "candidate_generation_seconds": 0.5612717002513818,
+        "total_seconds": 36.48886519996449
+      }
+    },
+    {
+      "seed": 12,
+      "status": "complete",
+      "result": "results\\nasbench201\\qnehvi\\real\\cifar100_budget100\\seed_12\\result.json",
+      "checkpoint": "results\\nasbench201\\qnehvi\\real\\cifar100_budget100\\seed_12\\checkpoint.json",
+      "counters": {
+        "n_calls": 60,
+        "n_unique": 100,
+        "n_cache_hits": 0,
+        "n_proposals": 61440,
+        "n_duplicates": 284,
+        "n_invalid": 0,
+        "n_model_fits": 60,
+        "n_acquisition_evaluations": 61156
+      },
+      "runtime": {
+        "benchmark_evaluation_seconds": 0.10057040001265705,
+        "surrogate_fit_seconds": 19.28240900009405,
+        "acquisition_selection_seconds": 12.814261600084137,
+        "candidate_generation_seconds": 0.521157200098969,
+        "total_seconds": 33.506766200007405
+      }
+    },
+    {
+      "seed": 13,
+      "status": "complete",
+      "result": "results\\nasbench201\\qnehvi\\real\\cifar100_budget100\\seed_13\\result.json",
+      "checkpoint": "results\\nasbench201\\qnehvi\\real\\cifar100_budget100\\seed_13\\checkpoint.json",
+      "counters": {
+        "n_calls": 60,
+        "n_unique": 100,
+        "n_cache_hits": 0,
+        "n_proposals": 61440,
+        "n_duplicates": 259,
+        "n_invalid": 0,
+        "n_model_fits": 60,
+        "n_acquisition_evaluations": 61181
+      },
+      "runtime": {
+        "benchmark_evaluation_seconds": 0.0528483999078162,
+        "surrogate_fit_seconds": 16.02451239997754,
+        "acquisition_selection_seconds": 14.283168800000567,
+        "candidate_generation_seconds": 0.5147384999436326,
+        "total_seconds": 31.693268799979705
+      }
+    },
+    {
+      "seed": 14,
+      "status": "complete",
+      "result": "results\\nasbench201\\qnehvi\\real\\cifar100_budget100\\seed_14\\result.json",
+      "checkpoint": "results\\nasbench201\\qnehvi\\real\\cifar100_budget100\\seed_14\\checkpoint.json",
+      "counters": {
+        "n_calls": 60,
+        "n_unique": 100,
+        "n_cache_hits": 0,
+        "n_proposals": 61440,
+        "n_duplicates": 266,
+        "n_invalid": 0,
+        "n_model_fits": 60,
+        "n_acquisition_evaluations": 61174
+      },
+      "runtime": {
+        "benchmark_evaluation_seconds": 0.06246570008806884,
+        "surrogate_fit_seconds": 16.228338799788617,
+        "acquisition_selection_seconds": 15.594056200061459,
+        "candidate_generation_seconds": 0.507043500081636,
+        "total_seconds": 33.18903369997861
+      }
+    },
+    {
+      "seed": 15,
+      "status": "complete",
+      "result": "results\\nasbench201\\qnehvi\\real\\cifar100_budget100\\seed_15\\result.json",
+      "checkpoint": "results\\nasbench201\\qnehvi\\real\\cifar100_budget100\\seed_15\\checkpoint.json",
+      "counters": {
+        "n_calls": 60,
+        "n_unique": 100,
+        "n_cache_hits": 0,
+        "n_proposals": 61440,
+        "n_duplicates": 265,
+        "n_invalid": 0,
+        "n_model_fits": 60,
+        "n_acquisition_evaluations": 61175
+      },
+      "runtime": {
+        "benchmark_evaluation_seconds": 0.07079960056580603,
+        "surrogate_fit_seconds": 17.54567810019944,
+        "acquisition_selection_seconds": 14.255627700244077,
+        "candidate_generation_seconds": 0.5201368998386897,
+        "total_seconds": 33.186219899973366
+      }
+    },
+    {
+      "seed": 16,
+      "status": "complete",
+      "result": "results\\nasbench201\\qnehvi\\real\\cifar100_budget100\\seed_16\\result.json",
+      "checkpoint": "results\\nasbench201\\qnehvi\\real\\cifar100_budget100\\seed_16\\checkpoint.json",
+      "counters": {
+        "n_calls": 60,
+        "n_unique": 100,
+        "n_cache_hits": 0,
+        "n_proposals": 61440,
+        "n_duplicates": 270,
+        "n_invalid": 0,
+        "n_model_fits": 60,
+        "n_acquisition_evaluations": 61170
+      },
+      "runtime": {
+        "benchmark_evaluation_seconds": 0.05294109997339547,
+        "surrogate_fit_seconds": 20.026339799980633,
+        "acquisition_selection_seconds": 14.146358300175052,
+        "candidate_generation_seconds": 0.5033018002286553,
+        "total_seconds": 35.53269769996405
+      }
+    },
+    {
+      "seed": 17,
+      "status": "complete",
+      "result": "results\\nasbench201\\qnehvi\\real\\cifar100_budget100\\seed_17\\result.json",
+      "checkpoint": "results\\nasbench201\\qnehvi\\real\\cifar100_budget100\\seed_17\\checkpoint.json",
+      "counters": {
+        "n_calls": 60,
+        "n_unique": 100,
+        "n_cache_hits": 0,
+        "n_proposals": 61440,
+        "n_duplicates": 272,
+        "n_invalid": 0,
+        "n_model_fits": 60,
+        "n_acquisition_evaluations": 61168
+      },
+      "runtime": {
+        "benchmark_evaluation_seconds": 0.05475970002589747,
+        "surrogate_fit_seconds": 23.841188199818134,
+        "acquisition_selection_seconds": 17.821642400173005,
+        "candidate_generation_seconds": 0.5626754003460519,
+        "total_seconds": 42.999629299971275
+      }
+    },
+    {
+      "seed": 18,
+      "status": "complete",
+      "result": "results\\nasbench201\\qnehvi\\real\\cifar100_budget100\\seed_18\\result.json",
+      "checkpoint": "results\\nasbench201\\qnehvi\\real\\cifar100_budget100\\seed_18\\checkpoint.json",
+      "counters": {
+        "n_calls": 60,
+        "n_unique": 100,
+        "n_cache_hits": 0,
+        "n_proposals": 61440,
+        "n_duplicates": 287,
+        "n_invalid": 0,
+        "n_model_fits": 60,
+        "n_acquisition_evaluations": 61153
+      },
+      "runtime": {
+        "benchmark_evaluation_seconds": 0.06050759996287525,
+        "surrogate_fit_seconds": 25.365667100122664,
+        "acquisition_selection_seconds": 14.642625400330871,
+        "candidate_generation_seconds": 2.7624423997476697,
+        "total_seconds": 43.55553610000061
+      }
+    },
+    {
+      "seed": 19,
+      "status": "complete",
+      "result": "results\\nasbench201\\qnehvi\\real\\cifar100_budget100\\seed_19\\result.json",
+      "checkpoint": "results\\nasbench201\\qnehvi\\real\\cifar100_budget100\\seed_19\\checkpoint.json",
+      "counters": {
+        "n_calls": 60,
+        "n_unique": 100,
+        "n_cache_hits": 0,
+        "n_proposals": 61440,
+        "n_duplicates": 282,
+        "n_invalid": 0,
+        "n_model_fits": 60,
+        "n_acquisition_evaluations": 61158
+      },
+      "runtime": {
+        "benchmark_evaluation_seconds": 0.05939940008101985,
+        "surrogate_fit_seconds": 21.59689410030842,
+        "acquisition_selection_seconds": 15.999077199958265,
+        "candidate_generation_seconds": 0.5639837999478914,
+        "total_seconds": 38.964269799995236
+      }
+    },
+    {
+      "seed": 20,
+      "status": "complete",
+      "result": "results\\nasbench201\\qnehvi\\real\\cifar100_budget100\\seed_20\\result.json",
+      "checkpoint": "results\\nasbench201\\qnehvi\\real\\cifar100_budget100\\seed_20\\checkpoint.json",
+      "counters": {
+        "n_calls": 60,
+        "n_unique": 100,
+        "n_cache_hits": 0,
+        "n_proposals": 61440,
+        "n_duplicates": 318,
+        "n_invalid": 0,
+        "n_model_fits": 60,
+        "n_acquisition_evaluations": 61122
+      },
+      "runtime": {
+        "benchmark_evaluation_seconds": 0.06284780002897605,
+        "surrogate_fit_seconds": 21.043312000110745,
+        "acquisition_selection_seconds": 17.02215820015408,
+        "candidate_generation_seconds": 0.5603389998432249,
+        "total_seconds": 39.42440350004472
+      }
+    },
+    {
+      "seed": 21,
+      "status": "complete",
+      "result": "results\\nasbench201\\qnehvi\\real\\cifar100_budget100\\seed_21\\result.json",
+      "checkpoint": "results\\nasbench201\\qnehvi\\real\\cifar100_budget100\\seed_21\\checkpoint.json",
+      "counters": {
+        "n_calls": 60,
+        "n_unique": 100,
+        "n_cache_hits": 0,
+        "n_proposals": 61440,
+        "n_duplicates": 275,
+        "n_invalid": 0,
+        "n_model_fits": 60,
+        "n_acquisition_evaluations": 61165
+      },
+      "runtime": {
+        "benchmark_evaluation_seconds": 0.055997300252784044,
+        "surrogate_fit_seconds": 19.280864800384734,
+        "acquisition_selection_seconds": 14.478684300149325,
+        "candidate_generation_seconds": 0.5147743000998162,
+        "total_seconds": 35.04391609999584
+      }
+    },
+    {
+      "seed": 22,
+      "status": "complete",
+      "result": "results\\nasbench201\\qnehvi\\real\\cifar100_budget100\\seed_22\\result.json",
+      "checkpoint": "results\\nasbench201\\qnehvi\\real\\cifar100_budget100\\seed_22\\checkpoint.json",
+      "counters": {
+        "n_calls": 60,
+        "n_unique": 100,
+        "n_cache_hits": 0,
+        "n_proposals": 61440,
+        "n_duplicates": 258,
+        "n_invalid": 0,
+        "n_model_fits": 60,
+        "n_acquisition_evaluations": 61182
+      },
+      "runtime": {
+        "benchmark_evaluation_seconds": 0.07030420005321503,
+        "surrogate_fit_seconds": 17.52827840001555,
+        "acquisition_selection_seconds": 14.447179799841251,
+        "candidate_generation_seconds": 0.5048719000187702,
+        "total_seconds": 33.26497309998376
+      }
+    },
+    {
+      "seed": 23,
+      "status": "complete",
+      "result": "results\\nasbench201\\qnehvi\\real\\cifar100_budget100\\seed_23\\result.json",
+      "checkpoint": "results\\nasbench201\\qnehvi\\real\\cifar100_budget100\\seed_23\\checkpoint.json",
+      "counters": {
+        "n_calls": 60,
+        "n_unique": 100,
+        "n_cache_hits": 0,
+        "n_proposals": 61440,
+        "n_duplicates": 248,
+        "n_invalid": 0,
+        "n_model_fits": 60,
+        "n_acquisition_evaluations": 61192
+      },
+      "runtime": {
+        "benchmark_evaluation_seconds": 0.05638850020477548,
+        "surrogate_fit_seconds": 19.49480360018788,
+        "acquisition_selection_seconds": 14.08294329995988,
+        "candidate_generation_seconds": 0.5323020002106205,
+        "total_seconds": 34.92146969999885
+      }
+    },
+    {
+      "seed": 24,
+      "status": "complete",
+      "result": "results\\nasbench201\\qnehvi\\real\\cifar100_budget100\\seed_24\\result.json",
+      "checkpoint": "results\\nasbench201\\qnehvi\\real\\cifar100_budget100\\seed_24\\checkpoint.json",
+      "counters": {
+        "n_calls": 60,
+        "n_unique": 100,
+        "n_cache_hits": 0,
+        "n_proposals": 61440,
+        "n_duplicates": 260,
+        "n_invalid": 0,
+        "n_model_fits": 60,
+        "n_acquisition_evaluations": 61180
+      },
+      "runtime": {
+        "benchmark_evaluation_seconds": 0.07799870014423504,
+        "surrogate_fit_seconds": 23.28091319988016,
+        "acquisition_selection_seconds": 13.476930000004359,
+        "candidate_generation_seconds": 0.511127200210467,
+        "total_seconds": 38.10700180003187
+      }
+    },
+    {
+      "seed": 25,
+      "status": "complete",
+      "result": "results\\nasbench201\\qnehvi\\real\\cifar100_budget100\\seed_25\\result.json",
+      "checkpoint": "results\\nasbench201\\qnehvi\\real\\cifar100_budget100\\seed_25\\checkpoint.json",
+      "counters": {
+        "n_calls": 60,
+        "n_unique": 100,
+        "n_cache_hits": 0,
+        "n_proposals": 61440,
+        "n_duplicates": 292,
+        "n_invalid": 0,
+        "n_model_fits": 60,
+        "n_acquisition_evaluations": 61148
+      },
+      "runtime": {
+        "benchmark_evaluation_seconds": 0.07228480005869642,
+        "surrogate_fit_seconds": 20.22900420014048,
+        "acquisition_selection_seconds": 14.879420199722517,
+        "candidate_generation_seconds": 0.5408379000145942,
+        "total_seconds": 36.506209500017576
+      }
+    },
+    {
+      "seed": 26,
+      "status": "complete",
+      "result": "results\\nasbench201\\qnehvi\\real\\cifar100_budget100\\seed_26\\result.json",
+      "checkpoint": "results\\nasbench201\\qnehvi\\real\\cifar100_budget100\\seed_26\\checkpoint.json",
+      "counters": {
+        "n_calls": 60,
+        "n_unique": 100,
+        "n_cache_hits": 0,
+        "n_proposals": 61440,
+        "n_duplicates": 298,
+        "n_invalid": 0,
+        "n_model_fits": 60,
+        "n_acquisition_evaluations": 61142
+      },
+      "runtime": {
+        "benchmark_evaluation_seconds": 0.05558850016677752,
+        "surrogate_fit_seconds": 19.447202200244647,
+        "acquisition_selection_seconds": 14.384557399665937,
+        "candidate_generation_seconds": 0.5166992002050392,
+        "total_seconds": 35.125314999953844
+      }
+    },
+    {
+      "seed": 27,
+      "status": "complete",
+      "result": "results\\nasbench201\\qnehvi\\real\\cifar100_budget100\\seed_27\\result.json",
+      "checkpoint": "results\\nasbench201\\qnehvi\\real\\cifar100_budget100\\seed_27\\checkpoint.json",
+      "counters": {
+        "n_calls": 60,
+        "n_unique": 100,
+        "n_cache_hits": 0,
+        "n_proposals": 61440,
+        "n_duplicates": 279,
+        "n_invalid": 0,
+        "n_model_fits": 60,
+        "n_acquisition_evaluations": 61161
+      },
+      "runtime": {
+        "benchmark_evaluation_seconds": 0.057585899776313454,
+        "surrogate_fit_seconds": 18.127935599768534,
+        "acquisition_selection_seconds": 14.079064199933782,
+        "candidate_generation_seconds": 0.5465641996124759,
+        "total_seconds": 33.503603799967095
+      }
+    },
+    {
+      "seed": 28,
+      "status": "complete",
+      "result": "results\\nasbench201\\qnehvi\\real\\cifar100_budget100\\seed_28\\result.json",
+      "checkpoint": "results\\nasbench201\\qnehvi\\real\\cifar100_budget100\\seed_28\\checkpoint.json",
+      "counters": {
+        "n_calls": 60,
+        "n_unique": 100,
+        "n_cache_hits": 0,
+        "n_proposals": 61440,
+        "n_duplicates": 293,
+        "n_invalid": 0,
+        "n_model_fits": 60,
+        "n_acquisition_evaluations": 61147
+      },
+      "runtime": {
+        "benchmark_evaluation_seconds": 0.05892070004483685,
+        "surrogate_fit_seconds": 20.359933200175874,
+        "acquisition_selection_seconds": 12.660104700073134,
+        "candidate_generation_seconds": 0.5189898998942226,
+        "total_seconds": 34.3120783000486
+      }
+    },
+    {
+      "seed": 29,
+      "status": "complete",
+      "result": "results\\nasbench201\\qnehvi\\real\\cifar100_budget100\\seed_29\\result.json",
+      "checkpoint": "results\\nasbench201\\qnehvi\\real\\cifar100_budget100\\seed_29\\checkpoint.json",
+      "counters": {
+        "n_calls": 60,
+        "n_unique": 100,
+        "n_cache_hits": 0,
+        "n_proposals": 61440,
+        "n_duplicates": 268,
+        "n_invalid": 0,
+        "n_model_fits": 60,
+        "n_acquisition_evaluations": 61172
+      },
+      "runtime": {
+        "benchmark_evaluation_seconds": 0.05513619986595586,
+        "surrogate_fit_seconds": 20.038961799815297,
+        "acquisition_selection_seconds": 14.286933000024874,
+        "candidate_generation_seconds": 0.5285528000677004,
+        "total_seconds": 35.60882820002735
+      }
+    }
+  ]
+}

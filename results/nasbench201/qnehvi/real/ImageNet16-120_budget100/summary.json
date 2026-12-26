@@ -1,0 +1,697 @@
+{
+  "benchmark": "nasbench201",
+  "dataset": "ImageNet16-120",
+  "mode": "real",
+  "runs": [
+    {
+      "seed": 0,
+      "status": "complete",
+      "result": "results\\nasbench201\\qnehvi\\real\\ImageNet16-120_budget100\\seed_00\\result.json",
+      "checkpoint": "results\\nasbench201\\qnehvi\\real\\ImageNet16-120_budget100\\seed_00\\checkpoint.json",
+      "counters": {
+        "n_calls": 60,
+        "n_unique": 100,
+        "n_cache_hits": 0,
+        "n_proposals": 61440,
+        "n_duplicates": 278,
+        "n_invalid": 0,
+        "n_model_fits": 60,
+        "n_acquisition_evaluations": 61162
+      },
+      "runtime": {
+        "benchmark_evaluation_seconds": 0.047706699930131435,
+        "surrogate_fit_seconds": 20.634814499760978,
+        "acquisition_selection_seconds": 14.419036300154403,
+        "candidate_generation_seconds": 0.5671426999615505,
+        "total_seconds": 36.4488079000148
+      }
+    },
+    {
+      "seed": 1,
+      "status": "complete",
+      "result": "results\\nasbench201\\qnehvi\\real\\ImageNet16-120_budget100\\seed_01\\result.json",
+      "checkpoint": "results\\nasbench201\\qnehvi\\real\\ImageNet16-120_budget100\\seed_01\\checkpoint.json",
+      "counters": {
+        "n_calls": 60,
+        "n_unique": 100,
+        "n_cache_hits": 0,
+        "n_proposals": 61440,
+        "n_duplicates": 260,
+        "n_invalid": 0,
+        "n_model_fits": 60,
+        "n_acquisition_evaluations": 61180
+      },
+      "runtime": {
+        "benchmark_evaluation_seconds": 0.042125899984966964,
+        "surrogate_fit_seconds": 17.690093700191937,
+        "acquisition_selection_seconds": 14.037962200003676,
+        "candidate_generation_seconds": 0.5713122999295592,
+        "total_seconds": 33.12258630001452
+      }
+    },
+    {
+      "seed": 2,
+      "status": "complete",
+      "result": "results\\nasbench201\\qnehvi\\real\\ImageNet16-120_budget100\\seed_02\\result.json",
+      "checkpoint": "results\\nasbench201\\qnehvi\\real\\ImageNet16-120_budget100\\seed_02\\checkpoint.json",
+      "counters": {
+        "n_calls": 60,
+        "n_unique": 100,
+        "n_cache_hits": 0,
+        "n_proposals": 61440,
+        "n_duplicates": 273,
+        "n_invalid": 0,
+        "n_model_fits": 60,
+        "n_acquisition_evaluations": 61167
+      },
+      "runtime": {
+        "benchmark_evaluation_seconds": 0.04535580036463216,
+        "surrogate_fit_seconds": 17.23594129976118,
+        "acquisition_selection_seconds": 12.745694099983666,
+        "candidate_generation_seconds": 0.517889000067953,
+        "total_seconds": 31.408248600026127
+      }
+    },
+    {
+      "seed": 3,
+      "status": "complete",
+      "result": "results\\nasbench201\\qnehvi\\real\\ImageNet16-120_budget100\\seed_03\\result.json",
+      "checkpoint": "results\\nasbench201\\qnehvi\\real\\ImageNet16-120_budget100\\seed_03\\checkpoint.json",
+      "counters": {
+        "n_calls": 60,
+        "n_unique": 100,
+        "n_cache_hits": 0,
+        "n_proposals": 61440,
+        "n_duplicates": 261,
+        "n_invalid": 0,
+        "n_model_fits": 60,
+        "n_acquisition_evaluations": 61179
+      },
+      "runtime": {
+        "benchmark_evaluation_seconds": 0.04365609982050955,
+        "surrogate_fit_seconds": 18.14703099988401,
+        "acquisition_selection_seconds": 15.406796499970369,
+        "candidate_generation_seconds": 0.5808309999993071,
+        "total_seconds": 35.06158660002984
+      }
+    },
+    {
+      "seed": 4,
+      "status": "complete",
+      "result": "results\\nasbench201\\qnehvi\\real\\ImageNet16-120_budget100\\seed_04\\result.json",
+      "checkpoint": "results\\nasbench201\\qnehvi\\real\\ImageNet16-120_budget100\\seed_04\\checkpoint.json",
+      "counters": {
+        "n_calls": 60,
+        "n_unique": 100,
+        "n_cache_hits": 0,
+        "n_proposals": 61440,
+        "n_duplicates": 285,
+        "n_invalid": 0,
+        "n_model_fits": 60,
+        "n_acquisition_evaluations": 61155
+      },
+      "runtime": {
+        "benchmark_evaluation_seconds": 0.041488100425340235,
+        "surrogate_fit_seconds": 19.250416299910285,
+        "acquisition_selection_seconds": 15.982483699684963,
+        "candidate_generation_seconds": 0.550677300314419,
+        "total_seconds": 36.70114789996296
+      }
+    },
+    {
+      "seed": 5,
+      "status": "complete",
+      "result": "results\\nasbench201\\qnehvi\\real\\ImageNet16-120_budget100\\seed_05\\result.json",
+      "checkpoint": "results\\nasbench201\\qnehvi\\real\\ImageNet16-120_budget100\\seed_05\\checkpoint.json",
+      "counters": {
+        "n_calls": 60,
+        "n_unique": 100,
+        "n_cache_hits": 0,
+        "n_proposals": 61440,
+        "n_duplicates": 276,
+        "n_invalid": 0,
+        "n_model_fits": 60,
+        "n_acquisition_evaluations": 61164
+      },
+      "runtime": {
+        "benchmark_evaluation_seconds": 0.03954450017772615,
+        "surrogate_fit_seconds": 17.54163149994565,
+        "acquisition_selection_seconds": 13.54787969996687,
+        "candidate_generation_seconds": 0.5631757000810467,
+        "total_seconds": 32.578221299976576
+      }
+    },
+    {
+      "seed": 6,
+      "status": "complete",
+      "result": "results\\nasbench201\\qnehvi\\real\\ImageNet16-120_budget100\\seed_06\\result.json",
+      "checkpoint": "results\\nasbench201\\qnehvi\\real\\ImageNet16-120_budget100\\seed_06\\checkpoint.json",
+      "counters": {
+        "n_calls": 60,
+        "n_unique": 100,
+        "n_cache_hits": 0,
+        "n_proposals": 61440,
+        "n_duplicates": 271,
+        "n_invalid": 0,
+        "n_model_fits": 60,
+        "n_acquisition_evaluations": 61169
+      },
+      "runtime": {
+        "benchmark_evaluation_seconds": 0.04099590011173859,
+        "surrogate_fit_seconds": 18.609693500155117,
+        "acquisition_selection_seconds": 13.226372799894307,
+        "candidate_generation_seconds": 0.5407826998853125,
+        "total_seconds": 33.289894699992146
+      }
+    },
+    {
+      "seed": 7,
+      "status": "complete",
+      "result": "results\\nasbench201\\qnehvi\\real\\ImageNet16-120_budget100\\seed_07\\result.json",
+      "checkpoint": "results\\nasbench201\\qnehvi\\real\\ImageNet16-120_budget100\\seed_07\\checkpoint.json",
+      "counters": {
+        "n_calls": 60,
+        "n_unique": 100,
+        "n_cache_hits": 0,
+        "n_proposals": 61440,
+        "n_duplicates": 280,
+        "n_invalid": 0,
+        "n_model_fits": 60,
+        "n_acquisition_evaluations": 61160
+      },
+      "runtime": {
+        "benchmark_evaluation_seconds": 0.03889929997967556,
+        "surrogate_fit_seconds": 19.488662299874704,
+        "acquisition_selection_seconds": 12.94994890014641,
+        "candidate_generation_seconds": 0.5516026997938752,
+        "total_seconds": 33.89629689999856
+      }
+    },
+    {
+      "seed": 8,
+      "status": "complete",
+      "result": "results\\nasbench201\\qnehvi\\real\\ImageNet16-120_budget100\\seed_08\\result.json",
+      "checkpoint": "results\\nasbench201\\qnehvi\\real\\ImageNet16-120_budget100\\seed_08\\checkpoint.json",
+      "counters": {
+        "n_calls": 60,
+        "n_unique": 100,
+        "n_cache_hits": 0,
+        "n_proposals": 61440,
+        "n_duplicates": 266,
+        "n_invalid": 0,
+        "n_model_fits": 60,
+        "n_acquisition_evaluations": 61174
+      },
+      "runtime": {
+        "benchmark_evaluation_seconds": 0.040248199948109686,
+        "surrogate_fit_seconds": 18.168616800161544,
+        "acquisition_selection_seconds": 12.831516599864699,
+        "candidate_generation_seconds": 0.5369926996645518,
+        "total_seconds": 32.43912549997913
+      }
+    },
+    {
+      "seed": 9,
+      "status": "complete",
+      "result": "results\\nasbench201\\qnehvi\\real\\ImageNet16-120_budget100\\seed_09\\result.json",
+      "checkpoint": "results\\nasbench201\\qnehvi\\real\\ImageNet16-120_budget100\\seed_09\\checkpoint.json",
+      "counters": {
+        "n_calls": 60,
+        "n_unique": 100,
+        "n_cache_hits": 0,
+        "n_proposals": 61440,
+        "n_duplicates": 286,
+        "n_invalid": 0,
+        "n_model_fits": 60,
+        "n_acquisition_evaluations": 61154
+      },
+      "runtime": {
+        "benchmark_evaluation_seconds": 0.043065999692771584,
+        "surrogate_fit_seconds": 20.0723669998697,
+        "acquisition_selection_seconds": 13.831582600076217,
+        "candidate_generation_seconds": 0.5547070999164134,
+        "total_seconds": 35.37255180004286
+      }
+    },
+    {
+      "seed": 10,
+      "status": "complete",
+      "result": "results\\nasbench201\\qnehvi\\real\\ImageNet16-120_budget100\\seed_10\\result.json",
+      "checkpoint": "results\\nasbench201\\qnehvi\\real\\ImageNet16-120_budget100\\seed_10\\checkpoint.json",
+      "counters": {
+        "n_calls": 60,
+        "n_unique": 100,
+        "n_cache_hits": 0,
+        "n_proposals": 61440,
+        "n_duplicates": 279,
+        "n_invalid": 0,
+        "n_model_fits": 60,
+        "n_acquisition_evaluations": 61161
+      },
+      "runtime": {
+        "benchmark_evaluation_seconds": 0.040234899905044585,
+        "surrogate_fit_seconds": 18.431074399792124,
+        "acquisition_selection_seconds": 13.462004299799446,
+        "candidate_generation_seconds": 0.547171900048852,
+        "total_seconds": 33.35425969999051
+      }
+    },
+    {
+      "seed": 11,
+      "status": "complete",
+      "result": "results\\nasbench201\\qnehvi\\real\\ImageNet16-120_budget100\\seed_11\\result.json",
+      "checkpoint": "results\\nasbench201\\qnehvi\\real\\ImageNet16-120_budget100\\seed_11\\checkpoint.json",
+      "counters": {
+        "n_calls": 60,
+        "n_unique": 100,
+        "n_cache_hits": 0,
+        "n_proposals": 61440,
+        "n_duplicates": 284,
+        "n_invalid": 0,
+        "n_model_fits": 60,
+        "n_acquisition_evaluations": 61156
+      },
+      "runtime": {
+        "benchmark_evaluation_seconds": 0.04168310004752129,
+        "surrogate_fit_seconds": 19.413410299748648,
+        "acquisition_selection_seconds": 13.429537999967579,
+        "candidate_generation_seconds": 0.5444757003569975,
+        "total_seconds": 34.293801499996334
+      }
+    },
+    {
+      "seed": 12,
+      "status": "complete",
+      "result": "results\\nasbench201\\qnehvi\\real\\ImageNet16-120_budget100\\seed_12\\result.json",
+      "checkpoint": "results\\nasbench201\\qnehvi\\real\\ImageNet16-120_budget100\\seed_12\\checkpoint.json",
+      "counters": {
+        "n_calls": 60,
+        "n_unique": 100,
+        "n_cache_hits": 0,
+        "n_proposals": 61440,
+        "n_duplicates": 256,
+        "n_invalid": 0,
+        "n_model_fits": 60,
+        "n_acquisition_evaluations": 61184
+      },
+      "runtime": {
+        "benchmark_evaluation_seconds": 0.06806350022088736,
+        "surrogate_fit_seconds": 16.03006980009377,
+        "acquisition_selection_seconds": 11.243067000061274,
+        "candidate_generation_seconds": 0.5335036999313161,
+        "total_seconds": 28.713630399957765
+      }
+    },
+    {
+      "seed": 13,
+      "status": "complete",
+      "result": "results\\nasbench201\\qnehvi\\real\\ImageNet16-120_budget100\\seed_13\\result.json",
+      "checkpoint": "results\\nasbench201\\qnehvi\\real\\ImageNet16-120_budget100\\seed_13\\checkpoint.json",
+      "counters": {
+        "n_calls": 60,
+        "n_unique": 100,
+        "n_cache_hits": 0,
+        "n_proposals": 61440,
+        "n_duplicates": 259,
+        "n_invalid": 0,
+        "n_model_fits": 60,
+        "n_acquisition_evaluations": 61181
+      },
+      "runtime": {
+        "benchmark_evaluation_seconds": 0.04595530009828508,
+        "surrogate_fit_seconds": 17.55656549986452,
+        "acquisition_selection_seconds": 14.356474800268188,
+        "candidate_generation_seconds": 0.5431011998443864,
+        "total_seconds": 33.339788699988276
+      }
+    },
+    {
+      "seed": 14,
+      "status": "complete",
+      "result": "results\\nasbench201\\qnehvi\\real\\ImageNet16-120_budget100\\seed_14\\result.json",
+      "checkpoint": "results\\nasbench201\\qnehvi\\real\\ImageNet16-120_budget100\\seed_14\\checkpoint.json",
+      "counters": {
+        "n_calls": 60,
+        "n_unique": 100,
+        "n_cache_hits": 0,
+        "n_proposals": 61440,
+        "n_duplicates": 248,
+        "n_invalid": 0,
+        "n_model_fits": 60,
+        "n_acquisition_evaluations": 61192
+      },
+      "runtime": {
+        "benchmark_evaluation_seconds": 0.044516599911730736,
+        "surrogate_fit_seconds": 18.373885499837343,
+        "acquisition_selection_seconds": 14.457077999832109,
+        "candidate_generation_seconds": 0.5281436001532711,
+        "total_seconds": 34.245396800048184
+      }
+    },
+    {
+      "seed": 15,
+      "status": "complete",
+      "result": "results\\nasbench201\\qnehvi\\real\\ImageNet16-120_budget100\\seed_15\\result.json",
+      "checkpoint": "results\\nasbench201\\qnehvi\\real\\ImageNet16-120_budget100\\seed_15\\checkpoint.json",
+      "counters": {
+        "n_calls": 60,
+        "n_unique": 100,
+        "n_cache_hits": 0,
+        "n_proposals": 61440,
+        "n_duplicates": 271,
+        "n_invalid": 0,
+        "n_model_fits": 60,
+        "n_acquisition_evaluations": 61169
+      },
+      "runtime": {
+        "benchmark_evaluation_seconds": 0.042769600288011134,
+        "surrogate_fit_seconds": 18.640166399767622,
+        "acquisition_selection_seconds": 13.276020600053016,
+        "candidate_generation_seconds": 0.540640700084623,
+        "total_seconds": 33.34512090001954
+      }
+    },
+    {
+      "seed": 16,
+      "status": "complete",
+      "result": "results\\nasbench201\\qnehvi\\real\\ImageNet16-120_budget100\\seed_16\\result.json",
+      "checkpoint": "results\\nasbench201\\qnehvi\\real\\ImageNet16-120_budget100\\seed_16\\checkpoint.json",
+      "counters": {
+        "n_calls": 60,
+        "n_unique": 100,
+        "n_cache_hits": 0,
+        "n_proposals": 61440,
+        "n_duplicates": 278,
+        "n_invalid": 0,
+        "n_model_fits": 60,
+        "n_acquisition_evaluations": 61162
+      },
+      "runtime": {
+        "benchmark_evaluation_seconds": 0.04986910009756684,
+        "surrogate_fit_seconds": 17.743142100051045,
+        "acquisition_selection_seconds": 13.855623799900059,
+        "candidate_generation_seconds": 0.5203752002562396,
+        "total_seconds": 33.0031205000123
+      }
+    },
+    {
+      "seed": 17,
+      "status": "complete",
+      "result": "results\\nasbench201\\qnehvi\\real\\ImageNet16-120_budget100\\seed_17\\result.json",
+      "checkpoint": "results\\nasbench201\\qnehvi\\real\\ImageNet16-120_budget100\\seed_17\\checkpoint.json",
+      "counters": {
+        "n_calls": 60,
+        "n_unique": 100,
+        "n_cache_hits": 0,
+        "n_proposals": 61440,
+        "n_duplicates": 266,
+        "n_invalid": 0,
+        "n_model_fits": 60,
+        "n_acquisition_evaluations": 61174
+      },
+      "runtime": {
+        "benchmark_evaluation_seconds": 0.04625180026050657,
+        "surrogate_fit_seconds": 16.751012500026263,
+        "acquisition_selection_seconds": 13.939512099837884,
+        "candidate_generation_seconds": 0.5461489999433979,
+        "total_seconds": 32.12492169998586
+      }
+    },
+    {
+      "seed": 18,
+      "status": "complete",
+      "result": "results\\nasbench201\\qnehvi\\real\\ImageNet16-120_budget100\\seed_18\\result.json",
+      "checkpoint": "results\\nasbench201\\qnehvi\\real\\ImageNet16-120_budget100\\seed_18\\checkpoint.json",
+      "counters": {
+        "n_calls": 60,
+        "n_unique": 100,
+        "n_cache_hits": 0,
+        "n_proposals": 61440,
+        "n_duplicates": 284,
+        "n_invalid": 0,
+        "n_model_fits": 60,
+        "n_acquisition_evaluations": 61156
+      },
+      "runtime": {
+        "benchmark_evaluation_seconds": 0.060989800083916634,
+        "surrogate_fit_seconds": 18.990599799901247,
+        "acquisition_selection_seconds": 11.646050300099887,
+        "candidate_generation_seconds": 0.5353690999327227,
+        "total_seconds": 32.04687959997682
+      }
+    },
+    {
+      "seed": 19,
+      "status": "complete",
+      "result": "results\\nasbench201\\qnehvi\\real\\ImageNet16-120_budget100\\seed_19\\result.json",
+      "checkpoint": "results\\nasbench201\\qnehvi\\real\\ImageNet16-120_budget100\\seed_19\\checkpoint.json",
+      "counters": {
+        "n_calls": 60,
+        "n_unique": 100,
+        "n_cache_hits": 0,
+        "n_proposals": 61440,
+        "n_duplicates": 267,
+        "n_invalid": 0,
+        "n_model_fits": 60,
+        "n_acquisition_evaluations": 61173
+      },
+      "runtime": {
+        "benchmark_evaluation_seconds": 0.043661000148858875,
+        "surrogate_fit_seconds": 19.615053999703377,
+        "acquisition_selection_seconds": 13.272124799899757,
+        "candidate_generation_seconds": 0.5222730003297329,
+        "total_seconds": 34.315011899976525
+      }
+    },
+    {
+      "seed": 20,
+      "status": "complete",
+      "result": "results\\nasbench201\\qnehvi\\real\\ImageNet16-120_budget100\\seed_20\\result.json",
+      "checkpoint": "results\\nasbench201\\qnehvi\\real\\ImageNet16-120_budget100\\seed_20\\checkpoint.json",
+      "counters": {
+        "n_calls": 60,
+        "n_unique": 100,
+        "n_cache_hits": 0,
+        "n_proposals": 61440,
+        "n_duplicates": 292,
+        "n_invalid": 0,
+        "n_model_fits": 60,
+        "n_acquisition_evaluations": 61148
+      },
+      "runtime": {
+        "benchmark_evaluation_seconds": 0.04923809983301908,
+        "surrogate_fit_seconds": 16.58786559983855,
+        "acquisition_selection_seconds": 13.387581099988893,
+        "candidate_generation_seconds": 0.5463194002513774,
+        "total_seconds": 31.411305400019046
+      }
+    },
+    {
+      "seed": 21,
+      "status": "complete",
+      "result": "results\\nasbench201\\qnehvi\\real\\ImageNet16-120_budget100\\seed_21\\result.json",
+      "checkpoint": "results\\nasbench201\\qnehvi\\real\\ImageNet16-120_budget100\\seed_21\\checkpoint.json",
+      "counters": {
+        "n_calls": 60,
+        "n_unique": 100,
+        "n_cache_hits": 0,
+        "n_proposals": 61440,
+        "n_duplicates": 269,
+        "n_invalid": 0,
+        "n_model_fits": 60,
+        "n_acquisition_evaluations": 61171
+      },
+      "runtime": {
+        "benchmark_evaluation_seconds": 0.048583900090307,
+        "surrogate_fit_seconds": 17.036896200152114,
+        "acquisition_selection_seconds": 14.02754019992426,
+        "candidate_generation_seconds": 0.5395162999629974,
+        "total_seconds": 32.494189999997616
+      }
+    },
+    {
+      "seed": 22,
+      "status": "complete",
+      "result": "results\\nasbench201\\qnehvi\\real\\ImageNet16-120_budget100\\seed_22\\result.json",
+      "checkpoint": "results\\nasbench201\\qnehvi\\real\\ImageNet16-120_budget100\\seed_22\\checkpoint.json",
+      "counters": {
+        "n_calls": 60,
+        "n_unique": 100,
+        "n_cache_hits": 0,
+        "n_proposals": 61440,
+        "n_duplicates": 262,
+        "n_invalid": 0,
+        "n_model_fits": 60,
+        "n_acquisition_evaluations": 61178
+      },
+      "runtime": {
+        "benchmark_evaluation_seconds": 0.0493566999793984,
+        "surrogate_fit_seconds": 19.076890499563888,
+        "acquisition_selection_seconds": 12.627293499943335,
+        "candidate_generation_seconds": 0.5520558000425808,
+        "total_seconds": 33.163037699996494
+      }
+    },
+    {
+      "seed": 23,
+      "status": "complete",
+      "result": "results\\nasbench201\\qnehvi\\real\\ImageNet16-120_budget100\\seed_23\\result.json",
+      "checkpoint": "results\\nasbench201\\qnehvi\\real\\ImageNet16-120_budget100\\seed_23\\checkpoint.json",
+      "counters": {
+        "n_calls": 60,
+        "n_unique": 100,
+        "n_cache_hits": 0,
+        "n_proposals": 61440,
+        "n_duplicates": 268,
+        "n_invalid": 0,
+        "n_model_fits": 60,
+        "n_acquisition_evaluations": 61172
+      },
+      "runtime": {
+        "benchmark_evaluation_seconds": 0.047644499980378896,
+        "surrogate_fit_seconds": 18.08661680005025,
+        "acquisition_selection_seconds": 13.303152900247369,
+        "candidate_generation_seconds": 0.5486769000417553,
+        "total_seconds": 32.88319349999074
+      }
+    },
+    {
+      "seed": 24,
+      "status": "complete",
+      "result": "results\\nasbench201\\qnehvi\\real\\ImageNet16-120_budget100\\seed_24\\result.json",
+      "checkpoint": "results\\nasbench201\\qnehvi\\real\\ImageNet16-120_budget100\\seed_24\\checkpoint.json",
+      "counters": {
+        "n_calls": 60,
+        "n_unique": 100,
+        "n_cache_hits": 0,
+        "n_proposals": 61440,
+        "n_duplicates": 267,
+        "n_invalid": 0,
+        "n_model_fits": 60,
+        "n_acquisition_evaluations": 61173
+      },
+      "runtime": {
+        "benchmark_evaluation_seconds": 0.06609400000888854,
+        "surrogate_fit_seconds": 20.193652100104373,
+        "acquisition_selection_seconds": 13.074808799952734,
+        "candidate_generation_seconds": 0.5578792000305839,
+        "total_seconds": 34.745623699971475
+      }
+    },
+    {
+      "seed": 25,
+      "status": "complete",
+      "result": "results\\nasbench201\\qnehvi\\real\\ImageNet16-120_budget100\\seed_25\\result.json",
+      "checkpoint": "results\\nasbench201\\qnehvi\\real\\ImageNet16-120_budget100\\seed_25\\checkpoint.json",
+      "counters": {
+        "n_calls": 60,
+        "n_unique": 100,
+        "n_cache_hits": 0,
+        "n_proposals": 61440,
+        "n_duplicates": 261,
+        "n_invalid": 0,
+        "n_model_fits": 60,
+        "n_acquisition_evaluations": 61179
+      },
+      "runtime": {
+        "benchmark_evaluation_seconds": 0.05280530033633113,
+        "surrogate_fit_seconds": 18.485639200080186,
+        "acquisition_selection_seconds": 13.31090400001267,
+        "candidate_generation_seconds": 0.5348745000665076,
+        "total_seconds": 33.243293199979234
+      }
+    },
+    {
+      "seed": 26,
+      "status": "complete",
+      "result": "results\\nasbench201\\qnehvi\\real\\ImageNet16-120_budget100\\seed_26\\result.json",
+      "checkpoint": "results\\nasbench201\\qnehvi\\real\\ImageNet16-120_budget100\\seed_26\\checkpoint.json",
+      "counters": {
+        "n_calls": 60,
+        "n_unique": 100,
+        "n_cache_hits": 0,
+        "n_proposals": 61440,
+        "n_duplicates": 298,
+        "n_invalid": 0,
+        "n_model_fits": 60,
+        "n_acquisition_evaluations": 61142
+      },
+      "runtime": {
+        "benchmark_evaluation_seconds": 0.04876170022180304,
+        "surrogate_fit_seconds": 18.21727520006243,
+        "acquisition_selection_seconds": 13.787372899998445,
+        "candidate_generation_seconds": 0.5504798999754712,
+        "total_seconds": 33.44536870002048
+      }
+    },
+    {
+      "seed": 27,
+      "status": "complete",
+      "result": "results\\nasbench201\\qnehvi\\real\\ImageNet16-120_budget100\\seed_27\\result.json",
+      "checkpoint": "results\\nasbench201\\qnehvi\\real\\ImageNet16-120_budget100\\seed_27\\checkpoint.json",
+      "counters": {
+        "n_calls": 60,
+        "n_unique": 100,
+        "n_cache_hits": 0,
+        "n_proposals": 61440,
+        "n_duplicates": 277,
+        "n_invalid": 0,
+        "n_model_fits": 60,
+        "n_acquisition_evaluations": 61163
+      },
+      "runtime": {
+        "benchmark_evaluation_seconds": 0.07892550015822053,
+        "surrogate_fit_seconds": 19.4526723997551,
+        "acquisition_selection_seconds": 14.839859899948351,
+        "candidate_generation_seconds": 0.5393503001541831,
+        "total_seconds": 35.74885739997262
+      }
+    },
+    {
+      "seed": 28,
+      "status": "complete",
+      "result": "results\\nasbench201\\qnehvi\\real\\ImageNet16-120_budget100\\seed_28\\result.json",
+      "checkpoint": "results\\nasbench201\\qnehvi\\real\\ImageNet16-120_budget100\\seed_28\\checkpoint.json",
+      "counters": {
+        "n_calls": 60,
+        "n_unique": 100,
+        "n_cache_hits": 0,
+        "n_proposals": 61440,
+        "n_duplicates": 288,
+        "n_invalid": 0,
+        "n_model_fits": 60,
+        "n_acquisition_evaluations": 61152
+      },
+      "runtime": {
+        "benchmark_evaluation_seconds": 0.09507680003298447,
+        "surrogate_fit_seconds": 36.13811200018972,
+        "acquisition_selection_seconds": 30.410685100068804,
+        "candidate_generation_seconds": 0.8966315997531638,
+        "total_seconds": 68.80657169996994
+      }
+    },
+    {
+      "seed": 29,
+      "status": "complete",
+      "result": "results\\nasbench201\\qnehvi\\real\\ImageNet16-120_budget100\\seed_29\\result.json",
+      "checkpoint": "results\\nasbench201\\qnehvi\\real\\ImageNet16-120_budget100\\seed_29\\checkpoint.json",
+      "counters": {
+        "n_calls": 60,
+        "n_unique": 100,
+        "n_cache_hits": 0,
+        "n_proposals": 61440,
+        "n_duplicates": 278,
+        "n_invalid": 0,
+        "n_model_fits": 60,
+        "n_acquisition_evaluations": 61162
+      },
+      "runtime": {
+        "benchmark_evaluation_seconds": 0.11137280002003536,
+        "surrogate_fit_seconds": 52.285561400058214,
+        "acquisition_selection_seconds": 42.384294499701355,
+        "candidate_generation_seconds": 1.2019837999832816,
+        "total_seconds": 97.79219559999183
+      }
+    }
+  ]
+}
