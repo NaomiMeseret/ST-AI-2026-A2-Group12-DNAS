@@ -12,9 +12,10 @@ from pathlib import Path
 
 from nas_201_api import NASBench201API
 
-from experiments.run_nsga2 import (CONFIG_KEYS, DEFAULT_BENCHMARK, DEFAULTS_IF_MISSING,
-                                   PHASE3_CONFIG_KEYS,
-                                   JsonlLogger, git)
+from experiments.run_nsga2 import (DEFAULT_BENCHMARK, ComponentCheckedLogger,
+                                   JsonlLogger, check_existing_component_run,
+                                   expected_component, git, guard_component_outputs, nsga2_run_config,
+                                   validate_component_config)
 from src.benchmark import Evaluator
 from src.representation import make_rngs
 from src.runlog import read_evaluation_history, write_evaluation_sidecar
@@ -53,6 +54,9 @@ class DatasetLogger:
 
 def run_one(cfg, seed, dataset, api, logger, scores):
     variant = cfg["variant"]
+    validate_component_config(cfg)
+    if variant not in BASELINES:
+        run_cfg = nsga2_run_config(cfg, seed)
     cache = cfg.get("cache_enabled", True)
     evaluator = make_evaluator(api, dataset, cache)
     rngs = make_rngs(seed)
@@ -87,11 +91,8 @@ def run_one(cfg, seed, dataset, api, logger, scores):
         logger.log(closing_record(result, counters, evaluator))
         return result
     from src.search import run_nsga2
-    run_cfg = {k: cfg.get(k, DEFAULTS_IF_MISSING[k]) if k in DEFAULTS_IF_MISSING else cfg[k]
-               for k in CONFIG_KEYS}
-    run_cfg.update({k: cfg[k] for k in PHASE3_CONFIG_KEYS if k in cfg})
-    run_cfg["seed"] = seed
-    return run_nsga2(run_cfg, evaluator, rngs, logger)
+    search_logger = ComponentCheckedLogger(logger, run_cfg) if expected_component(run_cfg) else logger
+    return run_nsga2(run_cfg, evaluator, rngs, search_logger)
 
 
 def main():
@@ -105,17 +106,20 @@ def main():
                     help="Use Phase 3 canonical-class accounting for REA or MOEA/D")
     args = ap.parse_args()
 
+    configs = [(Path(path), json.loads(Path(path).read_text())) for path in args.config]
+    for path, cfg in configs:
+        validate_component_config(cfg, path.stem)
+        if args.phase3_class_budget and cfg["variant"] not in ("rea", "moead"):
+            ap.error("--phase3-class-budget applies to REA and MOEA/D configs")
+
     commit, tested = git("rev-parse", "HEAD"), git("rev-parse", "tested^{commit}")
     if git("status", "--porcelain"):
         print("WARNING: uncommitted changes. Runs for the paper must use a clean, tagged commit.")
     print(f"commit={commit} tested_commit={tested}")
     api = None
 
-    for cpath in args.config:
-        cfg = json.loads(Path(cpath).read_text())
+    for cpath, cfg in configs:
         if args.phase3_class_budget:
-            if cfg["variant"] not in ("rea", "moead"):
-                ap.error("--phase3-class-budget applies to REA and MOEA/D configs")
             cfg["budget_unit"] = "canonical_class"
         dataset = cfg.get("dataset", "cifar10")
         seeds = args.seeds if args.seeds is not None else cfg["seeds"]
@@ -131,7 +135,9 @@ def main():
         for seed in seeds:
             path = out_dir / f"seed_{seed:02d}.jsonl"
             sidecar = path.with_name(f"{path.stem}.evals.jsonl")
+            guard_component_outputs(path, cfg, args.overwrite)
             if path.exists() and not args.overwrite:
+                check_existing_component_run(path, cfg, seed)
                 if not sidecar.exists():
                     try:
                         history = read_evaluation_history(path)
@@ -146,7 +152,7 @@ def main():
                 continue
             if api is None:
                 api = NASBench201API(str(args.benchmark), verbose=False)
-            logger, ok, t0 = JsonlLogger(path), False, time.time()
+            logger, ok, t0 = JsonlLogger(path, exclusive=bool(expected_component(cfg))), False, time.time()
             try:
                 out = run_one(cfg, seed, dataset, api, DatasetLogger(logger, dataset), scores)
                 write_evaluation_sidecar(sidecar, out["history"])

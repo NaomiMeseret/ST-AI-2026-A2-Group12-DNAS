@@ -685,8 +685,6 @@ def _run_nsga2_phase3(
         "gamma": config.get("moaco_gamma", 0.3),
     }
     if moaco_enabled:
-        if not config.get("hash_dedup", False) or not config.get("class_wrapper", False):
-            raise ValueError("moaco_enabled requires hash_dedup=True and class_wrapper=True")
         if not cfg["cache_enabled"]:
             raise ValueError("moaco_enabled requires cache_enabled=True")
         if moaco_cfg["gamma"] != 0.3:
@@ -704,6 +702,8 @@ def _run_nsga2_phase3(
 
     mopso_parameters = None
     if mopso_enabled:
+        if not cfg["cache_enabled"]:
+            raise ValueError("mopso_enabled requires cache_enabled=True")
         parameter_keys = (
             "mopso_inertia", "mopso_cognitive", "mopso_social", "mopso_velocity_limit"
         )
@@ -726,6 +726,8 @@ def _run_nsga2_phase3(
         else 0
     )
 
+    if enabled_components and not flags.class_wrapper and isinstance(evaluator, ClassBudgetWrapper):
+        raise ValueError("component evaluator must not be class-wrapped when class_wrapper=False")
     if flags.class_wrapper:
         if not cfg["cache_enabled"]:
             raise ValueError("ClassBudgetWrapper currently requires cache_enabled=True")
@@ -886,8 +888,12 @@ def _run_nsga2_phase3(
         mopso_proposals = 0
         randinject_proposals = 0
         other_proposals = 0
+        # Encoding-budget runs fill the offspring population after rejected
+        # proposals, as the ordinary NSGA-II path does. Component slots remain
+        # fixed at the start of the generation; extra attempts use NSGA-II.
         while len(accepted) < cfg["lam"] and (
-            component is None or n_component == 0 or proposal_slots < cfg["lam"]
+            component is None or n_component == 0 or not flags.class_wrapper
+            or proposal_slots < cfg["lam"]
         ):
             if budget_used(evaluator, cfg["cache_enabled"]) >= cfg["max_unique"]:
                 stopped_by = "max_unique"

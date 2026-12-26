@@ -12,8 +12,8 @@
   "genotype_aware_selection": false,
   "repair_enabled": true,
   "cache_enabled": true,
-  "hash_dedup": true,
-  "class_wrapper": true,
+  "hash_dedup": false,
+  "class_wrapper": false,
   "moaco_enabled": true,
   "moaco_gamma": 0.3,
   "moaco_alpha": 1.0,
@@ -22,5 +22,5 @@
   "moaco_rho": 0.1,
   "moaco_tau_min": 0.000001,
   "dataset": "cifar100",
-  "output_dir": "results/raw_phase3/cifar100/nsga2_moaco"
+  "output_dir": "results/raw_encoding_components/cifar100/nsga2_moaco"
 }
