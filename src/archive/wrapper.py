@@ -84,8 +84,10 @@ class ClassBudgetWrapper:
         self._records: dict = {}          # key -> record
         self._architectures: dict = {}    # key -> architecture actually looked up
         self._classes_seen: set = set()   # class hashes of every charged encoding
+        self._encodings_seen: set[tuple[int, ...]] = set()
         self._order: list = []            # charged keys in order
         self.raw_proposals = self.repeated_proposals = self.cache_hits = 0
+        self.encoding_duplicates = self.canonical_equivalence_detections = 0
         self.equivalent_reevaluations = self.failed_mutations = self.benchmark_calls = 0
         self.cache_off_relookups = self.proxy_calls = 0
         self.refused_at_budget = 0
@@ -113,6 +115,21 @@ class ClassBudgetWrapper:
         if self.spec is not None:
             return self.spec.representative(arch) if self.mode == "class" else arch
         return canonical_representative(arch) if self.mode == "class" else arch
+
+    def _class_key(self, arch):
+        if self.space is not None:
+            return self.space.key(arch)
+        return self.spec.key(arch) if self.spec is not None else canonical_hash(arch)
+
+    def _record_identity_event(self, arch):
+        """Count exact repeats and distinct encodings of an already seen class."""
+        arch = tuple(map(int, arch))
+        class_seen = self._class_key(arch) in self._classes_seen
+        if arch in self._encodings_seen:
+            self.encoding_duplicates += 1
+        elif class_seen:
+            self.canonical_equivalence_detections += 1
+        self._encodings_seen.add(arch)
 
     def lookup_architecture(self, x):
         """Architecture whose benchmark record is used for this proposal."""
@@ -155,7 +172,9 @@ class ClassBudgetWrapper:
         return self._resolve(x)
 
     def _resolve(self, x) -> Lookup:
-        key = self.key(x)
+        proposal_arch = self._as_arch(x)
+        self._record_identity_event(proposal_arch)
+        key = self.key(proposal_arch)
         if key in self._records and self._cache_enabled:
             self.repeated_proposals += 1
             self.cache_hits += 1
@@ -165,8 +184,7 @@ class ClassBudgetWrapper:
             self.refused_at_budget += 1
             raise BudgetExhausted(f"budget {self.budget} reached")
         arch = self._lookup_arch(x)
-        h = (self.space.key(arch) if self.space is not None else
-             self.spec.key(arch) if self.spec is not None else canonical_hash(arch))
+        h = self._class_key(arch)
         was_seen = key in self._records
         if was_seen:
             self.repeated_proposals += 1
@@ -194,7 +212,10 @@ class ClassBudgetWrapper:
 
     # ---- evaluator-compatible interface ---------------------------------------
     def is_cached(self, x) -> bool:
-        if self._cache_enabled and self.key(x) in self._records:
+        arch = self._as_arch(x)
+        key = self.key(arch)
+        if self._cache_enabled and key in self._records:
+            self._record_identity_event(arch)
             if self._precounted_proposals:
                 self._precounted_proposals -= 1
             else:
@@ -264,6 +285,9 @@ class ClassBudgetWrapper:
             "raw_proposals": self.raw_proposals,
             "unique_evaluations": len(self._order),
             "repeated_proposals": self.repeated_proposals,
+            "encoding_duplicates": self.encoding_duplicates,
+            "canonical_equivalence_detections": self.canonical_equivalence_detections,
+            "unique_graph_evaluations": len(self._classes_seen),
             "cache_hits": self.cache_hits,
             "equivalent_reevaluations": self.equivalent_reevaluations,
             "refused_at_budget": self.refused_at_budget,
