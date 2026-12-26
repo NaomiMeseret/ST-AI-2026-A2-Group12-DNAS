@@ -2,10 +2,11 @@
 
 ## Status
 
-Mahi inspected the v1.0.5 package and reported the runtime contract below. This
-workspace still has no EvoXBench package or database/data archives, so the real
-package smoke test has not been reproduced here. Do not run a full experiment
-until `verify_benchmark.py` passes in the configured environment.
+Mahi ran the real EvoXBench v1.0.5 package and database verifier. The saved
+`results/evoxbench/benchmark_verification.json` reports all contract checks as
+passing. This checkout still has no package or database/data archives, so the
+smoke test cannot be independently repeated here. The 100- and 1,000-architecture
+NSGA-II runs each have 30 complete seeds; 5,000-budget results are absent.
 
 ## Verified task definition
 
@@ -31,10 +32,9 @@ adapter seeds Python and NumPy per architecture/repeat and can average a
 configured number of seeded samples. The default is one sample so one unique
 architecture still means one backend evaluation.
 
-These details are Mahi's installed-package findings. The real runtime verifier
-must still pass locally before the integration is treated as complete. Keep
-NATS size distinct from NATS topology and do not describe C-10/MOP3 as the
-NAS-Bench-201 space.
+These runtime details are supported by Mahi's installed-package verification
+record. Keep NATS size distinct from NATS topology and do not describe C-10/MOP3
+as the NAS-Bench-201 space.
 
 ## Mahi: environment and data setup
 
@@ -168,7 +168,14 @@ Outputs go to `results/evoxbench/processed/`, `results/evoxbench/figures/`,
 and `results/evoxbench/report/EvoXBench_Experimental_Report.md`. The analyzer
 marks missing and partial seeds, checks the unique-budget cap, and labels the
 observed FLOPs unit from run metadata. Its Pareto sets are best-known among
-saved evaluations; it does not claim an exact front or hypervolume.
+saved evaluations; it does not claim an exact front. It reports per-seed
+normalized hypervolume using the fixed reference point `(0.25 validation-error
+fraction, 300 MFLOPs)`, dividing dominated area by the reference rectangle area.
+This point exceeds every objective value in the completed 100- and 1,000-budget
+logs (maximum observed error 0.23112 and FLOPs 274.399882 MFLOPs). Keep it fixed
+for every budget and method in the comparison. If a future candidate lies
+outside it, review the comparison protocol instead of silently dropping that
+candidate or changing the reference.
 
 ## Shared study protocol
 
@@ -190,13 +197,15 @@ saved evaluations; it does not claim an exact front or hypervolume.
 |---|---|
 | C-10/MOP3 has five NATS variables and three objectives | Verified from the published EvoXBench task table |
 | `f^e` is validation error | Verified from the published formal objective definition |
-| C-10/MOP3 is NATS size space, with five indices in `0..7` | Reported by Mahi; local runtime verifier pending |
-| Prediction error, parameter and FLOPs output units/order | Reported by Mahi as percent, millions and millions; local runtime verifier pending |
-| `true_eval=False` validation repeat selection and seeded behavior | Reported by Mahi; local runtime verifier pending |
-| Official FLOPs scale and project divisor | Reported by Mahi as millions and 1.0; local runtime verifier pending |
-| Official package/data load and deterministic checks | Pending Mahi setup and verifier run |
+| C-10/MOP3 is NATS size space, with five indices in `0..7` | PASS in Mahi's v1.0.5 runtime verification record |
+| Prediction error, parameter and FLOPs output units/order | PASS: percent, millions, and millions; raw objective order recorded |
+| `true_eval=False` and normalized-objective settings | PASS: validation split and raw outputs |
+| Official FLOPs scale and project divisor | PASS: millions and divisor 1.0 |
+| Official package/data load and deterministic checks | PASS in `results/evoxbench/benchmark_verification.json` |
+| EvoXBench NSGA-II budget 100 and 1,000 | PASS: 30/30 seeds complete for each budget |
+| EvoXBench NSGA-II budget 5,000 | NOT RUN: all 30 seed files are missing |
 | Full project suite before implementation | 1043 passed, 6 failed, 7 skipped, 98 subtests; failures were NAS101 wrapper/reporting issues, one fairness import check, and revision-config census |
 | Full project suite after EvoXBench integration | 1073 passed, 6 failed, 7 skipped, 98 subtests in 421.86s; the same six baseline failures remain (four NAS101 integration, fairness import check, config census) |
 | NB301 tests before and after | Prior run: 74 passed, 1 skipped both times. The NB301 test directory is absent in this checkout, so a fresh rerun was unavailable |
-| EvoXBench local fake-backed suite | 37 passed for the evaluator; no official package/data available for integration smoke test |
+| EvoXBench local fake-backed suite | 37 passed for the evaluator; real package verification is recorded from Mahi's environment |
 | Deliberate contract break checks | Crossover swap, reversed objective order, parameter leakage, and cache-accounting breaks were all detected by the tests |

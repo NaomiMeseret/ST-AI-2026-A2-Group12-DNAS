@@ -26,11 +26,12 @@ from __future__ import annotations
 
 import argparse
 import json
+import warnings
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from src.analysis.paired_stats import holm_correct, paired_wilcoxon
+from src.analysis.paired_stats import holm_correct, paired_effects, paired_wilcoxon
 
 # --------------------------------------------------------------------------
 # Settings fixed by the plan
@@ -65,6 +66,19 @@ METHOD_ALIASES = {
     "nsga2_cache_off": "NSGA-II-CacheOff",
     "nsga2_diversity": "NSGA-II-Diversity",
 }
+
+PHASE3_BASELINES = ["HashOff", "RS", "REA", "MOEA/D", "ZC-Rank",
+                    "NSGA-II-Repair", "Full+MOACO", "Full+MOPSO"]
+PHASE3_ABLATIONS = ["NSGA-II-NoRepair", "NSGA-II-MutationOff",
+                    "NSGA-II-CrossoverOff", "NSGA-II-CacheOff",
+                    "NSGA-II-Diversity", "MAEOff", "RandInject"]
+PHASE3_METHODS = {"Full", *PHASE3_BASELINES, *PHASE3_ABLATIONS,
+                  "MOACO", "MOPSO", "Full+CDP", "HashOff+CDP",
+                  "Full+MOACO+CDP", "Full+MOPSO+CDP"}
+PHASE3_ALIASES = {**METHOD_ALIASES, **{m: m for m in PHASE3_METHODS},
+                  "full": "Full", "hash_off": "HashOff", "full_moaco": "Full+MOACO",
+                  "full_mopso": "Full+MOPSO", "mae_off": "MAEOff",
+                  "randinject": "RandInject"}
 
 BUDGETS = [500, 1000]
 
@@ -103,7 +117,7 @@ DEFAULT_OUT_DIR = "results/tables"
 # Loading and checking the data
 # --------------------------------------------------------------------------
 
-def load_scores(path: str | Path) -> pd.DataFrame:
+def load_scores(path: str | Path, *, phase3=False) -> pd.DataFrame:
     """Read metrics.csv and normalize to COLUMNS."""
     df = pd.read_csv(path)
 
@@ -112,9 +126,21 @@ def load_scores(path: str | Path) -> pd.DataFrame:
         raise ValueError(f"metrics file is missing columns: {missing}")
 
     df = df.copy()
+    if "reached" not in df:
+        warnings.warn("Legacy scores lack reached; budget completion is unverified", stacklevel=2)
+        df["reached"] = not phase3
+        df["completion_verified"] = False
+    else:
+        values = df["reached"].astype(str).str.strip().str.lower()
+        if not values.isin(["true", "false", "1", "0"]).all():
+            raise ValueError("reached must contain boolean values")
+        df["reached"] = values.isin(["true", "1"])
+        df["completion_verified"] = True
     df["method_norm"] = (
         df["method"].astype(str).str.strip().replace(METHOD_ALIASES)
     )
+    if phase3:
+        df["method_norm"] = df["method"].astype(str).str.strip().replace(PHASE3_ALIASES)
     if "count" in df.columns:
         count_col = df["count"].astype(str).str.strip()
         checkpoint_num = pd.to_numeric(df["checkpoint"], errors="coerce")
@@ -127,7 +153,9 @@ def load_scores(path: str | Path) -> pd.DataFrame:
 
     df = df.rename(columns={"checkpoint": "budget", "hv_frac": "hv"})
     df["method"] = df["method_norm"]
-    df = df[COLUMNS].copy()
+    extra = [c for c in ("reached", "completion_verified", "scope", "latency_level",
+                         "feasible_hv_frac") if c in df]
+    df = df[COLUMNS + extra].copy()
 
     for col in ("dataset", "method"):
         df[col] = df[col].astype(str).str.strip()
@@ -138,10 +166,11 @@ def load_scores(path: str | Path) -> pd.DataFrame:
     # df["budget"] = df["budget"].astype(int)
     for col in METRICS:
         df[col] = pd.to_numeric(df[col], errors="raise")
-        if df[col].isna().any():
+        if not phase3 and df.loc[df["reached"], col].isna().any():
             raise ValueError(f"column '{col}' contains missing values")
 
-    known_methods = {REFERENCE, *BASELINES, *ABLATIONS, *OPTIONAL_METHODS}
+    known_methods = ({*PHASE3_METHODS} if phase3 else
+                     {REFERENCE, *BASELINES, *ABLATIONS, *OPTIONAL_METHODS})
     bad_ds = sorted(set(df["dataset"]) - set(DATASETS))
     bad_me = sorted(set(df["method"]) - known_methods)
     bad_bu = sorted(set(df["budget"]) - set(BUDGETS))
@@ -167,6 +196,8 @@ def check_complete(
     """
     if methods is None:
         methods = [REFERENCE, *BASELINES, *ABLATIONS]
+    if "reached" in df:
+        df = df[df.reached]
     expected = list(seeds)
     problems = []
     for ds in datasets:
@@ -191,6 +222,8 @@ def check_complete(
 def _values(df, dataset, method, budget, metric, seeds=SEEDS) -> np.ndarray:
     """Scores for one method, ordered by seed (this is what pairs the runs)."""
     sub = df[(df.dataset == dataset) & (df.method == method) & (df.budget == budget)]
+    if "reached" in sub:
+        sub = sub[sub.reached]
     if sub["seed"].duplicated().any():
         raise ValueError(f"duplicate seeds for {dataset} / {method} / {budget}")
     series = sub.set_index("seed")[metric].reindex(list(seeds))
@@ -267,27 +300,56 @@ def compare_table(df, metric, budget, opponents, reference=REFERENCE,
     higher = METRICS[metric]
     rows = []
     for ds in datasets:
-        ref = _values(df, ds, reference, budget, metric, seeds)
         for opp in opponents:
-            other = _values(df, ds, opp, budget, metric, seeds)
-            stat, p = paired_wilcoxon(ref, other)
-            d_lo, d_hi = bootstrap_ci(ref - other)
+            def series(method):
+                sub = df[(df.dataset == ds) & (df.method == method) & (df.budget == budget)]
+                if sub.seed.duplicated().any():
+                    raise ValueError(f"duplicate seeds for {ds} / {method} / {budget}")
+                if "reached" in sub:
+                    sub = sub[sub.reached]
+                return sub.set_index("seed")[metric].reindex(list(seeds))
+
+            a, b = series(reference), series(opp)
+            valid = np.isfinite(a.to_numpy(dtype=float)) & np.isfinite(b.to_numpy(dtype=float))
+            missing = [int(s) for s, ok in zip(seeds, valid) if not ok]
+            ref, other = a.to_numpy(dtype=float)[valid], b.to_numpy(dtype=float)[valid]
+            if len(ref):
+                stat, p = paired_wilcoxon(ref, other)
+                d_lo, d_hi = bootstrap_ci(ref - other)
+                n_nonzero, median_diff, rank_biserial = paired_effects(ref, other)
+            else:
+                stat = p = d_lo = d_hi = median_diff = rank_biserial = np.nan
+                n_nonzero = 0
+
+            def quartiles(x):
+                return np.percentile(x, [25, 50, 75]) if len(x) else [np.nan] * 3
+
+            aq1, am, aq3 = quartiles(ref)
+            bq1, bm, bq3 = quartiles(other)
             rows.append({
                 "metric": metric, "budget": budget, "dataset": ds,
                 "reference": reference, "opponent": opp, "n_seeds": len(ref),
-                "ref_mean": ref.mean(), "ref_std": ref.std(ddof=1),
-                "opp_mean": other.mean(), "opp_std": other.std(ddof=1),
-                "ref_mean_pm_std": mean_std_text(ref),
-                "opp_mean_pm_std": mean_std_text(other),
-                "diff_mean": float((ref - other).mean()),
+                "n_nonzero": n_nonzero, "missing_seeds": ",".join(map(str, missing)),
+                "complete_pairs": not missing,
+                "median_diff": median_diff, "rank_biserial": rank_biserial,
+                "ref_q1": aq1, "ref_median": am, "ref_q3": aq3,
+                "opp_q1": bq1, "opp_median": bm, "opp_q3": bq3,
+                "ref_mean": ref.mean() if len(ref) else np.nan,
+                "ref_std": ref.std(ddof=1) if len(ref) > 1 else np.nan,
+                "opp_mean": other.mean() if len(other) else np.nan,
+                "opp_std": other.std(ddof=1) if len(other) > 1 else np.nan,
+                "ref_mean_pm_std": mean_std_text(ref) if len(ref) > 1 else "NR",
+                "opp_mean_pm_std": mean_std_text(other) if len(other) > 1 else "NR",
+                "diff_mean": float((ref - other).mean()) if len(ref) else np.nan,
                 "diff_ci_low": d_lo, "diff_ci_high": d_hi,
                 "statistic": stat, "p_raw": p,
                 "note": NOTES.get(opp, ""),
             })
     table = pd.DataFrame(rows)
-    table["p_holm"] = holm_correct(table["p_raw"].to_numpy())
+    table["p_holm"] = holm_correct(table["p_raw"].where(table.complete_pairs, 1.0).fillna(1.0).to_numpy())
+    table.loc[~table.complete_pairs | table["p_raw"].isna(), "p_holm"] = np.nan
     table["outcome"] = [
-        outcome(r.p_holm, r.ref_mean, r.opp_mean, higher, alpha)
+        "NR" if not r.complete_pairs else outcome(r.p_holm, r.ref_mean, r.opp_mean, higher, alpha)
         for r in table.itertuples()
     ]
     return table
@@ -299,6 +361,74 @@ def main_table(df, seeds=SEEDS) -> pd.DataFrame:
     if len(table) != 12:
         raise AssertionError(f"main test must have 12 tests, got {len(table)}")
     return table
+
+
+def phase3_family_tables(df, metric="hv", *, include_constrained=False,
+                         include_optional=False, seeds=SEEDS) -> dict[str, pd.DataFrame]:
+    """Build separate Holm families from normalized Phase 3 score rows.
+
+    Constrained rows require scope=K1, latency_level and feasible_hv_frac.
+    Optional rows require scope=O1. Phase 2 tables are not inputs to these families.
+    """
+    if metric not in METRICS:
+        raise ValueError("metric must be hv or igd")
+    def scoped(scope):
+        return df[df.scope == scope] if "scope" in df else df
+
+    def family(parts):
+        table = pd.concat(parts, ignore_index=True)
+        table["p_holm"] = holm_correct(table.p_raw.where(table.complete_pairs, 1.0).fillna(1.0).to_numpy())
+        table.loc[~table.complete_pairs | table.p_raw.isna(), "p_holm"] = np.nan
+        table["outcome"] = [
+            "NR" if not r.complete_pairs else outcome(
+                r.p_holm, r.ref_mean, r.opp_mean, METRICS[metric])
+            for r in table.itertuples()
+        ]
+        return table
+
+    def compare(data, budget, ref, opponents, datasets):
+        return compare_table(data, metric, budget, opponents, reference=ref,
+                             datasets=datasets, seeds=seeds)
+
+    tables = {}
+    u1, u2 = scoped("U1"), scoped("U2")
+    if "scope" in df:
+        u2 = pd.concat([u2, u1[u1.method == "Full"]], ignore_index=True)
+    s4 = scoped("S4") if "scope" in df and (df.scope == "S4").any() else pd.concat(
+        [u1[u1.method.isin(["Full+MOACO", "Full+MOPSO"])],
+         scoped("U2")[scoped("U2").method == "RandInject"]], ignore_index=True
+    ) if "scope" in df else df
+    for name, budget in (("S1", 500), ("S2", 1000)):
+        tables[name] = family([compare(u1, budget, "Full", PHASE3_BASELINES, ["cifar10-valid"])])
+    tables["S3"] = family([compare(u2, 1000, "Full", PHASE3_ABLATIONS, ["cifar10-valid"])])
+    tables["S4"] = family([
+        compare(s4, 1000, ref, [opp], ["cifar10-valid"])
+        for ref, opp in (("Full+MOACO", "Full+MOPSO"), ("Full+MOACO", "RandInject"),
+                         ("Full+MOPSO", "RandInject"))
+    ])
+    if include_constrained:
+        if metric != "hv":
+            raise ValueError("K1 secondary metrics are descriptive only")
+        required = {"scope", "latency_level", "feasible_hv_frac"}
+        if not required.issubset(df.columns):
+            raise ValueError(f"K1 requires columns {sorted(required - set(df.columns))}")
+        # The nine unconstrained configurations are Full and the eight other U1 methods.
+        opponents = ["HashOff+CDP", "Full+MOACO+CDP", "Full+MOPSO+CDP",
+                     "Full", *PHASE3_BASELINES]
+        for name, budget, level in (("S5", 500, 1), ("S6", 1000, 1),
+                                    ("S7", 500, 2), ("S8", 1000, 2)):
+            sub = scoped("K1")
+            sub = sub[sub.latency_level == level].copy()
+            sub["hv"] = pd.to_numeric(sub["feasible_hv_frac"], errors="raise")
+            tables[name] = family([compare(sub, budget, "Full+CDP", opponents, ["cifar10-valid"])])
+    if include_optional:
+        if "scope" not in df:
+            raise ValueError("O1 requires a scope column")
+        for name, ds, budget in (("S9", "cifar100", 500), ("S10", "cifar100", 1000),
+                                 ("S11", "ImageNet16-120", 500), ("S12", "ImageNet16-120", 1000)):
+            tables[name] = family([compare(scoped("O1"), budget, "Full",
+                                          ["HashOff", "Full+MOACO", "Full+MOPSO"], [ds])])
+    return tables
 
 
 def win_tie_loss_summary(table: pd.DataFrame) -> pd.DataFrame:
@@ -615,7 +745,21 @@ def main() -> None:
     parser.add_argument("--tiers", default=DEFAULT_TIERS_PATH,
                         help="test accuracy per FLOPs tier CSV or JSON")
     parser.add_argument("--out", default=DEFAULT_OUT_DIR)
+    parser.add_argument("--phase3", action="store_true", help="build Phase 3 families only")
+    parser.add_argument("--metric", choices=("hv", "igd"), default="hv")
+    parser.add_argument("--include-constrained", action="store_true")
+    parser.add_argument("--include-optional", action="store_true")
     args = parser.parse_args()
+
+    if args.phase3:
+        tables = phase3_family_tables(load_scores(args.scores, phase3=True), args.metric,
+                                      include_constrained=args.include_constrained,
+                                      include_optional=args.include_optional)
+        out = Path(args.out)
+        out.mkdir(parents=True, exist_ok=True)
+        for family, table in tables.items():
+            table.to_csv(out / f"phase3_{family}_{args.metric}.csv", index=False)
+        return
 
     tiers = None
     if Path(args.tiers).exists():

@@ -1,4 +1,4 @@
-config,expected_seeds,complete_seeds,partial_seeds,missing_seeds,cap_exceeded_seeds,mean_unique_complete
-nsga2_budget_100,30,30,0,0,0,100.0
-nsga2_budget_5000,30,0,0,30,0,
-nsga2_main,30,30,0,0,0,1000.0
+config,expected_seeds,complete_seeds,partial_seeds,missing_seeds,cap_exceeded_seeds,mean_unique_complete,mean_hypervolume_fraction,std_hypervolume_fraction
+nsga2_budget_100,30,30,0,0,0,100.0,0.5535379108167476,0.006640695565474164
+nsga2_budget_5000,30,0,0,30,0,,,
+nsga2_main,30,30,0,0,0,1000.0,0.5776095846124013,0.001973471634812916
