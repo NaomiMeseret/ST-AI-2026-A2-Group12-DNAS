@@ -63,6 +63,7 @@ class ProposalResult:
     status: Status
     arch: Arch | None = None
     objectives: tuple[float, float] | None = None
+    reused: bool = False
 
     @property
     def evaluated(self) -> bool:
@@ -81,25 +82,57 @@ def process_proposal(
     cache_enabled: bool = True,
     repair_rng: np.random.Generator | None = None,
     repair_fn: RepairFn = repair_connectivity,
+    space=None,
+    spec=None,
+    reuse_cached: bool = False,
 ) -> ProposalResult:
     """Run one proposal through steps 1-5 and update `counters`."""
     if repair_enabled and not isinstance(repair_rng, np.random.Generator):
         raise ValueError("repair_enabled requires repair_rng (the dedicated repair stream)")
 
-    # 1. validity
-    if not is_valid(x):
+    if space is not None and spec is not None:
+        raise ValueError("space and spec are mutually exclusive")
+
+    if space is not None:
+        # Graph spaces may need repair before they satisfy the benchmark limits.
+        arch = x
+        if not space.valid(arch):
+            counters.n_infeasible += 1
+            if not repair_enabled:
+                counters.n_invalid += 1
+                return ProposalResult(Status.INVALID)
+            fixed = space.repair(arch, repair_rng)
+            if fixed is None or not space.valid(fixed):
+                counters.n_invalid += 1
+                counters.n_repair_failed += 1
+                return ProposalResult(Status.REPAIR_FAILED)
+            counters.n_repaired += 1
+            arch = fixed
+        arch = space.normalize(arch)
+        if cache_enabled and evaluator.is_cached(arch):
+            counters.n_duplicates += 1
+            return ProposalResult(Status.DUPLICATE, arch)
+        value = evaluator.evaluate(arch)
+        return ProposalResult(Status.EVALUATED, arch, (float(value[0]), float(value[1])))
+
+    # `spec=None` is kept as the exact NB201 path for compatibility.
+    valid = is_valid(x) if spec is None else spec.is_valid(x)
+    if not valid:
         counters.n_invalid += 1
         return ProposalResult(Status.INVALID)
-    arch = as_arch(x)
+    arch = as_arch(x) if spec is None else spec.as_arch(x)
 
     # 2. check feasibility before optional repair
-    if not is_connected(arch):
+    feasible = is_connected(arch) if spec is None else spec.is_feasible(arch)
+    if not feasible:
         counters.n_infeasible += 1
         if repair_enabled:
             # 3. repair if enabled
-            repaired = repair_fn(arch, repair_rng)
-            if repaired is not None and is_valid(repaired):
-                repaired = as_arch(repaired)
+            repair = repair_fn if spec is None else spec.repair
+            repaired = repair(arch, repair_rng)
+            repaired_valid = repaired is not None and (is_valid(repaired) if spec is None else spec.is_valid(repaired))
+            if repaired_valid:
+                repaired = as_arch(repaired) if spec is None else spec.as_arch(repaired)
                 changed = repaired != arch
                 arch = repaired
             else:
@@ -107,7 +140,8 @@ def process_proposal(
                 return ProposalResult(Status.REPAIR_FAILED)
 
             # 4. verify repaired architecture
-            if not is_connected(arch):
+            still_feasible = is_connected(arch) if spec is None else spec.is_feasible(arch)
+            if not still_feasible:
                 counters.n_repair_failed += 1
                 return ProposalResult(Status.REPAIR_FAILED)
             if changed:
@@ -117,7 +151,13 @@ def process_proposal(
             return ProposalResult(Status.INFEASIBLE)
 
     # 5. cache check (only when caching is on)
-    if cache_enabled and evaluator.is_cached(arch):
+    if reuse_cached and not callable(getattr(evaluator, "is_archived", None)):
+        raise TypeError("reuse_cached requires an evaluator with a pure is_archived query")
+    if cache_enabled and reuse_cached and evaluator.is_archived(arch):
+        counters.n_duplicates += 1
+        value = evaluator.evaluate(arch)
+        return ProposalResult(Status.EVALUATED, arch, (float(value[0]), float(value[1])), True)
+    if cache_enabled and not reuse_cached and evaluator.is_cached(arch):
         counters.n_duplicates += 1
         return ProposalResult(Status.DUPLICATE, arch)
 

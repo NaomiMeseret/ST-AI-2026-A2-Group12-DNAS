@@ -1,0 +1,34 @@
+{
+  "nasbench301_version": "0.3",
+  "model_dir": "C:\\Users\\mahle\\ST-AI-2026-A2-Group12-DNAS-phase3\\data\\nasbench301\\nb_models_1.0\\xgb_v1.0",
+  "checks": {
+    "loads": true,
+    "finite_and_in_range": true,
+    "percentage_scale": true,
+    "deterministic": true,
+    "not_constant": true,
+    "pool_below_sep": true,
+    "input_order_invariant": true
+  },
+  "stats": {
+    "n": 200,
+    "acc_min": 91.36934509277344,
+    "acc_mean": 93.08168087005615,
+    "acc_max": 94.34793472290039,
+    "max_abs_swap_difference": 0.0,
+    "example_objectives": [
+      [
+        0.0760751342773438,
+        168.489984
+      ],
+      [
+        0.06793471527099615,
+        148.77184
+      ],
+      [
+        0.06592871856689453,
+        143.782912
+      ]
+    ]
+  }
+}

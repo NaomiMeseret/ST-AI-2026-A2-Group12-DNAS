@@ -26,13 +26,19 @@ class EvaluationHistory:
     off the same architecture can appear more than once (each is a call).
     """
 
-    def __init__(self) -> None:
-        self.index: list[int] = []
+    def __init__(self, spec=None) -> None:
+        self.spec = spec
+        self.index: list = []
         self.f1: list[float] = []
         self.f2: list[float] = []
+        self.encoding: list[list[int]] = []
 
     def add(self, arch, objectives) -> None:
-        self.index.append(int(to_index(arch)))
+        if self.spec is None:
+            self.index.append(int(to_index(arch)))
+        else:
+            self.index.append(list(map(int, self.spec.as_arch(arch))))
+            self.encoding.append(list(map(int, self.spec.as_arch(arch))))
         self.f1.append(float(objectives[0]))
         self.f2.append(float(objectives[1]))
 
@@ -40,7 +46,10 @@ class EvaluationHistory:
         return len(self.index)
 
     def as_dict(self) -> dict[str, list]:
-        return {"index": self.index, "f1": self.f1, "f2": self.f2}
+        result = {"index": self.index, "f1": self.f1, "f2": self.f2}
+        if self.spec is not None:
+            result["encoding"] = self.encoding
+        return result
 
 
 def write_evaluation_sidecar(path: str | Path, history) -> Path:
@@ -57,7 +66,13 @@ def write_evaluation_sidecar(path: str | Path, history) -> Path:
             raise ValueError("evaluation history fields must have equal lengths")
         rows = ((int(i), float(f1), float(f2))
                 for i, f1, f2 in zip(indices, f1_values, f2_values))
-        records = ((i, from_index(i), f1, f2) for i, f1, f2 in rows)
+        if "encoding" in history:
+            if len(history["encoding"]) != len(indices):
+                raise ValueError("evaluation history encoding field has a different length")
+            records = ((i, tuple(map(int, arch)), f1, f2)
+                       for i, arch, f1, f2 in zip(indices, history["encoding"], f1_values, f2_values))
+        else:
+            records = ((i, from_index(i), f1, f2) for i, f1, f2 in rows)
     else:
         records = ((int(to_index(arch)), arch, float(f1), float(f2))
                    for arch, f1, f2 in history)

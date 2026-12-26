@@ -25,7 +25,10 @@ from src.proposal import ProposalCounters, Status, budget_used, n_calls, process
 from src.representation import initial_population
 from src.runlog import EvaluationHistory
 
-from .common import archive_log_fields, check_interfaces, header_record, validated_baseline_config
+from .common import (
+    archive_log_fields, check_interfaces, class_budget_adapter, evaluated_architecture,
+    header_record, phase3_class_budget, validated_baseline_config,
+)
 
 W_ERROR = 0.5
 W_FLOPS = 0.5
@@ -51,28 +54,33 @@ def tournament_winner(members, sample_positions, lo, hi) -> int:
     return best
 
 
-def run_regularized_evolution(config, evaluator, rngs, logger) -> dict:
+def run_regularized_evolution(config, evaluator, rngs, logger, *, spec=None) -> dict:
     cfg = validated_baseline_config(config, "rea", extra={"tournament": 10})
+    class_budget = phase3_class_budget(cfg)
+    if class_budget:
+        evaluator = class_budget_adapter(evaluator, cfg, spec=spec)
     check_interfaces(cfg, evaluator, rngs, logger)
     cache_enabled = cfg["cache_enabled"]
-    counters, history = ProposalCounters(), EvaluationHistory()
+    counters, history = ProposalCounters(), EvaluationHistory(spec)
 
-    init = initial_population(rngs.init, cfg["mu"])
+    init = initial_population(rngs.init, cfg["mu"]) if spec is None else spec.initial_population(rngs.init, cfg["mu"])
     members: deque = deque()
     lo = [np.inf, np.inf]
     hi = [-np.inf, -np.inf]
 
-    def note(arch, f1, f2):
-        history.add(arch, (f1, f2))
+    def note(arch, f1, f2, *, record=True):
+        if record:
+            history.add(evaluated_architecture(evaluator, arch) if class_budget else arch, (f1, f2))
         lo[0], lo[1] = min(lo[0], f1), min(lo[1], f2)
         hi[0], hi[1] = max(hi[0], f1), max(hi[1], f2)
 
     for row in init:
-        arch = tuple(int(v) for v in row)
+        arch = tuple(int(v) for v in row) if spec is None else spec.as_arch(row)
+        calls_before = n_calls(evaluator)
         f1, f2 = (float(v) for v in evaluator.evaluate(arch))
-        note(arch, f1, f2)
+        note(arch, f1, f2, record=n_calls(evaluator) > calls_before)
         members.append((arch, f1, f2))
-    logger.log(header_record(cfg, init))
+    logger.log(header_record(cfg, init, spec))
 
     n_proposals = cfg["mu"]
     stopped_by = None
@@ -86,16 +94,20 @@ def run_regularized_evolution(config, evaluator, rngs, logger) -> dict:
         size = min(cfg["tournament"], len(members))
         sample = rngs.selection.choice(len(members), size=size, replace=False)
         parent = members[tournament_winner(members, sample, lo, hi)][0]
-        child = mutate(parent, rngs.variation, pm=cfg["pm"], enabled=cfg["mutation_enabled"])
+        child = (mutate(parent, rngs.variation, pm=cfg["pm"], enabled=cfg["mutation_enabled"])
+                 if spec is None else spec.mutate(parent, rngs.variation, cfg["pm"], cfg["mutation_enabled"]))
         n_proposals += 1
+        calls_before = n_calls(evaluator)
         out = process_proposal(
             child, evaluator, counters,
             repair_enabled=cfg["repair_enabled"], cache_enabled=cache_enabled,
             repair_rng=rngs.repair,
+            spec=spec,
+            reuse_cached=class_budget,
         )
         if out.status is Status.EVALUATED:
             f1, f2 = out.objectives
-            note(out.arch, f1, f2)
+            note(out.arch, f1, f2, record=n_calls(evaluator) > calls_before)
             members.append((out.arch, f1, f2))
             members.popleft()                      # aging: the oldest member leaves
 

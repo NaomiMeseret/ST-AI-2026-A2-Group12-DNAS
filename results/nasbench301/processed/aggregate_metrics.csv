@@ -1,0 +1,4 @@
+config,expected_seeds,complete_seeds,partial_seeds,missing_seeds,cap_exceeded_seeds,mean_unique_complete,mean_hypervolume_fraction,std_hypervolume_fraction
+nsga2_budget_100,30,30,0,0,0,100.0,0.22701265480674737,0.008777563971959994
+nsga2_budget_5000,30,0,0,30,0,,,
+nsga2_main,30,30,0,0,0,1000.0,0.2882122558917461,0.005518275598073886

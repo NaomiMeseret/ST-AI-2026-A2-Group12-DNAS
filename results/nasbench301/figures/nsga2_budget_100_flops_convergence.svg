@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="430">
+<rect width="100%" height="100%" fill="white"/>
+<g font-family="Arial,sans-serif" fill="#263445">
+<text x="360" y="26" text-anchor="middle" font-size="17">nsga2_budget_100: best FLOPs (complete; 30/30 seeds)</text>
+<path d="M 80 65 V 350 H 650" fill="none" stroke="#334155"/>
+<polyline points="80.00,186.01 365.00,186.01 650.00,269.89" fill="none" stroke="#2563eb" stroke-width="1.1" opacity=".7"/>
+<polyline points="80.00,217.71 365.00,313.43 650.00,313.43" fill="none" stroke="#0f766e" stroke-width="1.1" opacity=".7"/>
+<polyline points="80.00,179.53 365.00,201.33 650.00,208.37" fill="none" stroke="#9333ea" stroke-width="1.1" opacity=".7"/>
+<polyline points="80.00,215.20 365.00,215.20 650.00,215.20" fill="none" stroke="#c2410c" stroke-width="1.1" opacity=".7"/>
+<polyline points="80.00,326.94 365.00,350.00 650.00,350.00" fill="none" stroke="#be123c" stroke-width="1.1" opacity=".7"/>
+<polyline points="80.00,123.52 365.00,147.55 650.00,156.12" fill="none" stroke="#4d7c0f" stroke-width="1.1" opacity=".7"/>
+<polyline points="80.00,130.83 365.00,228.99 650.00,304.30" fill="none" stroke="#2563eb" stroke-width="1.1" opacity=".7"/>
+<polyline points="80.00,183.43 365.00,183.43 650.00,183.43" fill="none" stroke="#0f766e" stroke-width="1.1" opacity=".7"/>
+<polyline points="80.00,98.09 365.00,176.19 650.00,180.09" fill="none" stroke="#9333ea" stroke-width="1.1" opacity=".7"/>
+<polyline points="80.00,257.76 365.00,279.22 650.00,279.22" fill="none" stroke="#c2410c" stroke-width="1.1" opacity=".7"/>
+<polyline points="80.00,222.09 365.00,264.66 650.00,264.66" fill="none" stroke="#be123c" stroke-width="1.1" opacity=".7"/>
+<polyline points="80.00,144.21 365.00,223.98 650.00,223.98" fill="none" stroke="#4d7c0f" stroke-width="1.1" opacity=".7"/>
+<polyline points="80.00,198.55 365.00,224.53 650.00,224.53" fill="none" stroke="#2563eb" stroke-width="1.1" opacity=".7"/>
+<polyline points="80.00,220.63 365.00,220.63 650.00,220.63" fill="none" stroke="#0f766e" stroke-width="1.1" opacity=".7"/>
+<polyline points="80.00,332.37 365.00,332.37 650.00,332.37" fill="none" stroke="#9333ea" stroke-width="1.1" opacity=".7"/>
+<polyline points="80.00,213.94 365.00,228.78 650.00,228.78" fill="none" stroke="#c2410c" stroke-width="1.1" opacity=".7"/>
+<polyline points="80.00,247.03 365.00,247.03 650.00,247.03" fill="none" stroke="#be123c" stroke-width="1.1" opacity=".7"/>
+<polyline points="80.00,199.04 365.00,209.83 650.00,209.83" fill="none" stroke="#4d7c0f" stroke-width="1.1" opacity=".7"/>
+<polyline points="80.00,72.25 365.00,209.28 650.00,314.12" fill="none" stroke="#2563eb" stroke-width="1.1" opacity=".7"/>
+<polyline points="80.00,202.80 365.00,248.71 650.00,250.17" fill="none" stroke="#0f766e" stroke-width="1.1" opacity=".7"/>
+<polyline points="80.00,289.39 365.00,289.39 650.00,289.39" fill="none" stroke="#9333ea" stroke-width="1.1" opacity=".7"/>
+<polyline points="80.00,271.35 365.00,271.35 650.00,271.35" fill="none" stroke="#c2410c" stroke-width="1.1" opacity=".7"/>
+<polyline points="80.00,289.60 365.00,289.60 650.00,289.60" fill="none" stroke="#be123c" stroke-width="1.1" opacity=".7"/>
+<polyline points="80.00,141.28 365.00,141.28 650.00,141.28" fill="none" stroke="#4d7c0f" stroke-width="1.1" opacity=".7"/>
+<polyline points="80.00,65.00 365.00,175.77 650.00,175.77" fill="none" stroke="#2563eb" stroke-width="1.1" opacity=".7"/>
+<polyline points="80.00,156.47 365.00,210.60 650.00,210.60" fill="none" stroke="#0f766e" stroke-width="1.1" opacity=".7"/>
+<polyline points="80.00,229.34 365.00,229.34 650.00,240.14" fill="none" stroke="#9333ea" stroke-width="1.1" opacity=".7"/>
+<polyline points="80.00,121.22 365.00,121.22 650.00,121.22" fill="none" stroke="#c2410c" stroke-width="1.1" opacity=".7"/>
+<polyline points="80.00,109.10 365.00,109.10 650.00,109.10" fill="none" stroke="#be123c" stroke-width="1.1" opacity=".7"/>
+<polyline points="80.00,81.44 365.00,129.72 650.00,175.63" fill="none" stroke="#4d7c0f" stroke-width="1.1" opacity=".7"/>
+<text x="365" y="400" text-anchor="middle" font-size="14">Generation</text>
+<text transform="translate(20 210) rotate(-90)" text-anchor="middle" font-size="14">FLOPs (MFLOPs)</text>
+<text x="72" y="350" text-anchor="end" font-size="11">91.58</text>
+<text x="72" y="72" text-anchor="end" font-size="11">125.1</text>
+</g></svg>

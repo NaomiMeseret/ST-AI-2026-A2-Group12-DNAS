@@ -59,6 +59,9 @@ def run_one(cfg, seed, dataset, api, logger, scores):
     if variant in BASELINES:
         run_cfg = {k: v for k, v in cfg.items() if k not in NON_RUN_KEYS}
         run_cfg["seed"] = seed
+        from src.baselines.common import class_budget_adapter, phase3_class_budget
+        if phase3_class_budget(run_cfg) and variant in ("rea", "moead"):
+            evaluator = class_budget_adapter(evaluator, run_cfg)
         if variant == "random_search":
             from src.baselines import run_random_search
             from src.baselines.common import class_budget_adapter
@@ -78,7 +81,8 @@ def run_one(cfg, seed, dataset, api, logger, scores):
         counters = ProposalCounters()
         fn = shared_process_fn(repair_enabled=run_cfg["repair_enabled"],
                                cache_enabled=run_cfg["cache_enabled"],
-                               repair_rng=rngs.repair, counters=counters)
+                               repair_rng=rngs.repair, counters=counters,
+                               reuse_cached=phase3_class_budget(run_cfg))
         result = run_moead(run_cfg, evaluator, rngs, logger, process_fn=fn)
         logger.log(closing_record(result, counters, evaluator))
         return result
@@ -97,6 +101,8 @@ def main():
     ap.add_argument("--out", help="parent folder; output goes to <out>/<dataset>/<config name>")
     ap.add_argument("--benchmark", type=Path, default=DEFAULT_BENCHMARK)
     ap.add_argument("--overwrite", action="store_true")
+    ap.add_argument("--phase3-class-budget", action="store_true",
+                    help="Use Phase 3 canonical-class accounting for REA or MOEA/D")
     args = ap.parse_args()
 
     commit, tested = git("rev-parse", "HEAD"), git("rev-parse", "tested^{commit}")
@@ -107,6 +113,10 @@ def main():
 
     for cpath in args.config:
         cfg = json.loads(Path(cpath).read_text())
+        if args.phase3_class_budget:
+            if cfg["variant"] not in ("rea", "moead"):
+                ap.error("--phase3-class-budget applies to REA and MOEA/D configs")
+            cfg["budget_unit"] = "canonical_class"
         dataset = cfg.get("dataset", "cifar10")
         seeds = args.seeds if args.seeds is not None else cfg["seeds"]
         out_dir = (Path(args.out) / dataset / Path(cpath).stem) if args.out else Path(cfg["output_dir"])
