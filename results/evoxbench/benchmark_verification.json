@@ -1,0 +1,111 @@
+{
+  "benchmark_version": "1.0.5",
+  "expected_version": "1.0.5",
+  "task": "C-10/MOP3",
+  "database_path": "C:\\Users\\mahle\\ST-AI-2026-A2-Group12-DNAS-phase3\\data\\evoxbench\\database",
+  "data_path": "C:\\Users\\mahle\\ST-AI-2026-A2-Group12-DNAS-phase3\\data\\evoxbench\\data",
+  "n": 20,
+  "checks": {
+    "package_version": true,
+    "loads": true,
+    "finite_three_objectives": true,
+    "objective_order_and_parameter_exclusion": true,
+    "validation_error_is_percent": true,
+    "normalized_objectives_disabled": true,
+    "test_split_disabled": true,
+    "official_flops_unit_confirmed": true,
+    "deterministic_when_requeried": true,
+    "uncached_call_accounting": true
+  },
+  "validation_error_scale_observed": "percent",
+  "official_flops_unit": "millions",
+  "project_flops_unit": "MFLOPs",
+  "flops_divisor": 1.0,
+  "validation_error_min": 10.632000007324223,
+  "validation_error_max": 13.768000009765629,
+  "parameters_min": 0.143674,
+  "parameters_max": 0.34573,
+  "flops_min": 32.97305,
+  "flops_max": 202.113354,
+  "official_raw_objective_order": [
+    "prediction_error",
+    "parameters",
+    "flops"
+  ],
+  "objective_indices_used": [
+    0,
+    2
+  ],
+  "objective_examples": [
+    [
+      0.11487999982910153,
+      168.006122
+    ],
+    [
+      0.12967999990234375,
+      35.750378
+    ],
+    [
+      0.12364000007324222,
+      33.968698
+    ]
+  ],
+  "deterministic_repeat_observed": true,
+  "metadata_sample": {
+    "benchmark": "EvoXBench",
+    "benchmark_version": "1.0.5",
+    "task": "C-10/MOP3",
+    "dataset": "CIFAR-10",
+    "encoding_indices": [
+      6,
+      4,
+      1,
+      4,
+      5
+    ],
+    "decoded_channel_widths": [
+      56,
+      40,
+      16,
+      40,
+      48
+    ],
+    "raw_objectives": {
+      "prediction_error": 11.487999982910154,
+      "parameters": 0.320338,
+      "flops": 168.006122
+    },
+    "raw_objective_values": [
+      11.487999982910154,
+      0.320338,
+      168.006122
+    ],
+    "raw_objective_order": [
+      "prediction_error",
+      "parameters",
+      "flops"
+    ],
+    "objectives": {
+      "validation_error": 0.11487999982910153,
+      "flops": 168.006122
+    },
+    "prediction_error_source": "C-10/MOP3 validation split; mean of architecture-seeded repeat samples",
+    "true_eval": false,
+    "normalized_objectives": false,
+    "validation_repeat_seeds": [
+      2086049884
+    ],
+    "validation_repeat_samples": 1,
+    "seed_base": 0,
+    "nats_database_repetitions": 3,
+    "validation_error_unit": "percent",
+    "parameters_unit": "millions",
+    "official_flops_unit": "millions",
+    "flops_unit": "MFLOPs",
+    "flops_divisor": 1.0,
+    "validation_error_scale_observed": "percent",
+    "database_path": "C:\\Users\\mahle\\ST-AI-2026-A2-Group12-DNAS-phase3\\data\\evoxbench\\database",
+    "data_path": "C:\\Users\\mahle\\ST-AI-2026-A2-Group12-DNAS-phase3\\data\\evoxbench\\data"
+  },
+  "status": "verified"
+}

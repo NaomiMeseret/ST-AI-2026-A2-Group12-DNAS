@@ -15,11 +15,12 @@ class FakeBench:
     """evaluate(X, true_eval, normalized_objectives): X holds indices 0..7.
     true_eval=False picks one of three stored validation runs at random (global numpy RNG)."""
 
-    def __init__(self):
+    def __init__(self, normalized=False):
         self.calls = []
+        self.normalized_objectives = normalized
 
-    def evaluate(self, X, true_eval=True, normalized_objectives=True):
-        self.calls.append((np.array(X), true_eval, normalized_objectives))
+    def evaluate(self, X, true_eval=True):
+        self.calls.append((np.array(X), true_eval))
         X = np.asarray(X)
         assert X.min() >= 0 and X.max() <= 7, "package takes indices, not widths"
         s = X.sum(axis=1).astype(float)
@@ -28,7 +29,7 @@ class FakeBench:
         params = 0.1 + 0.05 * s
         flops = 5.0 + 3.0 * s
         out = np.stack([err, params, flops], axis=1)
-        if normalized_objectives:
+        if self.normalized_objectives:
             out = out / out.max()
         return out
 
@@ -37,9 +38,9 @@ def test_indices_are_sent_and_flags_are_forwarded():
     b = FakeBench()
     e = EvoXEvaluator(b)
     e.evaluate((0, 1, 2, 3, 7))
-    X, true_eval, norm = b.calls[0]
+    X, true_eval = b.calls[0]
     assert X.tolist() == [[0, 1, 2, 3, 7]]
-    assert true_eval is False and norm is False
+    assert true_eval is False
 
 
 def test_units_error_percent_to_fraction_flops_unchanged():
@@ -65,7 +66,7 @@ def test_unseeded_fake_is_actually_random_and_seed_base_changes_the_draw():
     for sb in range(12):
         outs.add(EvoXEvaluator(FakeBench(), seed_base=sb).evaluate((2, 2, 2, 2, 2))[0])
     assert len(outs) > 1          # different seed bases reach different stored runs
-    raws = {FakeBench().evaluate(np.array([[2, 2, 2, 2, 2]]), true_eval=False, normalized_objectives=False)[0, 0] for _ in range(40)}
+    raws = {FakeBench().evaluate(np.array([[2, 2, 2, 2, 2]]), true_eval=False)[0, 0] for _ in range(40)}
     assert len(raws) > 1          # confirms the fake is noisy without our seeding
 
 
@@ -111,7 +112,7 @@ def test_normalized_objectives_are_refused():
 
 def test_normalised_or_fractional_output_is_detected():
     class Norm(FakeBench):
-        def evaluate(self, X, true_eval=False, normalized_objectives=False):
+        def evaluate(self, X, true_eval=False):
             return np.array([[0.31, 0.2, 0.4]])
     with pytest.raises(EvoXBenchError, match="normalised or fractional"):
         EvoXEvaluator(Norm()).evaluate((1, 1, 1, 1, 1))
@@ -137,9 +138,9 @@ def test_seed_for_is_stable_and_distinct():
 def _install_fake_package(monkeypatch, tmp_path, factory_accepts_flag):
     seen = {}
     def c10mop(problem_id, normalized_objectives=True):
-        seen["args"] = (problem_id, normalized_objectives); return FakeBench()
+        seen["args"] = (problem_id, normalized_objectives); return FakeBench(normalized=True)
     def c10mop_noflag(problem_id):
-        seen["args"] = (problem_id,); return FakeBench()
+        seen["args"] = (problem_id,); return FakeBench(normalized=True)
     pkg = types.ModuleType("evoxbench"); db = types.ModuleType("evoxbench.database")
     init = types.ModuleType("evoxbench.database.init")
     init.config = lambda d, p: seen.setdefault("config", (d, p))
@@ -158,7 +159,8 @@ def test_factory_is_c10mop_3(monkeypatch, tmp_path, flag):
     monkeypatch.delenv("EVOXBENCH_FACTORY", raising=False)
     bench = load_official_benchmark(tmp_path / "db", tmp_path / "data")
     assert isinstance(bench, FakeBench)
-    assert seen["args"] == ((3, False) if flag else (3,))
+    assert seen["args"][0] == 3
+    assert bench.normalized_objectives is False
 
 
 def test_missing_resources_fail_clearly(monkeypatch, tmp_path):
