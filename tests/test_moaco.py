@@ -133,7 +133,7 @@ def test_moaco_disabled_preserves_existing_search_trajectory_and_rngs():
         assert getattr(old_rngs, name).bit_generator.state == getattr(new_rngs, name).bit_generator.state
 
 
-def test_moaco_requires_class_archive_for_duplicate_prevention():
-    cfg = _config(hash_dedup=False, class_wrapper=False)
-    with pytest.raises(ValueError, match="requires hash_dedup"):
+def test_moaco_requires_cache_for_duplicate_prevention():
+    cfg = _config(hash_dedup=False, class_wrapper=False, cache_enabled=False)
+    with pytest.raises(ValueError, match="cache_enabled"):
         run_nsga2(cfg, CountingEvaluator(), make_rngs(0), ListLogger())
