@@ -3,6 +3,22 @@ import numpy as np
 from scipy import stats
 
 
+def paired_effects(a, b) -> tuple[int, float, float]:
+    """Nonzero count, median paired difference and signed rank-biserial r."""
+    a, b = np.asarray(a, dtype=float), np.asarray(b, dtype=float)
+    if a.shape != b.shape or a.ndim != 1:
+        raise ValueError("paired samples must be equal-length vectors")
+    if not len(a):
+        return 0, float("nan"), float("nan")
+    diff = a - b
+    nonzero = diff[diff != 0]
+    if not len(nonzero):
+        return 0, float(np.median(diff)), 0.0
+    ranks = stats.rankdata(np.abs(nonzero))
+    r = (ranks[nonzero > 0].sum() - ranks[nonzero < 0].sum()) / ranks.sum()
+    return len(nonzero), float(np.median(diff)), float(r)
+
+
 def paired_wilcoxon(a: np.ndarray, b: np.ndarray) -> tuple[float, float]:
     """Two-sided paired Wilcoxon signed-rank test. Returns (statistic, p).
 
