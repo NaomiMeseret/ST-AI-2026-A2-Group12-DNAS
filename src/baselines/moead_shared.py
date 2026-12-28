@@ -28,12 +28,12 @@ class _DryEvaluator:
 
 
 def shared_process_fn(*, repair_enabled, cache_enabled, repair_rng, counters: ProposalCounters,
-                      reuse_cached=False):
+                      reuse_cached=False, space=None):
     def process(child, evaluator):
         out = process_proposal(
             child, _DryEvaluator(evaluator), counters,
             repair_enabled=repair_enabled, cache_enabled=cache_enabled, repair_rng=repair_rng,
-            reuse_cached=reuse_cached,
+            reuse_cached=reuse_cached, space=space,
         )
         if out.status is Status.EVALUATED:
             return "accepted", out.arch
