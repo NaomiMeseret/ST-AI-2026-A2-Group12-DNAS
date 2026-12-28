@@ -11,16 +11,23 @@ from src.proposal import ProposalCounters, Status, budget_used, n_calls, process
 from src.representation import SPACE_SIZE, from_index
 from src.runlog import EvaluationHistory
 
-from .common import archive_log_fields, check_interfaces, header_record, validated_baseline_config
+from .common import (archive_log_fields, check_interfaces, class_budget_adapter, header_record,
+                     phase3_class_budget, validated_baseline_config)
 
 
-def run_random_search(config, evaluator, rngs, logger, *, spec=None) -> dict:
+def run_random_search(config, evaluator, rngs, logger, *, spec=None, space=None) -> dict:
     cfg = validated_baseline_config(config, "random_search")
+    if space is not None and spec is not None:
+        raise ValueError("space and spec are mutually exclusive")
+    if phase3_class_budget(cfg):
+        evaluator = class_budget_adapter(evaluator, cfg, spec=spec, space=space)
     check_interfaces(cfg, evaluator, rngs, logger)
     cache_enabled = cfg["cache_enabled"]
-    counters, history = ProposalCounters(), EvaluationHistory(spec)
+    counters = ProposalCounters()
+    history = space.history() if space is not None else EvaluationHistory(spec)
 
-    logger.log(header_record(cfg, np.empty((0, 6), dtype=np.int64), spec))
+    logger.log(header_record(cfg, [], spec, space=space) if space is not None else
+               header_record(cfg, np.empty((0, 6), dtype=np.int64), spec))
 
     n_proposals = 0
     stopped_by = None
@@ -31,14 +38,15 @@ def run_random_search(config, evaluator, rngs, logger, *, spec=None) -> dict:
         if n_proposals >= cfg["max_proposals"]:
             stopped_by = "safeguard"
             break
-        proposal = (from_index(int(rngs.variation.integers(SPACE_SIZE))) if spec is None
+        proposal = (space.initialize(rngs.variation, 1)[0] if space is not None else
+                    from_index(int(rngs.variation.integers(SPACE_SIZE))) if spec is None
                     else spec.random_architecture(rngs.variation))
         n_proposals += 1
         out = process_proposal(
             proposal, evaluator, counters,
             repair_enabled=cfg["repair_enabled"], cache_enabled=cache_enabled,
             repair_rng=rngs.repair,
-            spec=spec,
+            spec=spec, space=space,
         )
         if out.status is Status.EVALUATED:
             history.add(out.arch, out.objectives)

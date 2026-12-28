@@ -109,6 +109,12 @@ def process_proposal(
             counters.n_repaired += 1
             arch = fixed
         arch = space.normalize(arch)
+        if reuse_cached and not callable(getattr(evaluator, "is_archived", None)):
+            raise TypeError("reuse_cached requires an evaluator with a pure is_archived query")
+        if cache_enabled and reuse_cached and evaluator.is_archived(arch):
+            counters.n_duplicates += 1
+            value = evaluator.evaluate(arch)
+            return ProposalResult(Status.EVALUATED, arch, (float(value[0]), float(value[1])), True)
         if cache_enabled and evaluator.is_cached(arch):
             counters.n_duplicates += 1
             return ProposalResult(Status.DUPLICATE, arch)

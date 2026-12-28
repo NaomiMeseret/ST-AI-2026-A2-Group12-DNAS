@@ -1,0 +1,104 @@
+{
+  "experiment_id": "20261228T123908Z-23e6a9d5",
+  "benchmark": "nasbench101",
+  "dataset": "cifar10",
+  "epochs": 108,
+  "algorithm": "RS",
+  "config": {
+    "benchmark": "nasbench101",
+    "dataset": "cifar10",
+    "epochs": 108,
+    "dataset_path": "data/nasbench101/nasbench_only108.tfrecord",
+    "objectives": [
+      "validation_error",
+      "flops"
+    ],
+    "validation_repeats": "all_available",
+    "use_test_accuracy": false,
+    "architecture": {
+      "representation": "graph",
+      "max_vertices": 7,
+      "max_edges": 9
+    },
+    "network": {
+      "resolution": 32,
+      "stem_channels": 128,
+      "stacks": 3,
+      "modules": 3,
+      "classes": 10
+    },
+    "flops_convention": "2 FLOPs per MAC; max-pool comparisons counted",
+    "optimization": {
+      "variant": "main",
+      "mu": 40,
+      "lam": 40,
+      "max_generations": 24,
+      "max_unique": 1000,
+      "max_proposals": 10000,
+      "pc": 0.9,
+      "pm": 0.16666666666666666,
+      "mutation_enabled": true,
+      "genotype_aware_selection": false,
+      "repair_enabled": true,
+      "cache_enabled": true
+    },
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29
+    ],
+    "output_root": "results/nasbench101"
+  },
+  "reference": "results/nasbench101/exhaustive/20261224T135342Z-71ace395/exact_reference_front.json",
+  "dataset_checksum": "4c39c3936e36a85269881d659e44e61a245babcb72cb374eacacf75d0e5f4fd1",
+  "worker_environment": {
+    "python": "3.12.3",
+    "platform": "arm64",
+    "packages": {
+      "numpy": "2.5.5",
+      "tensorflow": "2.21.0",
+      "nasbench": "1.0",
+      "protobuf": "7.37.1"
+    },
+    "nasbench_source_revision": "b94247037ee470418a3e56dcb83814e9be83f3a8"
+  },
+  "git_commit": "2cb4893377a05760a9a2551778988b2eb6f795ef",
+  "dependencies": {
+    "numpy": "2.5.5",
+    "tensorflow": "NR",
+    "nasbench": "NR",
+    "scipy": "1.18.1",
+    "matplotlib": "NR"
+  },
+  "objectives": [
+    "mean validation error",
+    "calculated network FLOPs"
+  ]
+}
