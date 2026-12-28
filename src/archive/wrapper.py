@@ -123,7 +123,7 @@ class ClassBudgetWrapper:
 
     def _record_identity_event(self, arch):
         """Count exact repeats and distinct encodings of an already seen class."""
-        arch = tuple(map(int, arch))
+        arch = self._as_arch(arch) if self.space is not None else tuple(map(int, arch))
         class_seen = self._class_key(arch) in self._classes_seen
         if arch in self._encodings_seen:
             self.encoding_duplicates += 1

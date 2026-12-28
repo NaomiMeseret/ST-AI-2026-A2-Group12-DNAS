@@ -168,7 +168,7 @@ def run_moead(
     rngs,
     logger,
     process_fn: Callable | None = None,
-    *, spec=None,
+    *, spec=None, space=None,
 ) -> dict:
     """Run MOEA/D and return the final population, objectives and stop data.
 
@@ -180,10 +180,14 @@ def run_moead(
     """
     if spec is not None and spec.name != "nasbench201":
         raise ValueError("MOEA/D is currently supported only for NAS-Bench-201")
+    if space is not None and (spec is not None or process_fn is not None):
+        raise ValueError("graph space cannot be combined with spec or a custom process_fn")
     cfg = validated_config(config)
     class_budget = phase3_class_budget(cfg)
+    if space is not None and (not class_budget or not cfg["cache_enabled"]):
+        raise ValueError("graph MOEA/D requires cached canonical-class accounting")
     if class_budget:
-        evaluator = class_budget_adapter(evaluator, cfg, spec=spec)
+        evaluator = class_budget_adapter(evaluator, cfg, spec=spec, space=space)
     if not all(hasattr(evaluator, name) for name in ("evaluate", "is_cached", "n_unique")):
         raise TypeError("evaluator does not implement the required interface")
     validate_cache_mode(evaluator, cfg["cache_enabled"])
@@ -207,6 +211,7 @@ def run_moead(
             repair_rng=getattr(rngs, "repair", None),
             counters=counters,
             reuse_cached=class_budget,
+            space=space,
         )
         counters_in_final = True
     else:
@@ -220,11 +225,11 @@ def run_moead(
     neighbours = neighbourhoods(weights, cfg["neighbourhood"])
 
     # Same initial population as NSGA-II for the same seed (init stream only).
-    population = initial_population(rngs.init, n)
+    population = space.initialize(rngs.init, n) if space is not None else initial_population(rngs.init, n)
     objectives = np.empty((n, 2), dtype=np.float64)
     history: list[tuple[Arch, float, float]] = []
     for row, encoding in enumerate(population):
-        arch = as_arch(encoding)
+        arch = encoding if space is not None else as_arch(encoding)
         calls_before = n_calls(evaluator)
         objectives[row] = evaluator.evaluate(arch)
         if n_calls(evaluator) > calls_before:
@@ -241,8 +246,9 @@ def run_moead(
         "config": dict(cfg),
         "commit": revision,
         "tested_commit": revision,
-        "initial_population": [int(i) for i in population_to_indices(population)],
-        "initial_population_hash": population_hash(population),
+        "initial_population": ([space.describe(g) for g in population] if space is not None
+                               else [int(i) for i in population_to_indices(population)]),
+        **({} if space is not None else {"initial_population_hash": population_hash(population)}),
     })
 
     n_proposals = n
@@ -252,7 +258,7 @@ def run_moead(
     n_replacements = 0
     generations_completed = 0
     logger.log(_record(0, population, objectives, evaluator, n_proposals,
-                       n_invalid, n_duplicates, 0, ideal, upper, False))
+                       n_invalid, n_duplicates, 0, ideal, upper, False, space=space))
 
     stopped_by = None
     if budget_used(evaluator, cfg["cache_enabled"]) >= cfg["max_unique"]:
@@ -277,9 +283,13 @@ def run_moead(
                     safeguard = True
                     break
                 k, l = rngs.selection.choice(neighbours[i], size=2, replace=False)
-                c1, _ = crossover(as_arch(population[k]), as_arch(population[l]),
-                                  rngs.variation, pc=cfg["pc"])
-                child = mutate(c1, rngs.variation, pm=cfg["pm"], enabled=True)
+                if space is not None:
+                    c1, _ = space.crossover(population[k], population[l], rngs.variation, cfg["pc"])
+                    child = space.mutate(c1, rngs.variation, cfg["pm"], True)
+                else:
+                    c1, _ = crossover(as_arch(population[k]), as_arch(population[l]),
+                                      rngs.variation, pc=cfg["pc"])
+                    child = mutate(c1, rngs.variation, pm=cfg["pm"], enabled=True)
                 n_proposals += 1
                 status, arch = process(child, evaluator)
                 if status == "accepted":
@@ -307,7 +317,7 @@ def run_moead(
             for j in neighbours[i]:
                 current = scale(objectives[j], ideal, upper)
                 if tchebycheff(y_scaled, weights[j]) <= tchebycheff(current, weights[j]):
-                    population[j] = np.asarray(accepted_arch, dtype=population.dtype)
+                    population[j] = accepted_arch if space is not None else np.asarray(accepted_arch, dtype=population.dtype)
                     objectives[j] = value
                     generation_replacements += 1
 
@@ -319,7 +329,7 @@ def run_moead(
         if updated:
             logger.log(_record(generations_completed + (0 if complete else 1),
                                population, objectives, evaluator, n_proposals, n_invalid,
-                               n_duplicates, generation_replacements, ideal, upper, safeguard))
+                               n_duplicates, generation_replacements, ideal, upper, safeguard, space=space))
 
         if stopped_by is None:
             if budget_used(evaluator, cfg["cache_enabled"]) >= cfg["max_unique"]:
@@ -351,12 +361,17 @@ def run_moead(
         if callable(check):
             check()
         final["archive"] = archive_counters()
+    if space is not None:
+        graph_history = space.history()
+        for arch, f1, f2 in history:
+            graph_history.add(arch, (f1, f2))
+        final["history"] = graph_history.as_dict()
     logger.log(dict(final))
     return {
         **final,
         "population": population,
         "objectives": objectives,
-        "history": history,
+        "history": final["history"],
         "ideal_point": ideal,
         "weights": weights,
         "neighbours": neighbours,
@@ -364,7 +379,7 @@ def run_moead(
 
 
 def _record(generation, population, objectives, evaluator, n_proposals, n_invalid,
-            n_duplicates, replacements, ideal, upper, safeguard) -> dict:
+            n_duplicates, replacements, ideal, upper, safeguard, *, space=None) -> dict:
     return {
         "generation": int(generation),
         "n_unique": int(evaluator.n_unique()),
@@ -372,7 +387,8 @@ def _record(generation, population, objectives, evaluator, n_proposals, n_invali
         "n_proposals": int(n_proposals),
         "n_invalid": int(n_invalid),
         "n_duplicates": int(n_duplicates),
-        "population": [int(i) for i in population_to_indices(population)],
+        "population": ([space.describe(g) for g in population] if space is not None
+                       else [int(i) for i in population_to_indices(population)]),
         "population_F": [[float(a), float(b)] for a, b in objectives],
         "replacements": int(replacements),
         "ideal_point": [float(v) for v in ideal],
