@@ -54,16 +54,20 @@ def tournament_winner(members, sample_positions, lo, hi) -> int:
     return best
 
 
-def run_regularized_evolution(config, evaluator, rngs, logger, *, spec=None) -> dict:
+def run_regularized_evolution(config, evaluator, rngs, logger, *, spec=None, space=None) -> dict:
     cfg = validated_baseline_config(config, "rea", extra={"tournament": 10})
+    if space is not None and spec is not None:
+        raise ValueError("space and spec are mutually exclusive")
     class_budget = phase3_class_budget(cfg)
     if class_budget:
-        evaluator = class_budget_adapter(evaluator, cfg, spec=spec)
+        evaluator = class_budget_adapter(evaluator, cfg, spec=spec, space=space)
     check_interfaces(cfg, evaluator, rngs, logger)
     cache_enabled = cfg["cache_enabled"]
-    counters, history = ProposalCounters(), EvaluationHistory(spec)
+    counters = ProposalCounters()
+    history = space.history() if space is not None else EvaluationHistory(spec)
 
-    init = initial_population(rngs.init, cfg["mu"]) if spec is None else spec.initial_population(rngs.init, cfg["mu"])
+    init = (space.initialize(rngs.init, cfg["mu"]) if space is not None else
+            initial_population(rngs.init, cfg["mu"]) if spec is None else spec.initial_population(rngs.init, cfg["mu"]))
     members: deque = deque()
     lo = [np.inf, np.inf]
     hi = [-np.inf, -np.inf]
@@ -75,12 +79,12 @@ def run_regularized_evolution(config, evaluator, rngs, logger, *, spec=None) -> 
         hi[0], hi[1] = max(hi[0], f1), max(hi[1], f2)
 
     for row in init:
-        arch = tuple(int(v) for v in row) if spec is None else spec.as_arch(row)
+        arch = row if space is not None else tuple(int(v) for v in row) if spec is None else spec.as_arch(row)
         calls_before = n_calls(evaluator)
         f1, f2 = (float(v) for v in evaluator.evaluate(arch))
         note(arch, f1, f2, record=n_calls(evaluator) > calls_before)
         members.append((arch, f1, f2))
-    logger.log(header_record(cfg, init, spec))
+    logger.log(header_record(cfg, init, spec, space=space))
 
     n_proposals = cfg["mu"]
     stopped_by = None
@@ -94,7 +98,8 @@ def run_regularized_evolution(config, evaluator, rngs, logger, *, spec=None) -> 
         size = min(cfg["tournament"], len(members))
         sample = rngs.selection.choice(len(members), size=size, replace=False)
         parent = members[tournament_winner(members, sample, lo, hi)][0]
-        child = (mutate(parent, rngs.variation, pm=cfg["pm"], enabled=cfg["mutation_enabled"])
+        child = (space.mutate(parent, rngs.variation, cfg["pm"], cfg["mutation_enabled"]) if space is not None else
+                 mutate(parent, rngs.variation, pm=cfg["pm"], enabled=cfg["mutation_enabled"])
                  if spec is None else spec.mutate(parent, rngs.variation, cfg["pm"], cfg["mutation_enabled"]))
         n_proposals += 1
         calls_before = n_calls(evaluator)
@@ -102,10 +107,13 @@ def run_regularized_evolution(config, evaluator, rngs, logger, *, spec=None) -> 
             child, evaluator, counters,
             repair_enabled=cfg["repair_enabled"], cache_enabled=cache_enabled,
             repair_rng=rngs.repair,
-            spec=spec,
+            spec=spec, space=space,
             reuse_cached=class_budget,
         )
-        if out.status is Status.EVALUATED:
+        # Graph-space repeats reuse the archived objective record but do not
+        # displace a distinct population member. This keeps aging tied to new
+        # offspring classes and avoids a population of identical graphs.
+        if out.status is Status.EVALUATED and not (space is not None and out.reused):
             f1, f2 = out.objectives
             note(out.arch, f1, f2, record=n_calls(evaluator) > calls_before)
             members.append((out.arch, f1, f2))
