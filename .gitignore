@@ -20,7 +20,7 @@ results/nasbench101/exhaustive/
 
 # NAS-Bench-301 model files and raw run logs are local artifacts.
 data/nasbench301/*
-results/nasbench301/raw/
+
 
 .venv-evoxbench/
 data/evoxbench/database/
