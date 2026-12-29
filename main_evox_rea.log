@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\mahle\ST-AI-2026-A2-Group12-DNAS-phase3\experiments\run_sweep.py", line 243, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "C:\Users\mahle\ST-AI-2026-A2-Group12-DNAS-phase3\experiments\run_sweep.py", line 153, in main
+    raise FileExistsError(f"refusing to overwrite existing run artifact: {artifact}")
+FileExistsError: refusing to overwrite existing run artifact: results\sweeps\phase3_evox\main\evoxbench\cifar10\rea\budget_1000\seed_00.jsonl
